@@ -1,0 +1,5 @@
+# ENVIRONMENTE VARIABLES
+.env
+
+# DEPENDENCIES
+node_modules

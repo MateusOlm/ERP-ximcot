@@ -1,0 +1,26 @@
+{
+  "name": "erp_fob",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsc watch --env-file=.env src/server.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MateusOlm/ERP-ximcot.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/MateusOlm/ERP-ximcot/issues"
+  },
+  "homepage": "https://github.com/MateusOlm/ERP-ximcot#readme",
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@types/node": "^26.2.0"
+  }
+}
