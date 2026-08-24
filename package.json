@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest",
     "dev": "tsc watch --env-file=.env src/server.ts"
   },
   "repository": {
@@ -18,7 +18,8 @@
   },
   "homepage": "https://github.com/MateusOlm/ERP-ximcot#readme",
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
   },
   "dependencies": {
     "@types/node": "^26.2.0"
