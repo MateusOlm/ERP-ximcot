@@ -19,6 +19,7 @@
   "homepage": "https://github.com/MateusOlm/ERP-ximcot#readme",
   "devDependencies": {
     "typescript": "^7.0.2",
+    "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.11"
   },
   "dependencies": {
