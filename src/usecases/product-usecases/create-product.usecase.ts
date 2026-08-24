@@ -4,7 +4,6 @@ import { Usecase } from "@/usecases/usecases";
 
 export type CreateProductInputDto = {
   code: string;
-  quantity: number;
   description: string;
   manufactorCode: string;
   manufactor: string;
@@ -46,7 +45,6 @@ export class CreateProductUsecase implements Usecase<
 
   public async execute({
     code,
-    quantity,
     description,
     manufactorCode,
     manufactor,
@@ -62,7 +60,7 @@ export class CreateProductUsecase implements Usecase<
     const newProduct = Product.create(
       undefined,
       code,
-      quantity,
+      0,
       description,
       manufactorCode,
       manufactor,
