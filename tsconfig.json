@@ -9,10 +9,10 @@
     "types": ["node"],
 
     "esModuleInterop": true,
-    "skipLibCheck": true
-  },
+    "skipLibCheck": true,
 
-  "paths": {
-    "@/*": ["./src/*"]
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   }
 }
