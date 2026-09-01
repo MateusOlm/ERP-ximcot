@@ -1,0 +1,48 @@
+import { TaxGateway } from "@/domain/entities/tax/tax.gateway";
+import { Usecase } from "../usecases";
+import { Tax } from "@/domain/entities/tax/tax";
+
+export type ListTaxInputDto = void;
+
+export type ListTaxOutputDto = {
+  taxs: {
+    aliquotaIcms: number;
+    aliquotaIpi: number;
+    icms: number;
+    ipi: number;
+  }[];
+};
+
+export class ListTaxUsecase implements Usecase<
+  ListTaxInputDto,
+  ListTaxOutputDto
+> {
+  private constructor(private taxGateway: TaxGateway) { }
+
+  public static create(taxGateway: TaxGateway) {
+    return new ListTaxUsecase(taxGateway);
+  }
+
+  async execute(input: ListTaxInputDto): Promise<ListTaxOutputDto> {
+    let taxs: Tax[];
+
+    taxs = await this.taxGateway.list();
+
+    const output = this.presentOutput(taxs);
+
+    return output;
+  }
+
+  private presentOutput(taxs: Tax[]): ListTaxOutputDto {
+    return {
+      taxs: taxs.map((tax) => {
+        return {
+          aliquotaIcms: tax.aliquotaIcms,
+          aliquotaIpi: tax.aliquotaIpi,
+          icms: tax.icms,
+          ipi: tax.ipi,
+        };
+      }),
+    };
+  }
+}
