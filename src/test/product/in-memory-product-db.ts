@@ -1,18 +1,14 @@
 import { Product } from "@/domain/entities/product/product";
-import { ProductGateway } from "@/domain/gateways/product.gateway";
+import { ProductGateway } from "@/domain/entities/product/product.gateway";
 
 export class InMemoryProductDb implements ProductGateway {
 
-    private constructor(props: Product[]) {}
+    private constructor(private props: Product[]) {}
 
     public static create(
         startProductDb: Product[] = []
     ) {
         return new InMemoryProductDb(startProductDb);
-    }
-
-    private get props(): Product[] {
-        return this.props;
     }
 
     async save(product: Product): Promise<Product> {
@@ -22,11 +18,22 @@ export class InMemoryProductDb implements ProductGateway {
 
         return product;
     }
-    update(code: string): Promise<Product> {
-        throw new Error("Method not implemented.");
+
+    async update(product: Product): Promise<Product> {
+        await Promise.resolve(() => {
+            this.props.filter((currentProduct, index) => {
+                if(currentProduct.code == product.code) {
+                    this.props[index] = product;
+                }
+            })
+        })
+        return product;
     }
-    list(): Promise<Product[]> {
-        throw new Error("Method not implemented.");
+
+    async list(): Promise<Product[]> {
+        return await Promise.resolve(
+             this.props
+        );
     }
     listByCode(code: string): Promise<Product> {
         throw new Error("Method not implemented.");

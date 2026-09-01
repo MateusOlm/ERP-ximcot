@@ -1,0 +1,103 @@
+import { Product } from "@/domain/entities/product/product";
+import { ProductGateway } from "@/domain/entities/product/product.gateway";
+import { Usecase } from "@/usecases/usecases";
+
+export type UpdateProductInputDto = {
+  code: string;
+  description: string;
+  manufactorCode: string;
+  manufactor: string;
+  brand: string | null;
+  observation: string | null;
+  taxForeignId: string;
+  taxConfiguration: string;
+  depositForeignId: string | null;
+  ncm: string;
+  cest: string | null;
+  productOrigin: string;
+};
+
+export type UpdateProductOutputDto = {
+  code: string;
+  quantity: number;
+  description: string;
+  manufactorCode: string;
+  manufactor: string;
+  brand: string | null;
+  observation: string | null;
+  taxForeignId: string;
+  taxConfiguration: string;
+  depositForeignId: string | null;
+  ncm: string;
+  cest: string | null;
+  productOrigin: string;
+};
+
+export class UpdateProductUsecase implements Usecase<
+  UpdateProductInputDto,
+  UpdateProductOutputDto
+> {
+  private constructor(private readonly productGateway: ProductGateway) {}
+
+  public static create(productGateway: ProductGateway) {
+    return new UpdateProductUsecase(productGateway);
+  }
+
+  public async execute({
+    code,
+    description,
+    manufactorCode,
+    manufactor,
+    brand,
+    observation,
+    taxForeignId,
+    taxConfiguration,
+    depositForeignId,
+    ncm,
+    cest,
+    productOrigin,
+  }: UpdateProductInputDto): Promise<UpdateProductOutputDto> {
+    const newProduct = Product.create(
+      undefined,
+      code,
+      0,
+      description,
+      manufactorCode,
+      manufactor,
+      brand,
+      observation,
+      taxForeignId,
+      taxConfiguration,
+      depositForeignId,
+      ncm,
+      cest,
+      productOrigin,
+    );
+
+    await this.productGateway.update(newProduct);
+
+    const output = this.presentOutput(newProduct);
+
+    return output;
+  }
+
+  private presentOutput(product: Product): UpdateProductOutputDto {
+    const output: UpdateProductOutputDto = {
+      code: product.code,
+      quantity: product.quantity,
+      description: product.description,
+      manufactorCode: product.manufactorCode,
+      manufactor: product.manufactor,
+      brand: product.brand,
+      observation: product.observation,
+      taxForeignId: product.taxForeignId,
+      taxConfiguration: product.taxConfiguration,
+      depositForeignId: product.depositForeignId,
+      ncm: product.ncm, 
+      cest: product.cest,
+      productOrigin: product.productOrigin,
+    };
+
+    return output;
+  }
+}
