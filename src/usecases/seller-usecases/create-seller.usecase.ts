@@ -1,0 +1,67 @@
+import { Seller } from "@/domain/entities/seller/seller";
+import { SellerGateway } from "@/domain/entities/seller/seller.gateway";
+import { Usecase } from "@/usecases/usecases";
+
+export type CreateSellerInputDto = {
+  name: string;
+  document: string | null;
+  email: string | null;
+  telephone: string | null;
+  enable: boolean;
+};
+
+export type CreateSellerOutputDto = {
+  id: string;
+  name: string;
+  document: string | null;
+  email: string | null;
+  telephone: string | null;
+  enable: boolean;
+};
+
+export class CreateSellerUsecase implements Usecase<
+  CreateSellerInputDto,
+  CreateSellerOutputDto
+> {
+  private constructor(private readonly sellerGateway: SellerGateway) {}
+
+  public static create(sellerGateway: SellerGateway) {
+    return new CreateSellerUsecase(sellerGateway);
+  }
+
+  public async execute({
+    name,
+    document,
+    email,
+    telephone,
+    enable
+  }: CreateSellerInputDto): Promise<CreateSellerOutputDto> {
+    const newSeller = Seller.create(
+      undefined,
+      name,
+      document,
+      email,
+      telephone,
+      enable
+    );
+
+    await this.sellerGateway.save(newSeller);
+
+    const output = this.presentOutput(newSeller);
+
+    return output;
+  }
+
+  private presentOutput(seller: Seller): CreateSellerOutputDto {
+    const output: CreateSellerOutputDto = {
+      id: seller.id,
+      name: seller.name,
+      document: seller.document,
+      email: seller.email,
+      telephone: seller.telephone,
+      enable: seller.enable
+    };
+
+    return output;
+  }
+}
