@@ -5,7 +5,6 @@ import { DepositItem } from "@/domain/entities/deposit-items/deposit-item";
 export type CreateDepositItemInputDto = {
   depositForeignId: string;
   productForeignId: string;
-  quantity: number;
 };
 
 export type CreateDepositItemOutputDto = {
@@ -22,9 +21,9 @@ export class CreateDepositItemUsecase implements Usecase<CreateDepositItemInputD
     return new CreateDepositItemUsecase(depositItemGateway);
   }
   
-  async execute({depositForeignId, productForeignId, quantity}: CreateDepositItemInputDto): Promise<CreateDepositItemOutputDto> {
+  async execute({depositForeignId, productForeignId}: CreateDepositItemInputDto): Promise<CreateDepositItemOutputDto> {
 
-    const newDepositItem = DepositItem.create(depositForeignId, productForeignId, quantity)
+    const newDepositItem = DepositItem.create(depositForeignId, productForeignId, 0)
 
     await this.depositItemGateway.save(newDepositItem);
 

@@ -5,7 +5,6 @@ import { InvoiceItem } from "@/domain/entities/invoice-item/invoice-item";
 export type CreateInvoiceItemInputDto = {
   invoiceForeignId: string;
   productForeignId: string;
-  quantity: string;
   unitPrice: number;
   aliquotaIcms: number;
   aliquotaIpi: number;
@@ -14,7 +13,7 @@ export type CreateInvoiceItemInputDto = {
 export type CreateInvoiceItemOutputDto = {
   invoiceForeignId: string;
   productForeignId: string;
-  quantity: string;
+  quantity: number;
   unitPrice: number;
   aliquotaIcms: number;
   aliquotaIpi: number;
@@ -33,7 +32,6 @@ export class CreateInvoiceItemUsecase implements Usecase<
   async execute({
     invoiceForeignId,
     productForeignId,
-    quantity,
     unitPrice,
     aliquotaIcms,
     aliquotaIpi,
@@ -41,7 +39,7 @@ export class CreateInvoiceItemUsecase implements Usecase<
     const newInvoiceItem = InvoiceItem.create(
       invoiceForeignId,
       productForeignId,
-      quantity,
+      0,
       unitPrice,
       aliquotaIcms,
       aliquotaIpi,
