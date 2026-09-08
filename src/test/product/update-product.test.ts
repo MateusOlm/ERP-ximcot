@@ -8,7 +8,6 @@ describe("create product usecase test", () => {
     Product.create(
       undefined,
       "1010",
-      0,
       "Microfone dylan",
       "UDX",
       "Dylan",
@@ -20,11 +19,11 @@ describe("create product usecase test", () => {
       "200.130.23",
       null,
       "15",
+      true
     ),
     Product.create(
       undefined,
       "1011",
-      0,
       "Teclado yamaha",
       "YAT",
       "Yamaha",
@@ -36,11 +35,11 @@ describe("create product usecase test", () => {
       "200.130.23",
       null,
       "24",
+      true
     ),
     Product.create(
       undefined,
       "1012",
-      0,
       "Caixa de som JBL",
       "BNA",
       "JBL",
@@ -52,12 +51,13 @@ describe("create product usecase test", () => {
       "200.130.23",
       null,
       "52",
+      true
     ),
   ]);
 
   const updateProductUsecase = UpdateProductUsecase.create(productDatabase);
 
-  it("should create a new product", async () => {
+  it("should update a existy product", async () => {
     const product = await updateProductUsecase.execute({
       code: "1010",
       description: "Microfone dylan",
@@ -71,12 +71,12 @@ describe("create product usecase test", () => {
       ncm: "200.130.23",
       cest: null,
       productOrigin: "15",
+      enable: false
     });
 
     expect(product).toEqual({
       code: "1010",
       description: "Microfone dylan",
-      quantity: 0,
       manufactorCode: "UDX",
       manufactor: "Dylan",
       brand: null,
@@ -87,6 +87,7 @@ describe("create product usecase test", () => {
       ncm: "200.130.23",
       cest: null,
       productOrigin: "15",
+      enable: false
     });
   });
 });

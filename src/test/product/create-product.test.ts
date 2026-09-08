@@ -25,7 +25,6 @@ describe("create product usecase test", () => {
     expect(product).toEqual({
       code: "1010",
       description: "Microfone dylan",
-      quantity: 0,
       manufactorCode: "UDX",
       manufactor: "Dylan",
       brand: null,
@@ -35,7 +34,8 @@ describe("create product usecase test", () => {
       depositForeignId: "90",
       ncm: "200.130.23",
       cest: null,
-      productOrigin: "15"
+      productOrigin: "15",
+      enable: true
     });
   });
 });

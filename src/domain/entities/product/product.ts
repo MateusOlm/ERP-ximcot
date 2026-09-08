@@ -2,7 +2,6 @@ export type ProductProps = {
   id: string;
   code: string;
   description: string;
-  quantity: number;
   manufactorCode: string;
   manufactor: string;
   brand: string | null;
@@ -13,6 +12,7 @@ export type ProductProps = {
   ncm: string;
   cest: string | null;
   productOrigin: string;
+  enable: boolean;
 };
 
 export class Product {
@@ -21,23 +21,22 @@ export class Product {
   public static create(
     id: string = crypto.randomUUID().toString(),
     code: string,
-    quantity: number = 0,
     description: string,
     manufactorCode: string,
     manufactor: string,
-    brand: string | null= null,
+    brand: string | null = null,
     observation: string | null = null,
     taxForeignId: string,
     taxConfiguration: string,
     depositForeignId: string | null = null,
     ncm: string,
     cest: string | null = null,
-    productOrigin: string
+    productOrigin: string,
+    enable: boolean = true
   ) {
     return new Product({
       id,
       code,
-      quantity,
       description,
       manufactorCode,
       manufactor,
@@ -49,6 +48,7 @@ export class Product {
       ncm,
       cest,
       productOrigin,
+      enable
     });
   }
 
@@ -62,10 +62,6 @@ export class Product {
 
   public get description(): string {
     return this.props.description;
-  }
-
-  public get quantity(): number {
-    return this.props.quantity;
   }
 
   public get manufactorCode(): string {
@@ -106,5 +102,9 @@ export class Product {
 
   public get productOrigin(): string {
     return this.props.productOrigin;
+  }
+
+  public get enable(): boolean {
+    return this.props.enable;
   }
 }

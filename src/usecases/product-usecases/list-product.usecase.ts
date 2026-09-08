@@ -7,7 +7,6 @@ export type ListProductInputDto = void;
 export type ListProductOutputDto = {
   products: {
     code: string;
-    quantity: number;
     description: string;
     manufactorCode: string;
     manufactor: string;
@@ -19,6 +18,7 @@ export type ListProductOutputDto = {
     ncm: string;
     cest: string | null;
     productOrigin: string;
+    enable: boolean;
   }[];
 };
 
@@ -32,7 +32,7 @@ export class ListProductUsecase implements Usecase<
     return new ListProductUsecase(productGateway);
   }
 
-  public async execute(input: void): Promise<ListProductOutputDto> {
+  public async execute(): Promise<ListProductOutputDto> {
     let products: Product[];
 
     products = await this.productGateway.list();
@@ -47,7 +47,6 @@ export class ListProductUsecase implements Usecase<
       products: products.map((product) => {
         return {
           code: product.code,
-          quantity: product.quantity,
           description: product.description,
           manufactorCode: product.manufactorCode,
           manufactor: product.manufactor,
@@ -59,6 +58,7 @@ export class ListProductUsecase implements Usecase<
           ncm: product.ncm,
           cest: product.cest,
           productOrigin: product.productOrigin,
+          enable: product.enable
         };
       }),
     };

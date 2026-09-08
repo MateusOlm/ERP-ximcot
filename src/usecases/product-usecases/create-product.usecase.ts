@@ -19,7 +19,6 @@ export type CreateProductInputDto = {
 
 export type CreateProductOutputDto = {
   code: string;
-  quantity: number;
   description: string;
   manufactorCode: string;
   manufactor: string;
@@ -31,6 +30,7 @@ export type CreateProductOutputDto = {
   ncm: string;
   cest: string | null;
   productOrigin: string;
+  enable: boolean;
 };
 
 export class CreateProductUsecase implements Usecase<
@@ -60,7 +60,6 @@ export class CreateProductUsecase implements Usecase<
     const newProduct = Product.create(
       undefined,
       code,
-      0,
       description,
       manufactorCode,
       manufactor,
@@ -72,6 +71,7 @@ export class CreateProductUsecase implements Usecase<
       ncm,
       cest,
       productOrigin,
+      true
     );
 
     await this.productGateway.save(newProduct);
@@ -84,7 +84,6 @@ export class CreateProductUsecase implements Usecase<
   private presentOutput(product: Product): CreateProductOutputDto {
     const output: CreateProductOutputDto = {
       code: product.code,
-      quantity: product.quantity,
       description: product.description,
       manufactorCode: product.manufactorCode,
       manufactor: product.manufactor,
@@ -96,6 +95,7 @@ export class CreateProductUsecase implements Usecase<
       ncm: product.ncm, 
       cest: product.cest,
       productOrigin: product.productOrigin,
+      enable: product.enable
     };
 
     return output;

@@ -8,7 +8,6 @@ describe("list product usecase test", () => {
     Product.create(
       undefined,
       "1010",
-      0,
       "Microfone dylan",
       "UDX",
       "Dylan",
@@ -20,11 +19,11 @@ describe("list product usecase test", () => {
       "200.130.23",
       null,
       "15",
+      true,
     ),
     Product.create(
       undefined,
       "1011",
-      0,
       "Teclado yamaha",
       "YAT",
       "Yamaha",
@@ -36,11 +35,11 @@ describe("list product usecase test", () => {
       "200.130.23",
       null,
       "24",
+      true,
     ),
     Product.create(
       undefined,
       "1012",
-      0,
       "Caixa de som JBL",
       "BNA",
       "JBL",
@@ -52,6 +51,7 @@ describe("list product usecase test", () => {
       "200.130.23",
       null,
       "52",
+      true,
     ),
   ]);
 
@@ -73,9 +73,9 @@ describe("list product usecase test", () => {
           ncm: "200.130.23",
           observation: null,
           productOrigin: "15",
-          quantity: 0,
           taxConfiguration: "00",
           taxForeignId: "101",
+          enable: true,
         },
         {
           brand: null,
@@ -88,9 +88,9 @@ describe("list product usecase test", () => {
           ncm: "200.130.23",
           observation: null,
           productOrigin: "24",
-          quantity: 0,
           taxConfiguration: "00",
           taxForeignId: "101",
+          enable: true,
         },
         {
           brand: null,
@@ -103,9 +103,9 @@ describe("list product usecase test", () => {
           ncm: "200.130.23",
           observation: null,
           productOrigin: "52",
-          quantity: 0,
           taxConfiguration: "00",
           taxForeignId: "101",
+          enable: true,
         },
       ],
     });

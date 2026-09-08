@@ -4,7 +4,7 @@ import { ProductGateway } from "@/domain/entities/product/product.gateway";
 export class InMemoryProductDb implements ProductGateway {
 
     private constructor(private props: Product[]) {}
-
+    
     public static create(
         startProductDb: Product[] = []
     ) {
@@ -35,12 +35,15 @@ export class InMemoryProductDb implements ProductGateway {
              this.props
         );
     }
-    listByCode(code: string): Promise<Product> {
+
+    findByCode(code: string): Promise<Product> {
         throw new Error("Method not implemented.");
     }
+
     disable(code: string): Promise<void> {
         throw new Error("Method not implemented.");
     }
+
     enable(code: string): Promise<void> {
         throw new Error("Method not implemented.");
     }
