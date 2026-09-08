@@ -1,0 +1,57 @@
+import { Order } from "@/domain/entities/order/order";
+import { OrderGateway } from "@/domain/entities/order/order.gateway";
+import { Usecase } from "@/usecases/usecases";
+
+export type UpdateOrderInputDTO = {
+  orderNumber: number;
+  sellerForeignId: string;
+  clientForeignId: string;
+};
+
+export type UpdateOrderOutputDTO = {
+  id: string;
+  orderNumber: number;
+  sellerForeignId: string;
+  clientForeignId: string;
+};
+
+export class UpdateOrderUsecase implements Usecase<
+  UpdateOrderInputDTO,
+  UpdateOrderOutputDTO
+> {
+  private constructor(private readonly orderGateway: OrderGateway) {}
+
+  public static create(orderGateway: OrderGateway) {
+    return new UpdateOrderUsecase(orderGateway);
+  }
+
+  public async execute({
+    orderNumber,
+    sellerForeignId,
+    clientForeignId,
+  }: UpdateOrderInputDTO): Promise<UpdateOrderOutputDTO> {
+    const updatedOrder = Order.create(
+      undefined,
+      orderNumber,
+      sellerForeignId,
+      clientForeignId,
+    );
+
+    await this.orderGateway.update(updatedOrder);
+
+    const output = this.presentOutput(updatedOrder);
+
+    return output;
+  }
+
+  private presentOutput(order: Order): UpdateOrderOutputDTO {
+    const output: UpdateOrderOutputDTO = {
+      id: order.id,
+      orderNumber: order.orderNumber,
+      sellerForeignId: order.sellerForeignId,
+      clientForeignId: order.clientForeignId,
+    };
+
+    return output;
+  }
+}
