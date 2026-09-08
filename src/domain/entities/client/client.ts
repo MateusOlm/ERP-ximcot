@@ -1,0 +1,117 @@
+export type ClientProps = {
+  id: string;
+  name: string;
+  companyName: string;
+  document: string;
+  email: string | null;
+  telefone: string | null;
+  cepCode: string;
+  street: string;
+  homeNumber: string;
+  state: string;
+  city: string;
+  neighborhood: string;
+  addressComplementInfo: string | null;
+  additionalAddressInfo: string | null;
+  enable: boolean;
+};
+
+export class Client {
+  private constructor(private props: ClientProps) {}
+
+  public static create(
+    id: string = crypto.randomUUID().toString(),
+    name: string,
+    companyName: string,
+    document: string,
+    email: string | null = null,
+    telefone: string | null = null,
+    cepCode: string,
+    street: string,
+    homeNumber: string,
+    state: string,
+    city: string,
+    neighborhood: string,
+    addressComplementInfo: string | null = null,
+    additionalAddressInfo: string | null = null,
+    enable: boolean = true
+  ) {
+    return new Client({
+      id,
+      name,
+      companyName,
+      document,
+      email,
+      telefone,
+      cepCode,
+      street,
+      homeNumber,
+      state,
+      city,
+      neighborhood,
+      addressComplementInfo,
+      additionalAddressInfo,
+      enable
+    });
+  }
+
+  public get id(): string {
+    return this.props.id;
+  }
+
+  public get name(): string {
+    return this.props.name;
+  }
+
+  public get companyName(): string {
+    return this.props.companyName;
+  }
+
+  public get document(): string {
+    return this.props.document;
+  }
+
+  public get email(): string | null {
+    return this.props.email;
+  }
+
+  public get telefone(): string | null {
+    return this.props.telefone;
+  }
+
+  public get cepCode(): string {
+    return this.props.cepCode;
+  }
+
+  public get street(): string {
+    return this.props.street;
+  }
+
+  public get homeNumber(): string {
+    return this.props.homeNumber;
+  }
+
+  public get state(): string {
+    return this.props.state;
+  }
+
+  public get city(): string {
+    return this.props.city;
+  }
+
+  public get neighborhood(): string {
+    return this.props.neighborhood;
+  }
+
+  public get addressComplementInfo(): string | null {
+    return this.props.addressComplementInfo;
+  }
+
+  public get additionalAddressInfo(): string | null {
+    return this.props.additionalAddressInfo;
+  }
+
+  public get enable(): boolean {
+    return this.props.enable;
+  }
+}

@@ -1,0 +1,112 @@
+import { Client } from "@/domain/entities/client/client";
+import { ClientGateway } from "@/domain/entities/client/client.gateway";
+import { Usecase } from "@/usecases/usecases";
+
+export type UpdateClientInputDTO = {
+  name: string;
+  companyName: string;
+  document: string;
+  email: string | null;
+  telefone: string | null;
+  cepCode: string;
+  street: string;
+  homeNumber: string;
+  state: string;
+  city: string;
+  neighborhood: string;
+  addressComplementInfo: string | null;
+  additionalAddressInfo: string | null;
+  enable: boolean;
+};
+
+export type UpdateClientOutputDTO = {
+  id: string;
+  name: string;
+  companyName: string;
+  document: string;
+  email: string | null;
+  telefone: string | null;
+  cepCode: string;
+  street: string;
+  homeNumber: string;
+  state: string;
+  city: string;
+  neighborhood: string;
+  addressComplementInfo: string | null;
+  additionalAddressInfo: string | null;
+  enable: boolean;
+};
+
+export class UpdateClientUsecase implements Usecase<
+  UpdateClientInputDTO,
+  UpdateClientOutputDTO
+> {
+  private constructor(private readonly clientGateway: ClientGateway) {}
+
+  public static create(clientGateway: ClientGateway) {
+    return new UpdateClientUsecase(clientGateway);
+  }
+
+  public async execute({
+    name,
+    companyName,
+    document,
+    email,
+    telefone,
+    cepCode,
+    street,
+    homeNumber,
+    state,
+    city,
+    neighborhood,
+    addressComplementInfo,
+    additionalAddressInfo,
+    enable,
+  }: UpdateClientInputDTO): Promise<UpdateClientOutputDTO> {
+    const updatedClient = Client.create(
+      undefined,
+      name,
+      companyName,
+      document,
+      email,
+      telefone,
+      cepCode,
+      street,
+      homeNumber,
+      state,
+      city,
+      neighborhood,
+      addressComplementInfo,
+      additionalAddressInfo,
+      enable,
+    );
+
+    await this.clientGateway.update(updatedClient);
+
+    const output = this.presentOutput(updatedClient);
+
+    return output;
+  }
+
+  private presentOutput(client: Client): UpdateClientOutputDTO {
+    const output: UpdateClientOutputDTO = {
+      id: client.id,
+      name: client.name,
+      companyName: client.companyName,
+      document: client.document,
+      email: client.email,
+      telefone: client.telefone,
+      cepCode: client.cepCode,
+      street: client.street,
+      homeNumber: client.homeNumber,
+      state: client.state,
+      city: client.city,
+      neighborhood: client.neighborhood,
+      addressComplementInfo: client.addressComplementInfo,
+      additionalAddressInfo: client.additionalAddressInfo,
+      enable: client.enable,
+    };
+
+    return output;
+  }
+}
