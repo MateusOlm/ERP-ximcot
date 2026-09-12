@@ -1,0 +1,47 @@
+import { PaymentMethod } from "@/domain/entities/payment-method/payment-method";
+import { PaymentMethodGateway } from "@/domain/entities/payment-method/payment-method.gateway";
+import { Usecase } from "@/usecases/usecases";
+
+export type UpdatePaymentMethodInputDTO = {
+  method: string;
+};
+
+export type UpdatePaymentMethodOutputDTO = {
+  id: string;
+  method: string;
+};
+
+export class CreatePaymentMethodUsecase implements Usecase<
+  UpdatePaymentMethodInputDTO,
+  UpdatePaymentMethodOutputDTO
+> {
+  private constructor(private readonly paymentMethodGateway: PaymentMethodGateway) {}
+
+  public static create(paymentMethodGateway: PaymentMethodGateway) {
+    return new CreatePaymentMethodUsecase(paymentMethodGateway);
+  }
+
+  public async execute({
+    method
+  }: UpdatePaymentMethodInputDTO): Promise<UpdatePaymentMethodOutputDTO> {
+    const updatePaymentMethod = PaymentMethod.create(
+      undefined,
+      method,
+    );
+
+    await this.paymentMethodGateway.update(updatePaymentMethod);
+
+    const output = this.presentOutput(updatePaymentMethod);
+
+    return output;
+  }
+
+  private presentOutput(paymentMethod: PaymentMethod): UpdatePaymentMethodOutputDTO {
+    const output: UpdatePaymentMethodOutputDTO = {
+      id: paymentMethod.id,
+      method: paymentMethod.method
+    };
+
+    return output;
+  }
+}
