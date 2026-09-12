@@ -2,9 +2,9 @@ import { OrderItem } from "@/domain/entities/orderItem/orderItem";
 import { OrderItemsGateway } from "@/domain/entities/orderItem/orderItem.gateway";
 import { Usecase } from "@/usecases/usecases";
 
-export type CreateOrderItemInputDTO = void;
+export type ListOrderItemInputDTO = void;
 
-export type CreateOrderItemOutputDTO = {
+export type ListOrderItemOutputDTO = {
   orderItems: {
     productForeignId: string;
     orderForeignId: string;
@@ -15,8 +15,8 @@ export type CreateOrderItemOutputDTO = {
 };
 
 export class CreateOrderItemUsecase implements Usecase<
-  CreateOrderItemInputDTO,
-  CreateOrderItemOutputDTO
+  ListOrderItemInputDTO,
+  ListOrderItemOutputDTO
 > {
   private constructor(private readonly orderItemGateway: OrderItemsGateway) {}
 
@@ -24,7 +24,7 @@ export class CreateOrderItemUsecase implements Usecase<
     return new CreateOrderItemUsecase(orderItemGateway);
   }
 
-  public async execute(): Promise<CreateOrderItemOutputDTO> {
+  public async execute(): Promise<ListOrderItemOutputDTO> {
     let orderItems: OrderItem[];
 
     orderItems = await this.orderItemGateway.list();
@@ -34,7 +34,7 @@ export class CreateOrderItemUsecase implements Usecase<
     return output;
   }
 
-  private presentOutput(orderItems: OrderItem[]): CreateOrderItemOutputDTO {
+  private presentOutput(orderItems: OrderItem[]): ListOrderItemOutputDTO {
     return {
       orderItems: orderItems.map((orderItems) => {
         return {
