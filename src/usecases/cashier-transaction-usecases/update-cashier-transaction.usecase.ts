@@ -6,14 +6,14 @@ export type UpdateCashierTransactionInputDto = {
   id: string;
   instant: string;
   value: number;
-  transactionTypeForeignId: string;
+  transactionMethodForeignId: string;
 };
 
 export type UpdateCashierTransactionOutputDto = {
   id: string;
   instant: string;
   value: number;
-  transactionTypeForeignId: string;
+  transactionMethodForeignId: string;
 };
 
 export class UpdateCashierTransactionUsecase implements Usecase<
@@ -32,13 +32,13 @@ export class UpdateCashierTransactionUsecase implements Usecase<
     id,
     instant,
     value,
-    transactionTypeForeignId,
+    transactionMethodForeignId,
   }: UpdateCashierTransactionInputDto): Promise<UpdateCashierTransactionOutputDto> {
     const updatedCashierTransaction = CashierTransaction.create(
       id,
       instant,
       value,
-      transactionTypeForeignId,
+      transactionMethodForeignId,
     );
 
     await this.cashierTransactionGateway.save(updatedCashierTransaction);
@@ -55,7 +55,7 @@ export class UpdateCashierTransactionUsecase implements Usecase<
       id: cashierTransaction.id,
       instant: cashierTransaction.instant,
       value: cashierTransaction.value,
-      transactionTypeForeignId: cashierTransaction.transactionTypeForeignId,
+      transactionMethodForeignId: cashierTransaction.transactionTypeForeignId,
     };
 
     return output;

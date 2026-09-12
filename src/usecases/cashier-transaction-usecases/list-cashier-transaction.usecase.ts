@@ -9,7 +9,7 @@ export type ListCashierTransactionsOutputDto = {
     id: string;
     instant: string;
     value: number;
-    transactionTypeForeignId: string;
+    transactionMethodForeignId: string;
   }[];
 };
 
@@ -46,7 +46,7 @@ export class ListCashierTransactionsUsecase implements Usecase<
           id: cashierTransaction.id,
           instant: cashierTransaction.instant,
           value: cashierTransaction.value,
-          transactionTypeForeignId: cashierTransaction.transactionTypeForeignId,
+          transactionMethodForeignId: cashierTransaction.transactionTypeForeignId,
         };
       }),
     };

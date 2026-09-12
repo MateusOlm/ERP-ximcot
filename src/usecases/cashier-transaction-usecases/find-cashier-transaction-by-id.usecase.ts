@@ -10,7 +10,7 @@ export type FindCashierTransactionByIdOutputDto = {
   id: string;
   instant: string;
   value: number;
-  transactionTypeForeignId: string;
+  transactionMethodForeignId: string;
 };
 
 export class FindCashierTransactionByIdUsecase implements Usecase<
@@ -44,7 +44,7 @@ export class FindCashierTransactionByIdUsecase implements Usecase<
       id: cashierTransaction.id,
       instant: cashierTransaction.instant,
       value: cashierTransaction.value,
-      transactionTypeForeignId: cashierTransaction.transactionTypeForeignId,
+      transactionMethodForeignId: cashierTransaction.transactionTypeForeignId,
     };
 
     return output;

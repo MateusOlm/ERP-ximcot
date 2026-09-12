@@ -5,14 +5,14 @@ import { CashierTransaction } from "@/domain/entities/cashier-transaction/cashie
 export type CreateCashierTransactionInputDto = {
   instant: string;
   value: number;
-  transactionTypeForeignId: string;
+  transactionMethodForeignId: string;
 };
 
 export type CreateCashierTransactionOutputDto = {
   id: string;
   instant: string;
   value: number;
-  transactionTypeForeignId: string;
+  transactionMethodForeignId: string;
 };
 
 export class CreateCashierTransactionUsecase implements Usecase<
@@ -30,13 +30,13 @@ export class CreateCashierTransactionUsecase implements Usecase<
   async execute({
     instant,
     value,
-    transactionTypeForeignId,
+    transactionMethodForeignId,
   }: CreateCashierTransactionInputDto): Promise<CreateCashierTransactionOutputDto> {
     const newCashierTransaction = CashierTransaction.create(
       undefined,
       instant,
       value,
-      transactionTypeForeignId,
+      transactionMethodForeignId,
     );
 
     await this.cashierTransactionGateway.save(newCashierTransaction);
@@ -53,7 +53,7 @@ export class CreateCashierTransactionUsecase implements Usecase<
       id: cashierTransaction.id,
       instant: cashierTransaction.instant,
       value: cashierTransaction.value,
-      transactionTypeForeignId: cashierTransaction.transactionTypeForeignId,
+      transactionMethodForeignId: cashierTransaction.transactionTypeForeignId,
     };
 
     return output;
