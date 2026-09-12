@@ -1,6 +1,6 @@
-import { DepositItemGateway } from "@/domain/entities/deposit-items/deposit-item.gateway";
+import { DepositItemGateway } from "@/domain/entities/deposit-item/deposit-item.gateway";
 import { Usecase } from "../usecases";
-import { DepositItem } from "@/domain/entities/deposit-items/deposit-item";
+import { DepositItem } from "@/domain/entities/deposit-item/deposit-item";
 
 export type FindDepositItemByIdInputDto = {
   depositForeignId: string;
