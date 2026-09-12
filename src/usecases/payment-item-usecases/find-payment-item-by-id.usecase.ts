@@ -1,0 +1,54 @@
+import PaymentItem from "@/domain/entities/payment-item/payment-item";
+import { PaymentItemGateway } from "@/domain/entities/payment-item/payment-item.gateway";
+import { Usecase } from "@/usecases/usecases";
+
+export type FindPaymentItemByIdInputDTO = {
+  id: string;
+};
+
+export type FindPaymentItemByIdOutputDTO = {
+  id: string;
+  orderForeignId: string;
+  paymentForeignId: string;
+  paymentTypeForeignId: string;
+  paymentDate: string;
+  value: number;
+  state: string;
+};
+
+export class FindPaymentItemByIdUsecase implements Usecase<
+  FindPaymentItemByIdInputDTO,
+  FindPaymentItemByIdOutputDTO
+> {
+  private constructor(private readonly paymentItemGateway: PaymentItemGateway) {}
+
+  public static create(paymentItemGateway: PaymentItemGateway) {
+    return new FindPaymentItemByIdUsecase(paymentItemGateway);
+  }
+
+  public async execute({
+    id,
+  }: FindPaymentItemByIdInputDTO): Promise<FindPaymentItemByIdOutputDTO> {
+    let paymentItem: PaymentItem;
+
+    paymentItem = await this.paymentItemGateway.findById(id);
+
+    const output = this.presentOutput(paymentItem);
+
+    return output;
+  }
+
+  private presentOutput(paymentItem: PaymentItem): FindPaymentItemByIdOutputDTO {
+    const output: FindPaymentItemByIdOutputDTO = {
+      id: paymentItem.id,
+      orderForeignId: paymentItem.orderForeignId,
+      paymentForeignId: paymentItem.paymentForeignId,
+      paymentTypeForeignId: paymentItem.paymentTypeForeignId,
+      paymentDate: paymentItem.paymentDate,
+      state: paymentItem.state,
+      value: paymentItem.value
+    };
+
+    return output;
+  }
+}

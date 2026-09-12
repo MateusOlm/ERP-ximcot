@@ -1,0 +1,72 @@
+import PaymentItem from "@/domain/entities/payment-item/payment-item";
+import { PaymentItemGateway } from "@/domain/entities/payment-item/payment-item.gateway";
+import { Usecase } from "@/usecases/usecases";
+
+export type UpdatePaymentItemInputDTO = {
+  orderForeignId: string;
+  paymentForeignId: string;
+  paymentTypeForeignId: string;
+  paymentDate: string;
+  value: number;
+  state: string;
+};
+
+export type UpdatePaymentItemOutputDTO = {
+  id: string;
+  orderForeignId: string;
+  paymentForeignId: string;
+  paymentTypeForeignId: string;
+  paymentDate: string;
+  value: number;
+  state: string;
+};
+
+export class CreatePaymentItemUsecase implements Usecase<
+  UpdatePaymentItemInputDTO,
+  UpdatePaymentItemOutputDTO
+> {
+  private constructor(private readonly paymentItemGateway: PaymentItemGateway) {}
+
+  public static create(paymentItemGateway: PaymentItemGateway) {
+    return new CreatePaymentItemUsecase(paymentItemGateway);
+  }
+
+  public async execute({
+    orderForeignId,
+    paymentForeignId,
+    paymentTypeForeignId,
+    paymentDate,
+    value,
+    state,
+  }: UpdatePaymentItemInputDTO): Promise<UpdatePaymentItemOutputDTO> {
+    const updatePaymentItem = PaymentItem.create(
+      undefined,
+      orderForeignId,
+      paymentForeignId,
+      paymentTypeForeignId,
+      paymentDate,
+      value,
+      state,
+    );
+
+    await this.paymentItemGateway.update(updatePaymentItem);
+
+    const output = this.presentOutput(updatePaymentItem);
+
+    return output;
+  }
+
+  private presentOutput(paymentItem: PaymentItem): UpdatePaymentItemOutputDTO {
+    const output: UpdatePaymentItemOutputDTO = {
+      id: paymentItem.id,
+      orderForeignId: paymentItem.orderForeignId,
+      paymentForeignId: paymentItem.paymentForeignId,
+      paymentTypeForeignId: paymentItem.paymentTypeForeignId,
+      paymentDate: paymentItem.paymentDate,
+      state: paymentItem.state,
+      value: paymentItem.value
+    };
+
+    return output;
+  }
+}
