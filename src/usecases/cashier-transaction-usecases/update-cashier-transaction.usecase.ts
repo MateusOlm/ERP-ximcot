@@ -1,0 +1,63 @@
+import { CashierTransactionGateway } from "@/domain/entities/cashier-transaction/cashier-transaction.gateway";
+import { Usecase } from "../usecases";
+import { CashierTransaction } from "@/domain/entities/cashier-transaction/cashier-transaction";
+
+export type UpdateCashierTransactionInputDto = {
+  id: string;
+  instant: string;
+  value: number;
+  transactionTypeForeignId: string;
+};
+
+export type UpdateCashierTransactionOutputDto = {
+  id: string;
+  instant: string;
+  value: number;
+  transactionTypeForeignId: string;
+};
+
+export class UpdateCashierTransactionUsecase implements Usecase<
+  UpdateCashierTransactionInputDto,
+  UpdateCashierTransactionOutputDto
+> {
+  private constructor(
+    private cashierTransactionGateway: CashierTransactionGateway,
+  ) {}
+
+  public static create(cashierTransactionGateway: CashierTransactionGateway) {
+    return new UpdateCashierTransactionUsecase(cashierTransactionGateway);
+  }
+
+  async execute({
+    id,
+    instant,
+    value,
+    transactionTypeForeignId,
+  }: UpdateCashierTransactionInputDto): Promise<UpdateCashierTransactionOutputDto> {
+    const updatedCashierTransaction = CashierTransaction.create(
+      id,
+      instant,
+      value,
+      transactionTypeForeignId,
+    );
+
+    await this.cashierTransactionGateway.save(updatedCashierTransaction);
+
+    const output = this.presentOutput(updatedCashierTransaction);
+
+    return output;
+  }
+
+  private presentOutput(
+    cashierTransaction: CashierTransaction,
+  ): UpdateCashierTransactionOutputDto {
+    const output: UpdateCashierTransactionOutputDto = {
+      id: cashierTransaction.id,
+      instant: cashierTransaction.instant,
+      value: cashierTransaction.value,
+      transactionTypeForeignId: cashierTransaction.transactionTypeForeignId,
+    };
+
+    return output;
+  }
+}
