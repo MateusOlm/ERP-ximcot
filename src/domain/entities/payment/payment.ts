@@ -2,6 +2,7 @@ export type PaymentProps = {
   id: string;
   instant: string;
   totalValue: number;
+  bankAccountForeignId: string;
 };
 
 export class Payment {
@@ -11,11 +12,13 @@ export class Payment {
     id: string = crypto.randomUUID().toString(),
     instant: string,
     totalValue: number,
+    bankAccountForeignId: string,
   ) {
     return new Payment({
       id, 
       instant,
       totalValue,
+      bankAccountForeignId
     });
   }
 
@@ -29,5 +32,9 @@ export class Payment {
 
   public get totalValue(): number {
     return this.props.totalValue;
+  }
+
+  public get bankAccountForeignId() {
+    return this.props.bankAccountForeignId;
   }
 }

@@ -9,10 +9,11 @@ export type ListPaymentOutputDTO = {
     id: string;
     instant: string;
     totalValue: number;
+    bankAccountForeignId: string;
   }[];
 };
 
-export class ListPaymentMethodUsecase implements Usecase<
+export class ListPaymentUsecase implements Usecase<
   ListPaymentInputDTO,
   ListPaymentOutputDTO
 > {
@@ -21,7 +22,7 @@ export class ListPaymentMethodUsecase implements Usecase<
   ) {}
 
   public static create(paymentGateway: PaymentGateway) {
-    return new ListPaymentMethodUsecase(paymentGateway);
+    return new ListPaymentUsecase(paymentGateway);
   }
 
   public async execute(input: void): Promise<ListPaymentOutputDTO> {
@@ -42,7 +43,8 @@ export class ListPaymentMethodUsecase implements Usecase<
         return {
           id: payment.id,
           instant: payment.instant,
-          totalValue: payment.totalValue
+          totalValue: payment.totalValue,
+          bankAccountForeignId: payment.bankAccountForeignId,
         };
       }),
     };

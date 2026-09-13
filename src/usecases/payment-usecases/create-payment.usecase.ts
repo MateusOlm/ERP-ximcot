@@ -5,12 +5,14 @@ import { Usecase } from "@/usecases/usecases";
 export type CreatePaymentInputDTO = {
   instant: string;
   totalValue: number;
+  bankAccountForeignId: string;
 };
 
 export type CreatePaymentOutputDTO = {
   id: string;
   instant: string;
   totalValue: number;
+  bankAccountForeignId: string;
 };
 
 export class CreatePaymentUsecase implements Usecase<
@@ -25,12 +27,14 @@ export class CreatePaymentUsecase implements Usecase<
 
   public async execute({
     instant,
-    totalValue
+    totalValue,
+    bankAccountForeignId
   }: CreatePaymentInputDTO): Promise<CreatePaymentOutputDTO> {
     const newPayment = Payment.create(
       undefined,
       instant,
-      totalValue
+      totalValue,
+      bankAccountForeignId
     );
 
     await this.paymentGateway.save(newPayment);
@@ -44,7 +48,8 @@ export class CreatePaymentUsecase implements Usecase<
     const output: CreatePaymentOutputDTO = {
       id: payment.id,
       instant: payment.instant,
-      totalValue: payment.totalValue
+      totalValue: payment.totalValue,
+      bankAccountForeignId: payment.bankAccountForeignId
     };
 
     return output;
