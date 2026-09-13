@@ -21,7 +21,7 @@ export type FindClientByIdOutputDTO = {
   neighborhood: string;
   addressComplementInfo: string | null;
   additionalAddressInfo: string | null;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class FindClientByIdUsecase implements Usecase<
@@ -62,7 +62,7 @@ export class FindClientByIdUsecase implements Usecase<
       neighborhood: client.neighborhood,
       addressComplementInfo: client.addressComplementInfo,
       additionalAddressInfo: client.additionalAddressInfo,
-      enable: client.enable,
+      isEnable: client.isEnable,
     };
 
     return output;

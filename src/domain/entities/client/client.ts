@@ -13,7 +13,7 @@ export type ClientProps = {
   neighborhood: string;
   addressComplementInfo: string | null;
   additionalAddressInfo: string | null;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class Client {
@@ -34,7 +34,7 @@ export class Client {
     neighborhood: string,
     addressComplementInfo: string | null = null,
     additionalAddressInfo: string | null = null,
-    enable: boolean = true
+    isEnable: boolean = true
   ) {
     return new Client({
       id,
@@ -51,7 +51,7 @@ export class Client {
       neighborhood,
       addressComplementInfo,
       additionalAddressInfo,
-      enable
+      isEnable
     });
   }
 
@@ -111,7 +111,7 @@ export class Client {
     return this.props.additionalAddressInfo;
   }
 
-  public get enable(): boolean {
-    return this.props.enable;
+  public get isEnable(): boolean {
+    return this.props.isEnable;
   }
 }

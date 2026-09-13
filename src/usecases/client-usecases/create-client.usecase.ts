@@ -16,7 +16,6 @@ export type CreateClientInputDTO = {
   neighborhood: string;
   addressComplementInfo: string | null;
   additionalAddressInfo: string | null;
-  enable: boolean;
 };
 
 export type CreateClientOutputDTO = {
@@ -34,7 +33,7 @@ export type CreateClientOutputDTO = {
   neighborhood: string;
   addressComplementInfo: string | null;
   additionalAddressInfo: string | null;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class CreateClientUsecase implements Usecase<
@@ -61,7 +60,6 @@ export class CreateClientUsecase implements Usecase<
     neighborhood,
     addressComplementInfo,
     additionalAddressInfo,
-    enable,
   }: CreateClientInputDTO): Promise<CreateClientOutputDTO> {
     const newClient = Client.create(
       undefined,
@@ -78,7 +76,7 @@ export class CreateClientUsecase implements Usecase<
       neighborhood,
       addressComplementInfo,
       additionalAddressInfo,
-      enable,
+      true,
     );
 
     await this.clientGateway.save(newClient);
@@ -104,7 +102,7 @@ export class CreateClientUsecase implements Usecase<
       neighborhood: client.neighborhood,
       addressComplementInfo: client.addressComplementInfo,
       additionalAddressInfo: client.additionalAddressInfo,
-      enable: client.enable,
+      isEnable: client.isEnable,
     };
 
     return output;

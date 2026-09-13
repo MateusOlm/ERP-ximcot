@@ -20,7 +20,7 @@ export type ListClientOutputDTO = {
     neighborhood: string;
     addressComplementInfo: string | null;
     additionalAddressInfo: string | null;
-    enable: boolean;
+    isEnable: boolean;
   }[];
 };
 
@@ -62,7 +62,7 @@ export class ListClientUsecase implements Usecase<
                 neighborhood: client.neighborhood,
                 addressComplementInfo: client.addressComplementInfo,
                 additionalAddressInfo: client.additionalAddressInfo,
-                enable: client.enable,
+                isEnable: client.isEnable,
             };
         }),
     };

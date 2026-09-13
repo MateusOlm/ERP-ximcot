@@ -16,7 +16,7 @@ export type UpdateClientInputDTO = {
   neighborhood: string;
   addressComplementInfo: string | null;
   additionalAddressInfo: string | null;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export type UpdateClientOutputDTO = {
@@ -34,7 +34,7 @@ export type UpdateClientOutputDTO = {
   neighborhood: string;
   addressComplementInfo: string | null;
   additionalAddressInfo: string | null;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class UpdateClientUsecase implements Usecase<
@@ -61,7 +61,7 @@ export class UpdateClientUsecase implements Usecase<
     neighborhood,
     addressComplementInfo,
     additionalAddressInfo,
-    enable,
+    isEnable,
   }: UpdateClientInputDTO): Promise<UpdateClientOutputDTO> {
     const updatedClient = Client.create(
       undefined,
@@ -78,7 +78,7 @@ export class UpdateClientUsecase implements Usecase<
       neighborhood,
       addressComplementInfo,
       additionalAddressInfo,
-      enable,
+      isEnable,
     );
 
     await this.clientGateway.update(updatedClient);
@@ -104,7 +104,7 @@ export class UpdateClientUsecase implements Usecase<
       neighborhood: client.neighborhood,
       addressComplementInfo: client.addressComplementInfo,
       additionalAddressInfo: client.additionalAddressInfo,
-      enable: client.enable,
+      isEnable: client.isEnable,
     };
 
     return output;
