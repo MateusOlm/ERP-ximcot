@@ -3,6 +3,7 @@ import { Usecase } from "../usecases";
 import { Company } from "@/domain/entities/company/company";
 
 export type UpdateCompanyInputDto = {
+  id: string;
   name: string;
   root: string;
 };
@@ -24,10 +25,11 @@ export class UpdateCompanyUsecase implements Usecase<
   }
 
   async execute({
+    id,
     name,
     root,
   }: UpdateCompanyInputDto): Promise<UpdateCompanyOutputDto> {
-    const updatedCompany = Company.create(undefined, name, root);
+    const updatedCompany = Company.create(id, name, root);
 
     await this.companyGateway.save(updatedCompany);
 

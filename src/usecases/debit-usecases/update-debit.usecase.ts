@@ -3,6 +3,8 @@ import { Usecase } from "../usecases";
 import { Debit } from "@/domain/entities/debit/debit";
 
 export type UpdateDebitInputDto = {
+  id: string;
+  instant: string;
   invoiceForeignId: string;
   banckAccuontForeignId: string;
 };
@@ -25,12 +27,14 @@ export class UpdateDebitUsecase implements Usecase<
   }
 
   async execute({
+    id,
+    instant,
     invoiceForeignId,
     banckAccuontForeignId,
   }: UpdateDebitInputDto): Promise<UpdateDebitOutputDto> {
     const updatedDebit = Debit.create(
-      undefined,
-      undefined,
+      id,
+      instant,
       invoiceForeignId,
       banckAccuontForeignId,
     );

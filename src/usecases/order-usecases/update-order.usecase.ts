@@ -3,6 +3,7 @@ import { OrderGateway } from "@/domain/entities/order/order.gateway";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateOrderInputDTO = {
+  id: string;
   orderNumber: number;
   sellerForeignId: string;
   clientForeignId: string;
@@ -26,12 +27,13 @@ export class UpdateOrderUsecase implements Usecase<
   }
 
   public async execute({
+    id,
     orderNumber,
     sellerForeignId,
     clientForeignId,
   }: UpdateOrderInputDTO): Promise<UpdateOrderOutputDTO> {
     const updatedOrder = Order.create(
-      undefined,
+      id,
       orderNumber,
       sellerForeignId,
       clientForeignId,

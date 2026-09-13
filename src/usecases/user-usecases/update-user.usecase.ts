@@ -3,6 +3,7 @@ import { Usecase } from "../usecases";
 import { User } from "@/domain/entities/user/user";
 
 export type UpdateUserInputDto = {
+  id: string;
   username: string;
   document: string;
   email: string;
@@ -28,6 +29,7 @@ export class UpdateUserUsecase implements Usecase<
   }
 
   async execute({
+    id,
     username,
     document,
     email,
@@ -35,7 +37,7 @@ export class UpdateUserUsecase implements Usecase<
     password,
   }: UpdateUserInputDto): Promise<UpdateUserOutputDto> {
     const updatedUser = User.create(
-      undefined,
+      id,
       username,
       document,
       email,

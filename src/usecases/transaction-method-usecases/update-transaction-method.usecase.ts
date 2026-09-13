@@ -3,6 +3,7 @@ import { Usecase } from "../usecases";
 import { TransactionMethod } from "@/domain/entities/transaction-method/transaction-method";
 
 export type UpdateTransactionMethodInputDto = {
+  id: string;
   name: string;
   isIncome: boolean;
   isNegative: boolean;
@@ -26,12 +27,13 @@ export class UpdateTransactionMethodUsecase implements Usecase<
   }
 
   async execute({
+    id,
     name,
     isIncome,
     isNegative,
   }: UpdateTransactionMethodInputDto): Promise<UpdateTransactionMethodOutputDto> {
     const updateTransactionMethod = TransactionMethod.create(
-      undefined,
+      id,
       name,
       isIncome,
       isNegative,

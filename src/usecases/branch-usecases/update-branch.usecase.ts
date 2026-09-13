@@ -3,6 +3,7 @@ import { Usecase } from "../usecases";
 import { Branch } from "@/domain/entities/branch/branch";
 
 export type UpdateBranchInputDto = {
+  id: string;
   name: string;
   branchOrder: string;
 };
@@ -24,10 +25,11 @@ export class UpdateBranchUsecase implements Usecase<
   }
 
   async execute({
+    id,
     name,
     branchOrder,
   }: UpdateBranchInputDto): Promise<UpdateBranchOutputDto> {
-    const updatedBranch = Branch.create(undefined, name, branchOrder);
+    const updatedBranch = Branch.create(id, name, branchOrder);
 
     await this.branchGateway.save(updatedBranch);
 

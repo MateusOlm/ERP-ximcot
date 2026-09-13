@@ -3,6 +3,7 @@ import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdatePaymentInputDTO = {
+  id: string;
   instant: string;
   totalValue: number;
   bankAccountForeignId: string;
@@ -26,12 +27,13 @@ export class CreatePaymentUsecase implements Usecase<
   }
 
   public async execute({
+    id,
     instant,
     totalValue,
     bankAccountForeignId
   }: UpdatePaymentInputDTO): Promise<UpdatePaymentOutputDTO> {
     const updatePayment = Payment.create(
-      undefined,
+      id,
       instant,
       totalValue,
       bankAccountForeignId

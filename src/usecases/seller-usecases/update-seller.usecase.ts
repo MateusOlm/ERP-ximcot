@@ -3,6 +3,7 @@ import { SellerGateway } from "@/domain/entities/seller/seller.gateway";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateSellerInputDTO = {
+  id: string;
   name: string;
   document: string | null;
   email: string | null;
@@ -30,6 +31,7 @@ export class UpdateSellerUsecase implements Usecase<
   }
 
   public async execute({
+    id,
     name,
     document,
     email,
@@ -37,7 +39,7 @@ export class UpdateSellerUsecase implements Usecase<
     isEnable
   }: UpdateSellerInputDTO): Promise<UpdateSellerOutputDTO> {
     const updatedSeller = Seller.create(
-      undefined,
+      id,
       name,
       document,
       email,

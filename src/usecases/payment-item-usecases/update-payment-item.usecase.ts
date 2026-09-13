@@ -3,6 +3,7 @@ import { PaymentItemGateway } from "@/domain/entities/payment-item/payment-item.
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdatePaymentItemInputDTO = {
+  id: string;
   orderForeignId: string;
   paymentForeignId: string;
   paymentTypeForeignId: string;
@@ -40,7 +41,7 @@ export class CreatePaymentItemUsecase implements Usecase<
     isPaid,
   }: UpdatePaymentItemInputDTO): Promise<UpdatePaymentItemOutputDTO> {
     const updatePaymentItem = PaymentItem.create(
-      undefined,
+      id,
       orderForeignId,
       paymentForeignId,
       paymentTypeForeignId,

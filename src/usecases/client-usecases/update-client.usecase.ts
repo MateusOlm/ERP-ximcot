@@ -3,6 +3,7 @@ import { ClientGateway } from "@/domain/entities/client/client.gateway";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateClientInputDTO = {
+  id: string;
   name: string;
   companyName: string;
   document: string;
@@ -48,6 +49,7 @@ export class UpdateClientUsecase implements Usecase<
   }
 
   public async execute({
+    id,
     name,
     companyName,
     document,
@@ -64,7 +66,7 @@ export class UpdateClientUsecase implements Usecase<
     isEnable,
   }: UpdateClientInputDTO): Promise<UpdateClientOutputDTO> {
     const updatedClient = Client.create(
-      undefined,
+      id,
       name,
       companyName,
       document,

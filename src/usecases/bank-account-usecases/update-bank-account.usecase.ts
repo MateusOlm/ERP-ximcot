@@ -3,6 +3,7 @@ import { BankAccountGateway } from "@/domain/entities/bank-account/bank-account.
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateBankAccountInputDto = {
+  id: string;
   bank: string;
 };
 
@@ -22,10 +23,11 @@ export class UpdateBankAccountUsecase implements Usecase<
   }
 
   public async execute({
+    id,
     bank
   }: UpdateBankAccountInputDto): Promise<UpdateBankAccountOutputDto> {
     const updatedBankAccount = BankAccount.create(
-      undefined,
+      id,
       bank
     );
 

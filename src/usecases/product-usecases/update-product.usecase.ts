@@ -3,6 +3,7 @@ import { ProductGateway } from "@/domain/entities/product/product.gateway";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateProductInputDto = {
+  id: string;
   code: string;
   description: string;
   manufactorCode: string;
@@ -45,6 +46,7 @@ export class UpdateProductUsecase implements Usecase<
   }
 
   public async execute({
+    id,
     code,
     description,
     manufactorCode,
@@ -60,7 +62,7 @@ export class UpdateProductUsecase implements Usecase<
     isEnable
   }: UpdateProductInputDto): Promise<UpdateProductOutputDto> {
     const updatedProduct = Product.create(
-      undefined,
+      id,
       code,
       description,
       manufactorCode,

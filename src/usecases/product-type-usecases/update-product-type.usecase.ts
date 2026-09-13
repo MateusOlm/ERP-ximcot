@@ -3,6 +3,7 @@ import { ProductTypeGateway } from "@/domain/entities/product-type/product-type.
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateProductTypeInputDto = {
+  id: string;
   type: string;
   isSalable: boolean;
 };
@@ -24,11 +25,12 @@ export class UpdateProductTypeUsecase implements Usecase<
   }
 
   public async execute({
+    id,
     type,
     isSalable
   }: UpdateProductTypeInputDto): Promise<UpdateProductTypeOutputDto> {
     const updatedProductType = ProductType.create(
-      undefined,
+      id,
       type,
       isSalable
     );

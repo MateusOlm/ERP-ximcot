@@ -3,6 +3,7 @@ import { Usecase } from "../usecases";
 import { Cfop } from "@/domain/entities/cfop/cfop";
 
 export type UpdateCfopInputDto = {
+  id: string;
   name: string;
   cfopNumer: string;
 };
@@ -24,10 +25,11 @@ export class UpdateCfopUsecase implements Usecase<
   }
 
   async execute({
+    id,
     name,
     cfopNumer,
   }: UpdateCfopInputDto): Promise<UpdateCfopOutputDto> {
-    const newCfop = Cfop.create(undefined, name, cfopNumer);
+    const newCfop = Cfop.create(id, name, cfopNumer);
 
     await this.cfopGateway.save(newCfop);
 

@@ -5,7 +5,7 @@ import { InvoiceItem } from "@/domain/entities/invoice-item/invoice-item";
 export type UpdateInvoiceItemInputDto = {
   invoiceForeignId: string;
   productForeignId: string;
-  quantity: string;
+  quantity: number;
   unitPrice: number;
   aliquotaIcms: number;
   aliquotaIpi: number;
@@ -14,7 +14,7 @@ export type UpdateInvoiceItemInputDto = {
 export type UpdateInvoiceItemOutputDto = {
   invoiceForeignId: string;
   productForeignId: string;
-  quantity: string;
+  quantity: number;
   unitPrice: number;
   aliquotaIcms: number;
   aliquotaIpi: number;

@@ -3,6 +3,8 @@ import { Usecase } from "../usecases";
 import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
 
 export type UpdateCashierSessionInputDto = {
+  id: string;
+  instant: string;
   open: boolean;
 };
 
@@ -23,9 +25,11 @@ export class UpdateCashierSessionUsecase implements Usecase<
   }
 
   async execute({
+    id,
+    instant,
     open,
   }: UpdateCashierSessionInputDto): Promise<UpdateCashierSessionOutputDto> {
-    const newCashierSession = CashierSession.create(undefined, undefined, open);
+    const newCashierSession = CashierSession.create(id, instant, open);
 
     await this.cashierSessionGateway.save(newCashierSession);
 
