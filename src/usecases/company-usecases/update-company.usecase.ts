@@ -1,0 +1,48 @@
+import { CompanyGateway } from "@/domain/entities/company/company.gateway";
+import { Usecase } from "../usecases";
+import { Company } from "@/domain/entities/company/company";
+
+export type UpdateCompanyInputDto = {
+  name: string;
+  root: string;
+};
+
+export type UpdateCompanyOutputDto = {
+  id: string;
+  name: string;
+  root: string;
+};
+
+export class UpdateCompanyUsecase implements Usecase<
+  UpdateCompanyInputDto,
+  UpdateCompanyOutputDto
+> {
+  private constructor(private companyGateway: CompanyGateway) {}
+
+  public static create(companyGateway: CompanyGateway) {
+    return new UpdateCompanyUsecase(companyGateway);
+  }
+
+  async execute({
+    name,
+    root,
+  }: UpdateCompanyInputDto): Promise<UpdateCompanyOutputDto> {
+    const updatedCompany = Company.create(undefined, name, root);
+
+    await this.companyGateway.save(updatedCompany);
+
+    const output = this.presentOutput(updatedCompany);
+
+    return output;
+  }
+
+  private presentOutput(company: Company): UpdateCompanyOutputDto {
+    const output: UpdateCompanyOutputDto = {
+      id: company.id,
+      name: company.name,
+      root: company.root,
+    };
+
+    return output;
+  }
+}
