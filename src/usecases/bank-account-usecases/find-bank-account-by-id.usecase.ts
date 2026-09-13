@@ -1,0 +1,44 @@
+import { BankAccount } from "@/domain/entities/bank-account/bank-account";
+import { BankAccountGateway } from "@/domain/entities/bank-account/bank-account.gateway";
+import { Usecase } from "@/usecases/usecases";
+
+export type FindBankAccountByIdInputDTO = {
+  id: string;
+};
+
+export type FindBankAccountByIdOutputDTO = {
+  id: string;
+  bank: string;
+};
+
+export class FindBankAccountByIdUsecase implements Usecase<
+  FindBankAccountByIdInputDTO,
+  FindBankAccountByIdOutputDTO
+> {
+  private constructor(private readonly bankAccountGateway: BankAccountGateway) {}
+
+  public static create(bankAccountGateway: BankAccountGateway) {
+    return new FindBankAccountByIdUsecase(bankAccountGateway);
+  }
+
+  public async execute({
+    id,
+  }: FindBankAccountByIdInputDTO): Promise<FindBankAccountByIdOutputDTO> {
+    let bankAccount: BankAccount;
+
+    bankAccount = await this.bankAccountGateway.findById(id);
+
+    const output = this.presentOutput(bankAccount);
+
+    return output;
+  }
+
+  private presentOutput(bankAccount: BankAccount): FindBankAccountByIdOutputDTO {
+    const output: FindBankAccountByIdOutputDTO = {
+      id: bankAccount.id,
+      bank: bankAccount.bank,
+    };
+
+    return output;
+  }
+}
