@@ -10,6 +10,7 @@ export type CreateTaxInputDto = {
 };
 
 export type CreateTaxOutputDto = {
+  id: string;
   aliquotaIcms: number;
   aliquotaIpi: number;
   icms: number;
@@ -44,6 +45,7 @@ export class CreateTaxUsecase implements Usecase<
 
   private presentOutput(tax: Tax): CreateTaxOutputDto {
     const output: CreateTaxOutputDto = {
+      id: tax.id,
       aliquotaIcms: tax.aliquotaIcms,
       aliquotaIpi: tax.aliquotaIpi,
       icms: tax.icms,

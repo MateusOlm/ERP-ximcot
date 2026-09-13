@@ -6,6 +6,7 @@ export type ListTaxInputDto = void;
 
 export type ListTaxOutputDto = {
   taxs: {
+    id: string;
     aliquotaIcms: number;
     aliquotaIpi: number;
     icms: number;
@@ -37,6 +38,7 @@ export class ListTaxUsecase implements Usecase<
     return {
       taxs: taxs.map((tax) => {
         return {
+          id: tax.id,
           aliquotaIcms: tax.aliquotaIcms,
           aliquotaIpi: tax.aliquotaIpi,
           icms: tax.icms,
