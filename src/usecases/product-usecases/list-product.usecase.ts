@@ -18,7 +18,7 @@ export type ListProductOutputDto = {
     ncm: string;
     cest: string | null;
     productOrigin: string;
-    enable: boolean;
+    isEnable: boolean;
   }[];
 };
 
@@ -58,7 +58,7 @@ export class ListProductUsecase implements Usecase<
           ncm: product.ncm,
           cest: product.cest,
           productOrigin: product.productOrigin,
-          enable: product.enable
+          isEnable: product.isEnable
         };
       }),
     };

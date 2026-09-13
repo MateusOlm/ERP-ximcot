@@ -15,7 +15,7 @@ export type UpdateProductInputDto = {
   ncm: string;
   cest: string | null;
   productOrigin: string;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export type UpdateProductOutputDto = {
@@ -31,7 +31,7 @@ export type UpdateProductOutputDto = {
   ncm: string;
   cest: string | null;
   productOrigin: string;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class UpdateProductUsecase implements Usecase<
@@ -57,7 +57,7 @@ export class UpdateProductUsecase implements Usecase<
     ncm,
     cest,
     productOrigin,
-    enable
+    isEnable
   }: UpdateProductInputDto): Promise<UpdateProductOutputDto> {
     const updatedProduct = Product.create(
       undefined,
@@ -73,7 +73,7 @@ export class UpdateProductUsecase implements Usecase<
       ncm,
       cest,
       productOrigin,
-      enable
+      isEnable
     );
 
     await this.productGateway.update(updatedProduct);
@@ -97,7 +97,7 @@ export class UpdateProductUsecase implements Usecase<
       ncm: product.ncm, 
       cest: product.cest,
       productOrigin: product.productOrigin,
-      enable: product.enable
+      isEnable: product.isEnable
     };
 
     return output;

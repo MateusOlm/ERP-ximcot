@@ -30,7 +30,7 @@ export type CreateProductOutputDto = {
   ncm: string;
   cest: string | null;
   productOrigin: string;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class CreateProductUsecase implements Usecase<
@@ -95,7 +95,7 @@ export class CreateProductUsecase implements Usecase<
       ncm: product.ncm, 
       cest: product.cest,
       productOrigin: product.productOrigin,
-      enable: product.enable
+      isEnable: product.isEnable
     };
 
     return output;

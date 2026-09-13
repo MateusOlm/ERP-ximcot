@@ -12,7 +12,7 @@ export type ProductProps = {
   ncm: string;
   cest: string | null;
   productOrigin: string;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class Product {
@@ -32,7 +32,7 @@ export class Product {
     ncm: string,
     cest: string | null = null,
     productOrigin: string,
-    enable: boolean = true
+    isEnable: boolean = true
   ) {
     return new Product({
       id,
@@ -48,7 +48,7 @@ export class Product {
       ncm,
       cest,
       productOrigin,
-      enable
+      isEnable
     });
   }
 
@@ -104,7 +104,7 @@ export class Product {
     return this.props.productOrigin;
   }
 
-  public get enable(): boolean {
-    return this.props.enable;
+  public get isEnable(): boolean {
+    return this.props.isEnable;
   }
 }

@@ -19,7 +19,7 @@ export type FindProductByCodeOutputDTO = {
   ncm: string;
   cest: string | null;
   productOrigin: string;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class FindProductByCodeUsecase implements Usecase<
@@ -58,7 +58,7 @@ export class FindProductByCodeUsecase implements Usecase<
       ncm: product.ncm,
       cest: product.cest,
       productOrigin: product.productOrigin,
-      enable: product.enable,
+      isEnable: product.isEnable,
     };
 
     return output;
