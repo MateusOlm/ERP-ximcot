@@ -12,8 +12,8 @@ export type FindPaymentItemByIdOutputDTO = {
   paymentForeignId: string;
   paymentTypeForeignId: string;
   paymentDate: string;
-  value: number;
-  state: string;
+  installmentPrice: number;
+  isPaid: string;
 };
 
 export class FindPaymentItemByIdUsecase implements Usecase<
@@ -45,8 +45,8 @@ export class FindPaymentItemByIdUsecase implements Usecase<
       paymentForeignId: paymentItem.paymentForeignId,
       paymentTypeForeignId: paymentItem.paymentTypeForeignId,
       paymentDate: paymentItem.paymentDate,
-      state: paymentItem.state,
-      value: paymentItem.value
+      installmentPrice: paymentItem.installmentPrice,
+      isPaid: paymentItem.isPaid,
     };
 
     return output;

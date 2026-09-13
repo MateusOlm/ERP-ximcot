@@ -4,8 +4,8 @@ export type PaymentItemProps = {
   paymentForeignId: string;
   paymentTypeForeignId: string;
   paymentDate: string;
-  value: number;
-  state: string;
+  installmentPrice: number;
+  isPaid: string;
 };
 
 export default class PaymentItem {
@@ -17,17 +17,17 @@ export default class PaymentItem {
     paymentForeignId: string,
     paymentTypeForeignId: string,
     paymentDate: string,
-    value: number,
-    state: string,
+    installmentPrice: number,
+    isPaid: string,
   ) {
     return new PaymentItem({
       id,
       orderForeignId,
       paymentForeignId,
-      paymentDate,
-      value,
-      state,
       paymentTypeForeignId,
+      paymentDate,
+      installmentPrice,
+      isPaid,
     });
   }
 
@@ -51,11 +51,11 @@ export default class PaymentItem {
     return this.props.paymentDate;
   }
 
-  public get value(): number {
-    return this.props.value;
+  public get installmentPrice(): number {
+    return this.props.installmentPrice;
   }
 
-  public get state(): string {
-    return this.props.state;
+  public get isPaid(): string {
+    return this.props.isPaid;
   }
 }

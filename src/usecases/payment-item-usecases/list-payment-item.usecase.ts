@@ -11,8 +11,8 @@ export type ListPaymentItemOutputDTO = {
     paymentForeignId: string;
     paymentTypeForeignId: string;
     paymentDate: string;
-    value: number;
-    state: string;
+    installmentPrice: number;
+    isPaid: string;
   }[];
 };
 
@@ -45,8 +45,8 @@ export class ListPaymentItemUsecase implements Usecase<
           paymentForeignId: paymentItem.paymentForeignId,
           paymentTypeForeignId: paymentItem.paymentTypeForeignId,
           paymentDate: paymentItem.paymentDate,
-          value: paymentItem.value,
-          state: paymentItem.state,
+          installmentPrice: paymentItem.installmentPrice,
+          isPaid: paymentItem.isPaid,
         };
       }),
     };

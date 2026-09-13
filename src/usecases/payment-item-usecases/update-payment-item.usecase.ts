@@ -7,8 +7,8 @@ export type UpdatePaymentItemInputDTO = {
   paymentForeignId: string;
   paymentTypeForeignId: string;
   paymentDate: string;
-  value: number;
-  state: string;
+  installmentPrice: number;
+  isPaid: string;
 };
 
 export type UpdatePaymentItemOutputDTO = {
@@ -17,8 +17,8 @@ export type UpdatePaymentItemOutputDTO = {
   paymentForeignId: string;
   paymentTypeForeignId: string;
   paymentDate: string;
-  value: number;
-  state: string;
+  installmentPrice: number;
+  isPaid: string;
 };
 
 export class CreatePaymentItemUsecase implements Usecase<
@@ -36,8 +36,8 @@ export class CreatePaymentItemUsecase implements Usecase<
     paymentForeignId,
     paymentTypeForeignId,
     paymentDate,
-    value,
-    state,
+    installmentPrice,
+    isPaid,
   }: UpdatePaymentItemInputDTO): Promise<UpdatePaymentItemOutputDTO> {
     const updatePaymentItem = PaymentItem.create(
       undefined,
@@ -45,8 +45,8 @@ export class CreatePaymentItemUsecase implements Usecase<
       paymentForeignId,
       paymentTypeForeignId,
       paymentDate,
-      value,
-      state,
+      installmentPrice,
+      isPaid,
     );
 
     await this.paymentItemGateway.update(updatePaymentItem);
@@ -63,8 +63,8 @@ export class CreatePaymentItemUsecase implements Usecase<
       paymentForeignId: paymentItem.paymentForeignId,
       paymentTypeForeignId: paymentItem.paymentTypeForeignId,
       paymentDate: paymentItem.paymentDate,
-      state: paymentItem.state,
-      value: paymentItem.value
+      installmentPrice: paymentItem.installmentPrice,
+      isPaid: paymentItem.isPaid,
     };
 
     return output;
