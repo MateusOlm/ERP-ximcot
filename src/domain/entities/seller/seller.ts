@@ -4,7 +4,7 @@ export type SellerProps = {
   document: string | null;
   email: string | null;
   telephone: string | null;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class Seller {
@@ -16,7 +16,7 @@ export class Seller {
     document: string | null,
     email: string | null,
     telephone: string | null,
-    enable: boolean = true
+    isEnable: boolean = true
   ) {
     return new Seller({
       id,
@@ -24,7 +24,7 @@ export class Seller {
       document,
       email,
       telephone,
-      enable
+      isEnable
     });
   }
 
@@ -48,7 +48,7 @@ export class Seller {
     return this.props.telephone;
   }
 
-  public get enable(): boolean {
-    return this.props.enable;
+  public get isEnable(): boolean {
+    return this.props.isEnable;
   }
 }

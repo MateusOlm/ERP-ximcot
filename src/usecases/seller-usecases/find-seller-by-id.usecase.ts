@@ -12,7 +12,7 @@ export type FindSellerByIdOutputDTO = {
   document: string | null;
   email: string | null;
   telephone: string | null;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class FindSellerByIdUsecase implements Usecase<
@@ -44,7 +44,7 @@ export class FindSellerByIdUsecase implements Usecase<
       document: seller.document,
       email: seller.email,
       telephone: seller.telephone,
-      enable: seller.enable,
+      isEnable: seller.isEnable,
     };
 
     return output;

@@ -7,7 +7,6 @@ export type CreateSellerInputDto = {
   document: string | null;
   email: string | null;
   telephone: string | null;
-  enable: boolean;
 };
 
 export type CreateSellerOutputDto = {
@@ -16,7 +15,7 @@ export type CreateSellerOutputDto = {
   document: string | null;
   email: string | null;
   telephone: string | null;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class CreateSellerUsecase implements Usecase<
@@ -34,7 +33,6 @@ export class CreateSellerUsecase implements Usecase<
     document,
     email,
     telephone,
-    enable
   }: CreateSellerInputDto): Promise<CreateSellerOutputDto> {
     const newSeller = Seller.create(
       undefined,
@@ -42,7 +40,7 @@ export class CreateSellerUsecase implements Usecase<
       document,
       email,
       telephone,
-      enable
+      true
     );
 
     await this.sellerGateway.save(newSeller);
@@ -59,7 +57,7 @@ export class CreateSellerUsecase implements Usecase<
       document: seller.document,
       email: seller.email,
       telephone: seller.telephone,
-      enable: seller.enable
+      isEnable: seller.isEnable
     };
 
     return output;

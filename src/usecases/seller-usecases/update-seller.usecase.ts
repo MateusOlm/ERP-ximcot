@@ -7,7 +7,7 @@ export type UpdateSellerInputDTO = {
   document: string | null;
   email: string | null;
   telephone: string | null;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export type UpdateSellerOutputDTO = {
@@ -16,7 +16,7 @@ export type UpdateSellerOutputDTO = {
   document: string | null;
   email: string | null;
   telephone: string | null;
-  enable: boolean;
+  isEnable: boolean;
 };
 
 export class UpdateSellerUsecase implements Usecase<
@@ -34,7 +34,7 @@ export class UpdateSellerUsecase implements Usecase<
     document,
     email,
     telephone,
-    enable
+    isEnable
   }: UpdateSellerInputDTO): Promise<UpdateSellerOutputDTO> {
     const updatedSeller = Seller.create(
       undefined,
@@ -42,7 +42,7 @@ export class UpdateSellerUsecase implements Usecase<
       document,
       email,
       telephone,
-      enable
+      isEnable
     );
 
     await this.sellerGateway.update(updatedSeller);
@@ -59,7 +59,7 @@ export class UpdateSellerUsecase implements Usecase<
       document: seller.document,
       email: seller.email,
       telephone: seller.telephone,
-      enable: seller.enable
+      isEnable: seller.isEnable
     };
 
     return output;

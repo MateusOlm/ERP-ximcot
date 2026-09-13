@@ -11,7 +11,7 @@ export type ListSellerOutputDTO = {
     document: string | null;
     email: string | null;
     telephone: string | null;
-    enable: boolean;
+    isEnable: boolean;
   }[];
 };
 
@@ -44,7 +44,7 @@ export class ListSellerUsecase implements Usecase<
           document: seller.document,
           email: seller.email,
           telephone: seller.telephone,
-          enable: seller.enable
+          isEnable: seller.isEnable
         };
       }),
     };
