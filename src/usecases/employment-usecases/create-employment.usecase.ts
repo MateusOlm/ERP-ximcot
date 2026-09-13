@@ -1,0 +1,46 @@
+import { EmploymentGateway } from "@/domain/entities/employment/employment.gateway";
+import { Usecase } from "../usecases";
+import { Employment } from "@/domain/entities/employment/employment";
+
+export type CreateEmploymentInputDto = {
+  userForeignId: string;
+  companyForeignId: string;
+};
+
+export type CreateEmploymentOutputDto = {
+  companyForeignId: string;
+  isEnable: boolean;
+};
+
+export class CreateEmploymentUsecase implements Usecase<
+  CreateEmploymentInputDto,
+  CreateEmploymentOutputDto
+> {
+  private constructor(private employmentGateway: EmploymentGateway) {}
+
+  public static create(employmentGateway: EmploymentGateway) {
+    return new CreateEmploymentUsecase(employmentGateway);
+  }
+
+  async execute({
+    userForeignId,
+    companyForeignId,
+  }: CreateEmploymentInputDto): Promise<CreateEmploymentOutputDto> {
+    const newEmployment = Employment.create(userForeignId, companyForeignId);
+
+    await this.employmentGateway.save(newEmployment);
+
+    const output = this.presentOutput(newEmployment);
+
+    return output;
+  }
+
+  private presentOutput(employment: Employment): CreateEmploymentOutputDto {
+    const output: CreateEmploymentOutputDto = {
+      companyForeignId: employment.companyForeignId,
+      isEnable: employment.isEnable,
+    };
+
+    return output;
+  }
+}
