@@ -11,7 +11,6 @@ export type CreateProductInputDto = {
   observation: string | null;
   taxForeignId: string;
   taxConfiguration: string;
-  depositForeignId: string | null;
   ncm: string;
   cest: string | null;
   productOrigin: string;
@@ -26,7 +25,6 @@ export type CreateProductOutputDto = {
   observation: string | null;
   taxForeignId: string;
   taxConfiguration: string;
-  depositForeignId: string | null;
   ncm: string;
   cest: string | null;
   productOrigin: string;
@@ -52,7 +50,6 @@ export class CreateProductUsecase implements Usecase<
     observation,
     taxForeignId,
     taxConfiguration,
-    depositForeignId,
     ncm,
     cest,
     productOrigin,
@@ -67,7 +64,6 @@ export class CreateProductUsecase implements Usecase<
       observation,
       taxForeignId,
       taxConfiguration,
-      depositForeignId,
       ncm,
       cest,
       productOrigin,
@@ -91,7 +87,6 @@ export class CreateProductUsecase implements Usecase<
       observation: product.observation,
       taxForeignId: product.taxForeignId,
       taxConfiguration: product.taxConfiguration,
-      depositForeignId: product.depositForeignId,
       ncm: product.ncm, 
       cest: product.cest,
       productOrigin: product.productOrigin,

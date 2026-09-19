@@ -14,7 +14,6 @@ export type ListProductOutputDto = {
     observation: string | null;
     taxForeignId: string;
     taxConfiguration: string;
-    depositForeignId: string | null;
     ncm: string;
     cest: string | null;
     productOrigin: string;
@@ -54,7 +53,6 @@ export class ListProductUsecase implements Usecase<
           observation: product.observation,
           taxForeignId: product.taxForeignId,
           taxConfiguration: product.taxConfiguration,
-          depositForeignId: product.depositForeignId,
           ncm: product.ncm,
           cest: product.cest,
           productOrigin: product.productOrigin,

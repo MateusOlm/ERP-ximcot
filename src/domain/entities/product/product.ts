@@ -8,7 +8,6 @@ export type ProductProps = {
   observation: string | null;
   taxForeignId: string;
   taxConfiguration: string;
-  depositForeignId: string | null;
   ncm: string;
   cest: string | null;
   productOrigin: string;
@@ -28,7 +27,6 @@ export class Product {
     observation: string | null = null,
     taxForeignId: string,
     taxConfiguration: string,
-    depositForeignId: string | null = null,
     ncm: string,
     cest: string | null = null,
     productOrigin: string,
@@ -44,7 +42,6 @@ export class Product {
       observation,
       taxForeignId,
       taxConfiguration,
-      depositForeignId,
       ncm,
       cest,
       productOrigin,
@@ -86,10 +83,6 @@ export class Product {
 
   public get taxConfiguration(): string {
     return this.props.taxConfiguration;
-  }
-
-  public get depositForeignId(): string | null {
-    return this.props.depositForeignId;
   }
 
   public get ncm(): string {
