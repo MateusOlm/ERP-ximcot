@@ -1,0 +1,35 @@
+import { Invoice } from "@/domain/entities/invoice/invoice";
+import { InvoiceGateway } from "@/domain/entities/invoice/invoice.gateway";
+
+export class InMemoryInvoiceDb implements InvoiceGateway {
+  private constructor(public readonly items: Invoice[]) {}
+
+  public static create(items: Invoice[] = []) {
+    return new InMemoryInvoiceDb([...items]);
+  }
+
+  async save(entity: Invoice): Promise<Invoice> {
+    this.items.push(entity);
+    return entity;
+  }
+
+  async update(entity: Invoice): Promise<Invoice> {
+    const keys = ["id"];
+    const index = this.items.findIndex((item) =>
+      keys.every((key) => (item as any)[key] === (entity as any)[key]),
+    );
+    if (index >= 0) this.items[index] = entity;
+    return entity;
+  }
+
+  async list(filter?: string): Promise<Invoice[]> {
+    return [...this.items];
+  }
+
+  async findById(...values: string[]): Promise<Invoice> {
+    const keys = ["id"];
+    return this.items.find((item) =>
+      values.every((value, index) => (item as any)[keys[index]] === value),
+    )!;
+  }
+}
