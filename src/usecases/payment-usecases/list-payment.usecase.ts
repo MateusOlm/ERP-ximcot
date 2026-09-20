@@ -10,6 +10,7 @@ export type ListPaymentOutputDTO = {
     instant: string;
     totalValue: number;
     bankAccountForeignId: string;
+    orderForeignId: string;
   }[];
 };
 
@@ -45,6 +46,7 @@ export class ListPaymentUsecase implements Usecase<
           instant: payment.instant,
           totalValue: payment.totalValue,
           bankAccountForeignId: payment.bankAccountForeignId,
+          orderForeignId: payment.orderForeignId,
         };
       }),
     };
