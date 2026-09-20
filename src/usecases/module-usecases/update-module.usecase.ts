@@ -1,8 +1,10 @@
 import { ModuleGateway } from "@/domain/entities/module/module.gateway";
 import { Usecase } from "../usecases";
 import { Module } from "@/domain/entities/module/module";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateModuleInputDTO = {
+  id: string;
   applicationModule: string;
 };
 
@@ -22,9 +24,16 @@ export class UpdateModuleUsecase implements Usecase<
   }
 
   public async execute({
+    id,
     applicationModule,
   }: UpdateModuleInputDTO): Promise<UpdateModuleOutputDTO> {
-    const updatedModule = Module.create(undefined, applicationModule);
+    const existModule = await this.moduleGateway.findById(id);
+
+    if (!existModule) {
+      throw new ResourceNotFoundError("Not found a module with submitted id");
+    }
+
+    const updatedModule = Module.create(id, applicationModule);
 
     await this.moduleGateway.update(updatedModule);
 

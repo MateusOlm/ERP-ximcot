@@ -1,6 +1,7 @@
 import { ModuleGateway } from "@/domain/entities/module/module.gateway";
 import { Usecase } from "../usecases";
 import { Module } from "@/domain/entities/module/module";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindModuleByIdInputDTO = {
   id: string;
@@ -27,6 +28,10 @@ export class FindModuleByIdUsecase implements Usecase<
     let module: Module;
 
     module = await this.moduleGateway.findById(id);
+
+    if (!module) {
+      throw new ResourceNotFoundError("Not found a module with submitted id");
+    }
 
     const output = this.presentOutput(module);
 
