@@ -1,5 +1,6 @@
 import { BankAccount } from "@/domain/entities/bank-account/bank-account";
 import { BankAccountGateway } from "@/domain/entities/bank-account/bank-account.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateBankAccountInputDto = {
@@ -16,7 +17,9 @@ export class UpdateBankAccountUsecase implements Usecase<
   UpdateBankAccountInputDto,
   UpdateBankAccountOutputDto
 > {
-  private constructor(private readonly bankAccountGateway: BankAccountGateway) {}
+  private constructor(
+    private readonly bankAccountGateway: BankAccountGateway,
+  ) {}
 
   public static create(bankAccountGateway: BankAccountGateway) {
     return new UpdateBankAccountUsecase(bankAccountGateway);
@@ -24,12 +27,17 @@ export class UpdateBankAccountUsecase implements Usecase<
 
   public async execute({
     id,
-    bank
+    bank,
   }: UpdateBankAccountInputDto): Promise<UpdateBankAccountOutputDto> {
-    const updatedBankAccount = BankAccount.create(
-      id,
-      bank
-    );
+    const existBankAccount = await this.bankAccountGateway.findById(id);
+
+    if (!existBankAccount) {
+      throw new ResourceNotFoundError(
+        "Not found a bank account with the submitted id",
+      );
+    }
+
+    const updatedBankAccount = BankAccount.create(id, bank);
 
     await this.bankAccountGateway.update(updatedBankAccount);
 
