@@ -1,6 +1,7 @@
 import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
 import { Usecase } from "../usecases";
 import { Branch } from "@/domain/entities/branch/branch";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindBranchByIdInputDto = {
   id: string;
@@ -10,6 +11,7 @@ export type FindBranchByIdOutputDto = {
   id: string;
   name: string;
   branchOrder: string;
+  companyForeignId: string;
 };
 
 export class FindBranchByIdUsecase implements Usecase<
@@ -29,6 +31,10 @@ export class FindBranchByIdUsecase implements Usecase<
 
     branch = await this.branchGateway.findById(id);
 
+    if (!branch) {
+      throw new ResourceNotFoundError("Not found a branch with the submitted id");
+    }
+
     const output = this.presentOutput(branch);
 
     return output;
@@ -39,6 +45,7 @@ export class FindBranchByIdUsecase implements Usecase<
       id: branch.id,
       name: branch.name,
       branchOrder: branch.branchOrder,
+      companyForeignId: branch.companyForeignId,
     };
 
     return output;

@@ -1,17 +1,20 @@
 import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
 import { Usecase } from "../usecases";
 import { Branch } from "@/domain/entities/branch/branch";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateBranchInputDto = {
   id: string;
   name: string;
   branchOrder: string;
+  companyForeignId: string;
 };
 
 export type UpdateBranchOutputDto = {
   id: string;
   name: string;
   branchOrder: string;
+  companyForeignId: string;
 };
 
 export class UpdateBranchUsecase implements Usecase<
@@ -28,8 +31,15 @@ export class UpdateBranchUsecase implements Usecase<
     id,
     name,
     branchOrder,
+    companyForeignId,
   }: UpdateBranchInputDto): Promise<UpdateBranchOutputDto> {
-    const updatedBranch = Branch.create(id, name, branchOrder);
+    const existBranch = await this.branchGateway.findById(id);
+
+    if (!existBranch) {
+      throw new ResourceNotFoundError("Not found a branch with the submitted id");
+    }
+    
+    const updatedBranch = Branch.create(id, name, branchOrder, companyForeignId);
 
     await this.branchGateway.save(updatedBranch);
 
@@ -43,6 +53,7 @@ export class UpdateBranchUsecase implements Usecase<
       id: branch.id,
       name: branch.name,
       branchOrder: branch.branchOrder,
+      companyForeignId: branch.companyForeignId,
     };
 
     return output;

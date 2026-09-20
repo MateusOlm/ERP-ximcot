@@ -1,16 +1,19 @@
 import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
 import { Usecase } from "../usecases";
 import { Branch } from "@/domain/entities/branch/branch";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateBranchInputDto = {
   name: string;
   branchOrder: string;
+  companyForeignId: string;
 };
 
 export type CreateBranchOutputDto = {
   id: string;
   name: string;
   branchOrder: string;
+  companyForeignId: string;
 };
 
 export class CreateBranchUsecase implements Usecase<
@@ -26,8 +29,15 @@ export class CreateBranchUsecase implements Usecase<
   async execute({
     name,
     branchOrder,
+    companyForeignId,
   }: CreateBranchInputDto): Promise<CreateBranchOutputDto> {
-    const newBranch = Branch.create(undefined, name, branchOrder);
+    const existBranch = await this.branchGateway.findByCompanyForeignIdAndBranchOrder(companyForeignId, branchOrder);
+
+    if (existBranch) {
+      throw new ResourceAlreadyExistError("Already exist branch with the submitted branch order");
+    }
+    
+    const newBranch = Branch.create(undefined, name, branchOrder, companyForeignId);
 
     await this.branchGateway.save(newBranch);
 
@@ -41,6 +51,7 @@ export class CreateBranchUsecase implements Usecase<
       id: branch.id,
       name: branch.name,
       branchOrder: branch.branchOrder,
+      companyForeignId: branch.companyForeignId,
     };
 
     return output;

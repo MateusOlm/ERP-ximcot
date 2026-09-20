@@ -9,6 +9,7 @@ export type ListBranchOutputDto = {
     id: string;
     name: string;
     branchOrder: string;
+    companyForeignId: string;
   }[];
 };
 
@@ -39,6 +40,7 @@ export class ListBranchUsecase implements Usecase<
           id: branch.id,
           name: branch.name,
           branchOrder: branch.branchOrder,
+          companyForeignId: branch.companyForeignId,
         };
       }),
     };
