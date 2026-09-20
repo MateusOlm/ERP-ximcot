@@ -1,6 +1,5 @@
 export type PaymentItemProps = {
   id: string
-  orderForeignId: string;
   paymentForeignId: string;
   paymentTypeForeignId: string;
   paymentDate: string;
@@ -13,7 +12,6 @@ export default class PaymentItem {
 
   public static create(
     id: string = crypto.randomUUID().toString(),
-    orderForeignId: string,
     paymentForeignId: string,
     paymentTypeForeignId: string,
     paymentDate: string,
@@ -22,7 +20,6 @@ export default class PaymentItem {
   ) {
     return new PaymentItem({
       id,
-      orderForeignId,
       paymentForeignId,
       paymentTypeForeignId,
       paymentDate,
@@ -33,10 +30,6 @@ export default class PaymentItem {
 
   public get id(): string {
     return this.props.id;
-  }
-
-  public get orderForeignId(): string {
-    return this.props.orderForeignId;
   }
 
    public get paymentForeignId(): string {

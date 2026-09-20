@@ -1,10 +1,10 @@
 import PaymentItem from "@/domain/entities/payment-item/payment-item";
 import { PaymentItemGateway } from "@/domain/entities/payment-item/payment-item.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdatePaymentItemInputDTO = {
   id: string;
-  orderForeignId: string;
   paymentForeignId: string;
   paymentTypeForeignId: string;
   paymentDate: string;
@@ -14,7 +14,6 @@ export type UpdatePaymentItemInputDTO = {
 
 export type UpdatePaymentItemOutputDTO = {
   id: string;
-  orderForeignId: string;
   paymentForeignId: string;
   paymentTypeForeignId: string;
   paymentDate: string;
@@ -33,16 +32,22 @@ export class CreatePaymentItemUsecase implements Usecase<
   }
 
   public async execute({
-    orderForeignId,
+    id,
     paymentForeignId,
     paymentTypeForeignId,
     paymentDate,
     installmentPrice,
     isPaid,
   }: UpdatePaymentItemInputDTO): Promise<UpdatePaymentItemOutputDTO> {
+
+    const existPaymentItem = await this.paymentItemGateway.findById(id);
+
+    if (!existPaymentItem) {
+      throw new ResourceNotFoundError("Not found a payment item with submitted id");
+    }
+
     const updatePaymentItem = PaymentItem.create(
       id,
-      orderForeignId,
       paymentForeignId,
       paymentTypeForeignId,
       paymentDate,
@@ -60,7 +65,6 @@ export class CreatePaymentItemUsecase implements Usecase<
   private presentOutput(paymentItem: PaymentItem): UpdatePaymentItemOutputDTO {
     const output: UpdatePaymentItemOutputDTO = {
       id: paymentItem.id,
-      orderForeignId: paymentItem.orderForeignId,
       paymentForeignId: paymentItem.paymentForeignId,
       paymentTypeForeignId: paymentItem.paymentTypeForeignId,
       paymentDate: paymentItem.paymentDate,

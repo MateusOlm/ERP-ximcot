@@ -7,7 +7,6 @@ export type ListPaymentItemInputDTO = void;
 export type ListPaymentItemOutputDTO = {
   paymentItems: {
     id: string;
-    orderForeignId: string;
     paymentForeignId: string;
     paymentTypeForeignId: string;
     paymentDate: string;
@@ -41,7 +40,6 @@ export class ListPaymentItemUsecase implements Usecase<
       paymentItems: paymentItems.map((paymentItem) => {
         return {
           id: paymentItem.id,
-          orderForeignId: paymentItem.orderForeignId,
           paymentForeignId: paymentItem.paymentForeignId,
           paymentTypeForeignId: paymentItem.paymentTypeForeignId,
           paymentDate: paymentItem.paymentDate,
