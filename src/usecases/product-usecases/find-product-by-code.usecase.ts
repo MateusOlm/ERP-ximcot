@@ -1,5 +1,6 @@
 import { Product } from "@/domain/entities/product/product";
 import { ProductGateway } from "@/domain/entities/product/product.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type FindProductByCodeInputDTO = {
@@ -37,6 +38,12 @@ export class FindProductByCodeUsecase implements Usecase<
     let product: Product;
 
     product = await this.productGateway.findByCode(code);
+
+    if (!product) {
+      throw new ResourceNotFoundError(
+        "Not found a product with submitted code",
+      );
+    }
 
     const output = this.presentOutput(product);
 
