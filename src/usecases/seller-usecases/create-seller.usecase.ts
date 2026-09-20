@@ -1,10 +1,11 @@
 import { Seller } from "@/domain/entities/seller/seller";
 import { SellerGateway } from "@/domain/entities/seller/seller.gateway";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type CreateSellerInputDto = {
   name: string;
-  document: string | null;
+  document: string;
   email: string | null;
   telephone: string | null;
 };
@@ -12,7 +13,7 @@ export type CreateSellerInputDto = {
 export type CreateSellerOutputDto = {
   id: string;
   name: string;
-  document: string | null;
+  document: string;
   email: string | null;
   telephone: string | null;
   isEnable: boolean;
@@ -34,13 +35,21 @@ export class CreateSellerUsecase implements Usecase<
     email,
     telephone,
   }: CreateSellerInputDto): Promise<CreateSellerOutputDto> {
+    const existSeller = await this.sellerGateway.findByDocument(document);
+
+    if (existSeller) {
+      throw new ResourceAlreadyExistError(
+        "Already exists a seller with the submitted document",
+      );
+    }
+
     const newSeller = Seller.create(
       undefined,
       name,
       document,
       email,
       telephone,
-      true
+      true,
     );
 
     await this.sellerGateway.save(newSeller);
@@ -57,7 +66,7 @@ export class CreateSellerUsecase implements Usecase<
       document: seller.document,
       email: seller.email,
       telephone: seller.telephone,
-      isEnable: seller.isEnable
+      isEnable: seller.isEnable,
     };
 
     return output;
