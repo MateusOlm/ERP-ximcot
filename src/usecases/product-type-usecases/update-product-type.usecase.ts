@@ -1,5 +1,6 @@
 import { ProductType } from "@/domain/entities/product-type/product-type";
 import { ProductTypeGateway } from "@/domain/entities/product-type/product-type.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateProductTypeInputDto = {
@@ -29,6 +30,13 @@ export class UpdateProductTypeUsecase implements Usecase<
     type,
     isSalable
   }: UpdateProductTypeInputDto): Promise<UpdateProductTypeOutputDto> {
+
+    const existProductType = await this.productTypeGateway.findById(id);
+
+    if (!existProductType) {
+      throw new ResourceNotFoundError("Not found a product type with submitted id");
+    }
+
     const updatedProductType = ProductType.create(
       id,
       type,

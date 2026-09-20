@@ -1,5 +1,6 @@
 import { ProductType } from "@/domain/entities/product-type/product-type";
 import { ProductTypeGateway } from "@/domain/entities/product-type/product-type.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type FindProductTypeByIdInputDTO = {
@@ -28,6 +29,10 @@ export class FindProductTypeByIdUsecase implements Usecase<
     let productType: ProductType;
 
     productType = await this.productTypeGateway.findById(id);
+
+    if (!productType) {
+      throw new ResourceNotFoundError("Not found a product type with submitted id");
+    }
 
     const output = this.presentOutput(productType);
 
