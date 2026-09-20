@@ -34,7 +34,6 @@ export class CreateTaxUsecase implements Usecase<
     ipi,
   }: CreateTaxInputDto): Promise<CreateTaxOutputDto> {
     const tax = Tax.create(undefined, aliquotaIcms, aliquotaIpi, icms, ipi);
-    console.log(tax);
 
     await this.taxGateway.save(tax);
 
