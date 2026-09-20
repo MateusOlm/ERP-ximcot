@@ -5,4 +5,5 @@ export interface CompanyGateway {
   update(company: Company): Promise<Company>;
   list(): Promise<Company[]>;
   findById(id: string): Promise<Company>;
+  findByRoot(root: string): Promise<Company>;
 }

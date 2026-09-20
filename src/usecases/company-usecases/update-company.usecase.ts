@@ -1,6 +1,7 @@
 import { CompanyGateway } from "@/domain/entities/company/company.gateway";
 import { Usecase } from "../usecases";
 import { Company } from "@/domain/entities/company/company";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateCompanyInputDto = {
   id: string;
@@ -29,6 +30,12 @@ export class UpdateCompanyUsecase implements Usecase<
     name,
     root,
   }: UpdateCompanyInputDto): Promise<UpdateCompanyOutputDto> {
+    const existCompany = await this.companyGateway.findById(id);
+
+    if (!existCompany) {
+      throw new ResourceNotFoundError("Not found a company with submitted id");
+    }
+    
     const updatedCompany = Company.create(id, name, root);
 
     await this.companyGateway.save(updatedCompany);

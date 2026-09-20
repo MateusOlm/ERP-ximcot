@@ -1,6 +1,7 @@
 import { CompanyGateway } from "@/domain/entities/company/company.gateway";
 import { Usecase } from "../usecases";
 import { Company } from "@/domain/entities/company/company";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindCompanyByIdInputDto = {
   id: string;
@@ -28,6 +29,10 @@ export class FindCompanyByIdUsecase implements Usecase<
     let company: Company;
 
     company = await this.companyGateway.findById(id);
+
+    if (!company) {
+      throw new ResourceNotFoundError("Not found a company with submitted id");
+    }
 
     const output = this.presentOutput(company);
 
