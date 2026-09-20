@@ -2,7 +2,7 @@ export type InvoiceProps = {
   id: string;
   invoiceNumber: string;
   freight_type: string;
-  cfopForeignId: string;
+  operationForeignId: string;
   transporteForeignId: string;
   manufactorForeignId: string;
 };
@@ -14,7 +14,7 @@ export class Invoice {
     id: string = crypto.randomUUID().toString(),
     invoiceNumber: string,
     freight_type: string,
-    cfopForeignId: string,
+    operationForeignId: string,
     transporteForeignId: string,
     manufactorForeignId: string,
   ) {
@@ -22,7 +22,7 @@ export class Invoice {
       id,
       invoiceNumber,
       freight_type,
-      cfopForeignId,
+      operationForeignId,
       manufactorForeignId,
       transporteForeignId,
     });
@@ -40,8 +40,8 @@ export class Invoice {
     return this.props.freight_type;
   }
   
-  public get cfopForeignId() {
-    return this.props.cfopForeignId;
+  public get operationForeignId() {
+    return this.props.operationForeignId;
   }
   
   public get manufactorForeignId() {

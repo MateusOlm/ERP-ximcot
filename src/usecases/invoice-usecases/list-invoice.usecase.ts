@@ -9,7 +9,7 @@ export type ListInvoiceOutputDto = {
     id: string;
     invoiceNumber: string;
     freight_type: string;
-    cfopForeignId: string;
+    operationForeignId: string;
     transporteForeignId: string;
     manufactorForeignId: string;
   }[];
@@ -42,7 +42,7 @@ export class ListInvoiceUsecase implements Usecase<
           id: invoice.id,
           invoiceNumber: invoice.invoiceNumber,
           freight_type: invoice.freight_type,
-          cfopForeignId: invoice.cfopForeignId,
+          operationForeignId: invoice.operationForeignId,
           transporteForeignId: invoice.transporteForeignId,
           manufactorForeignId: invoice.manufactorForeignId,
         };

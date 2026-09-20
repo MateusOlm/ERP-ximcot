@@ -1,6 +1,7 @@
 import { InvoiceGateway } from "@/domain/entities/invoice/invoice.gateway";
 import { Usecase } from "../usecases";
 import { Invoice } from "@/domain/entities/invoice/invoice";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindInvoiceByIdInputDto = {
   id: string;
@@ -10,7 +11,7 @@ export type FindInvoiceByIdOutputDto = {
   id: string;
   invoiceNumber: string;
   freight_type: string;
-  cfopForeignId: string;
+  operationForeignId: string;
   transporteForeignId: string;
   manufactorForeignId: string;
 };
@@ -32,6 +33,10 @@ export class FindInvoiceByIdUsecase implements Usecase<
 
     invoice = await this.invoiceGateway.findById(id);
 
+    if (!invoice) {
+      throw new ResourceNotFoundError("Not found a invoice with submitted id");
+    }
+
     const output = this.presentOutput(invoice);
 
     return output;
@@ -42,7 +47,7 @@ export class FindInvoiceByIdUsecase implements Usecase<
       id: invoice.id,
       invoiceNumber: invoice.invoiceNumber,
       freight_type: invoice.freight_type,
-      cfopForeignId: invoice.cfopForeignId,
+      operationForeignId: invoice.operationForeignId,
       transporteForeignId: invoice.transporteForeignId,
       manufactorForeignId: invoice.manufactorForeignId,
     };
