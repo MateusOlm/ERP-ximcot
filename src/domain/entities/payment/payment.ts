@@ -3,6 +3,7 @@ export type PaymentProps = {
   instant: string;
   totalValue: number;
   bankAccountForeignId: string;
+  orderForeignId: string;
 };
 
 export class Payment {
@@ -13,12 +14,14 @@ export class Payment {
     instant: string,
     totalValue: number,
     bankAccountForeignId: string,
+    orderForeignId: string,
   ) {
     return new Payment({
       id, 
       instant,
       totalValue,
-      bankAccountForeignId
+      bankAccountForeignId,
+      orderForeignId
     });
   }
 
@@ -34,7 +37,11 @@ export class Payment {
     return this.props.totalValue;
   }
 
-  public get bankAccountForeignId() {
+  public get bankAccountForeignId(): string {
     return this.props.bankAccountForeignId;
+  }
+
+  public get orderForeignId(): string {
+    return this.props.orderForeignId;
   }
 }
