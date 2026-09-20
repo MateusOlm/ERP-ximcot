@@ -13,8 +13,8 @@ export class Manufactor {
     id: string = crypto.randomUUID().toString(),
     name: string,
     document: string,
-    email: string = null,
-    telephone: string = null,
+    email: string | null = null,
+    telephone: string | null = null,
   ) {
     return new Manufactor({ id, name, document, email, telephone });
   }
