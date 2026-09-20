@@ -1,11 +1,13 @@
 import { Seller } from "@/domain/entities/seller/seller";
 import { SellerGateway } from "@/domain/entities/seller/seller.gateway";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateSellerInputDTO = {
   id: string;
   name: string;
-  document: string | null;
+  document: string;
   email: string | null;
   telephone: string | null;
   isEnable: boolean;
@@ -14,7 +16,7 @@ export type UpdateSellerInputDTO = {
 export type UpdateSellerOutputDTO = {
   id: string;
   name: string;
-  document: string | null;
+  document: string;
   email: string | null;
   telephone: string | null;
   isEnable: boolean;
@@ -38,6 +40,13 @@ export class UpdateSellerUsecase implements Usecase<
     telephone,
     isEnable
   }: UpdateSellerInputDTO): Promise<UpdateSellerOutputDTO> {
+
+    const existSeller = await this.sellerGateway.findById(id);
+
+    if (!existSeller) {
+      throw new ResourceNotFoundError("Not found a seller with submitted id");
+    }
+
     const updatedSeller = Seller.create(
       id,
       name,

@@ -8,7 +8,7 @@ export type ListSellerOutputDTO = {
   sellers: {
     id: string;
     name: string;
-    document: string | null;
+    document: string;
     email: string | null;
     telephone: string | null;
     isEnable: boolean;
