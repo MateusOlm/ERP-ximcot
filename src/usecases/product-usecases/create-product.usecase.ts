@@ -1,5 +1,6 @@
 import { Product } from "@/domain/entities/product/product";
 import { ProductGateway } from "@/domain/entities/product/product.gateway";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type CreateProductInputDto = {
@@ -54,6 +55,14 @@ export class CreateProductUsecase implements Usecase<
     cest,
     productOrigin,
   }: CreateProductInputDto): Promise<CreateProductOutputDto> {
+    const existProduct = await this.productGateway.findByCode(code);
+
+    if (existProduct) {
+      throw new ResourceAlreadyExistError(
+        "Already exists a product with the submitted code",
+      );
+    }
+
     const newProduct = Product.create(
       undefined,
       code,
@@ -67,7 +76,7 @@ export class CreateProductUsecase implements Usecase<
       ncm,
       cest,
       productOrigin,
-      true
+      true,
     );
 
     await this.productGateway.save(newProduct);
@@ -87,10 +96,10 @@ export class CreateProductUsecase implements Usecase<
       observation: product.observation,
       taxForeignId: product.taxForeignId,
       taxConfiguration: product.taxConfiguration,
-      ncm: product.ncm, 
+      ncm: product.ncm,
       cest: product.cest,
       productOrigin: product.productOrigin,
-      isEnable: product.isEnable
+      isEnable: product.isEnable,
     };
 
     return output;

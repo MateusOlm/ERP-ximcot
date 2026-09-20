@@ -1,5 +1,6 @@
 import { Product } from "@/domain/entities/product/product";
 import { ProductGateway } from "@/domain/entities/product/product.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateProductInputDto = {
@@ -56,8 +57,17 @@ export class UpdateProductUsecase implements Usecase<
     ncm,
     cest,
     productOrigin,
-    isEnable
+    isEnable,
   }: UpdateProductInputDto): Promise<UpdateProductOutputDto> {
+
+    const existProduct = await this.productGateway.findByCode(code);
+
+    if (!existProduct) {
+      throw new ResourceNotFoundError(
+        "Not found a product with submitted code",
+      );
+    }
+
     const updatedProduct = Product.create(
       id,
       code,
@@ -71,7 +81,7 @@ export class UpdateProductUsecase implements Usecase<
       ncm,
       cest,
       productOrigin,
-      isEnable
+      isEnable,
     );
 
     await this.productGateway.update(updatedProduct);
@@ -91,10 +101,10 @@ export class UpdateProductUsecase implements Usecase<
       observation: product.observation,
       taxForeignId: product.taxForeignId,
       taxConfiguration: product.taxConfiguration,
-      ncm: product.ncm, 
+      ncm: product.ncm,
       cest: product.cest,
       productOrigin: product.productOrigin,
-      isEnable: product.isEnable
+      isEnable: product.isEnable,
     };
 
     return output;
