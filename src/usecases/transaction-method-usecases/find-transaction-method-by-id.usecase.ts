@@ -1,6 +1,7 @@
 import { TransactionMethodGateway } from "@/domain/entities/transaction-method/transaction-method.gateway";
 import { Usecase } from "../usecases";
 import { TransactionMethod } from "@/domain/entities/transaction-method/transaction-method";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindTransactionMethodByIdInputDto = {
   id: string;
@@ -17,7 +18,9 @@ export class FindTransactionMethodByIdUsecase implements Usecase<
   FindTransactionMethodByIdInputDto,
   FindTransactionMethodByIdOutputDto
 > {
-  private constructor(private transactionMethodGateway: TransactionMethodGateway) {}
+  private constructor(
+    private transactionMethodGateway: TransactionMethodGateway,
+  ) {}
 
   public static create(transactionMethodGateway: TransactionMethodGateway) {
     return new FindTransactionMethodByIdUsecase(transactionMethodGateway);
@@ -29,6 +32,12 @@ export class FindTransactionMethodByIdUsecase implements Usecase<
     let transactionMethod: TransactionMethod;
 
     transactionMethod = await this.transactionMethodGateway.findById(id);
+
+    if (!transactionMethod) {
+      throw new ResourceNotFoundError(
+        "Not found a transaction method with submitted id",
+      );
+    }
 
     const output = this.presentOutput(transactionMethod);
 

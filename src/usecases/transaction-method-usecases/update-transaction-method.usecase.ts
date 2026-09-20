@@ -1,6 +1,7 @@
 import { TransactionMethodGateway } from "@/domain/entities/transaction-method/transaction-method.gateway";
 import { Usecase } from "../usecases";
 import { TransactionMethod } from "@/domain/entities/transaction-method/transaction-method";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateTransactionMethodInputDto = {
   id: string;
@@ -32,6 +33,13 @@ export class UpdateTransactionMethodUsecase implements Usecase<
     isIncome,
     isNegative,
   }: UpdateTransactionMethodInputDto): Promise<UpdateTransactionMethodOutputDto> {
+
+    const existTransactionMethod = this.transactionMethodGateway.findById(id);
+
+    if (!existTransactionMethod) {
+      throw new ResourceNotFoundError("Not found a transaction method with submitted id");
+    }
+
     const updateTransactionMethod = TransactionMethod.create(
       id,
       name,
