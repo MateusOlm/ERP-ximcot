@@ -1,6 +1,7 @@
 import { InvoiceItemGateway } from "@/domain/entities/invoice-item/invoice-item.gateway";
 import { Usecase } from "../usecases";
 import { InvoiceItem } from "@/domain/entities/invoice-item/invoice-item";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateInvoiceItemInputDto = {
   invoiceForeignId: string;
@@ -9,6 +10,7 @@ export type UpdateInvoiceItemInputDto = {
   unitPrice: number;
   aliquotaIcms: number;
   aliquotaIpi: number;
+  depositForeignId: string;
 };
 
 export type UpdateInvoiceItemOutputDto = {
@@ -18,6 +20,7 @@ export type UpdateInvoiceItemOutputDto = {
   unitPrice: number;
   aliquotaIcms: number;
   aliquotaIpi: number;
+  depositForeignId: string;
 };
 
 export class UpdateInvoiceItemUsecase implements Usecase<
@@ -37,7 +40,14 @@ export class UpdateInvoiceItemUsecase implements Usecase<
     unitPrice,
     aliquotaIcms,
     aliquotaIpi,
+    depositForeignId,
   }: UpdateInvoiceItemInputDto): Promise<UpdateInvoiceItemOutputDto> {
+    const existInvoiceItem = await this.invoiceItemGateway.findById(invoiceForeignId, productForeignId);
+
+    if (!existInvoiceItem) {
+      throw new ResourceNotFoundError("Not found a invoice item with submitted id");
+    }
+    
     const updatedInvoiceItem = InvoiceItem.create(
       invoiceForeignId,
       productForeignId,
@@ -45,6 +55,7 @@ export class UpdateInvoiceItemUsecase implements Usecase<
       unitPrice,
       aliquotaIcms,
       aliquotaIpi,
+      depositForeignId,
     );
 
     await this.invoiceItemGateway.save(updatedInvoiceItem);
@@ -62,6 +73,7 @@ export class UpdateInvoiceItemUsecase implements Usecase<
       unitPrice: invoiceItem.unitPrice,
       aliquotaIcms: invoiceItem.aliquotaIcms,
       aliquotaIpi: invoiceItem.aliquotaIpi,
+      depositForeignId: invoiceItem.depositForeignId,
     };
 
     return output;

@@ -5,9 +5,11 @@ import { InvoiceItem } from "@/domain/entities/invoice-item/invoice-item";
 export type CreateInvoiceItemInputDto = {
   invoiceForeignId: string;
   productForeignId: string;
+  quantity: number;
   unitPrice: number;
   aliquotaIcms: number;
   aliquotaIpi: number;
+  depositForeignId: string;
 };
 
 export type CreateInvoiceItemOutputDto = {
@@ -17,6 +19,7 @@ export type CreateInvoiceItemOutputDto = {
   unitPrice: number;
   aliquotaIcms: number;
   aliquotaIpi: number;
+  depositForeignId: string;
 };
 
 export class CreateInvoiceItemUsecase implements Usecase<
@@ -32,17 +35,20 @@ export class CreateInvoiceItemUsecase implements Usecase<
   async execute({
     invoiceForeignId,
     productForeignId,
+    quantity,
     unitPrice,
     aliquotaIcms,
     aliquotaIpi,
+    depositForeignId,
   }: CreateInvoiceItemInputDto): Promise<CreateInvoiceItemOutputDto> {
     const newInvoiceItem = InvoiceItem.create(
       invoiceForeignId,
       productForeignId,
-      0,
+      quantity,
       unitPrice,
       aliquotaIcms,
       aliquotaIpi,
+      depositForeignId,
     );
 
     await this.invoiceItemGateway.save(newInvoiceItem);
@@ -60,6 +66,7 @@ export class CreateInvoiceItemUsecase implements Usecase<
       unitPrice: invoiceItem.unitPrice,
       aliquotaIcms: invoiceItem.aliquotaIcms,
       aliquotaIpi: invoiceItem.aliquotaIpi,
+      depositForeignId: invoiceItem.depositForeignId,
     };
 
     return output;
