@@ -1,6 +1,7 @@
 import { PermissionGateway } from "@/domain/entities/permission/permission.gateway";
 import { Usecase } from "../usecases";
 import { Permission } from "@/domain/entities/permission/permission";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreatePermissionInputDTO = {
   userForeignId: string;
@@ -26,19 +27,27 @@ export class CreatePermissionUsecase implements Usecase<
     return new CreatePermissionUsecase(permissionGateway);
   }
 
-  public async execute(
-    {
-        userForeignId,
-        moduleForeignId,
-        permissionMethodForeignId,
-        isEnable
-    }: CreatePermissionInputDTO,
-  ): Promise<CreatePermissionOutputDTO> {
+  public async execute({
+    userForeignId,
+    moduleForeignId,
+    permissionMethodForeignId,
+    isEnable,
+  }: CreatePermissionInputDTO): Promise<CreatePermissionOutputDTO> {
+    const existPermission = await this.permissionGateway.findByForeignIds(
+      userForeignId,
+      moduleForeignId,
+      permissionMethodForeignId,
+    );
+
+    if (existPermission) {
+      throw new ResourceAlreadyExistError("Already exists a user with the submitted permission");
+    }
+
     const newPermission = Permission.create(
-        userForeignId,
-        moduleForeignId,
-        permissionMethodForeignId,
-        isEnable
+      userForeignId,
+      moduleForeignId,
+      permissionMethodForeignId,
+      isEnable,
     );
 
     await this.permissionGateway.save(newPermission);
@@ -49,13 +58,13 @@ export class CreatePermissionUsecase implements Usecase<
   }
 
   private presentOutput(permission: Permission): CreatePermissionOutputDTO {
-      const output: CreatePermissionOutputDTO = {
-        userForeignId: permission.userForeignId,
-        moduleForeignId: permission.moduleForeignId,
-        permissionMethodForeignId: permission.permissionMethodForeignId,
-        isEnable: permission.isEnable
-      };
-  
-      return output;
-    }
+    const output: CreatePermissionOutputDTO = {
+      userForeignId: permission.userForeignId,
+      moduleForeignId: permission.moduleForeignId,
+      permissionMethodForeignId: permission.permissionMethodForeignId,
+      isEnable: permission.isEnable,
+    };
+
+    return output;
+  }
 }

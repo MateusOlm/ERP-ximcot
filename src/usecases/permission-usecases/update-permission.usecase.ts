@@ -1,6 +1,7 @@
 import { PermissionGateway } from "@/domain/entities/permission/permission.gateway";
 import { Usecase } from "../usecases";
 import { Permission } from "@/domain/entities/permission/permission";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdatePermissionInputDTO = {
   userForeignId: string;
@@ -26,19 +27,29 @@ export class UpdatePermissionUsecase implements Usecase<
     return new UpdatePermissionUsecase(permissionGateway);
   }
 
-  public async execute(
-    {
-        userForeignId,
-        moduleForeignId,
-        permissionMethodForeignId,
-        isEnable
-    }: UpdatePermissionInputDTO,
-  ): Promise<UpdatePermissionOutputDTO> {
+  public async execute({
+    userForeignId,
+    moduleForeignId,
+    permissionMethodForeignId,
+    isEnable,
+  }: UpdatePermissionInputDTO): Promise<UpdatePermissionOutputDTO> {
+    const existPermission = this.permissionGateway.findByForeignIds(
+      userForeignId,
+      moduleForeignId,
+      permissionMethodForeignId,
+    );
+
+    if (!existPermission) {
+      throw new ResourceNotFoundError(
+        "Not found a user with submitted permission",
+      );
+    }
+
     const updatedPermission = Permission.create(
-        userForeignId,
-        moduleForeignId,
-        permissionMethodForeignId,
-        isEnable
+      userForeignId,
+      moduleForeignId,
+      permissionMethodForeignId,
+      isEnable,
     );
 
     await this.permissionGateway.update(updatedPermission);
@@ -49,13 +60,13 @@ export class UpdatePermissionUsecase implements Usecase<
   }
 
   private presentOutput(permission: Permission): UpdatePermissionOutputDTO {
-      const output: UpdatePermissionOutputDTO = {
-        userForeignId: permission.userForeignId,
-        moduleForeignId: permission.moduleForeignId,
-        permissionMethodForeignId: permission.permissionMethodForeignId,
-        isEnable: permission.isEnable
-      };
-  
-      return output;
-    }
+    const output: UpdatePermissionOutputDTO = {
+      userForeignId: permission.userForeignId,
+      moduleForeignId: permission.moduleForeignId,
+      permissionMethodForeignId: permission.permissionMethodForeignId,
+      isEnable: permission.isEnable,
+    };
+
+    return output;
+  }
 }

@@ -1,6 +1,7 @@
 import { PermissionGateway } from "@/domain/entities/permission/permission.gateway";
 import { Usecase } from "../usecases";
 import { Permission } from "@/domain/entities/permission/permission";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindPermissionByIdInputDTO = {
   userForeignId: string;
@@ -32,11 +33,15 @@ export class FindPermissionUsecase implements Usecase<
   }: FindPermissionByIdInputDTO): Promise<FindPermissionByIdOutputDTO> {
     let permission: Permission;
 
-    permission = await this.permissionGateway.findById(
+    permission = await this.permissionGateway.findByForeignIds(
       userForeignId,
       moduleForeignId,
       permissionMethodForeignId,
     );
+
+    if (!permission) {
+      throw new ResourceNotFoundError("Not found a user with submitted permission");
+    }
 
     const output = this.presentOutput(permission);
 
