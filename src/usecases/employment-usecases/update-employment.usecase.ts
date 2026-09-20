@@ -1,6 +1,7 @@
 import { EmploymentGateway } from "@/domain/entities/employment/employment.gateway";
 import { Usecase } from "../usecases";
 import { Employment } from "@/domain/entities/employment/employment";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateEmploymentInputDto = {
   userForeignId: string;
@@ -26,6 +27,12 @@ export class UpdateEmploymentUsecase implements Usecase<
     userForeignId,
     companyForeignId,
   }: UpdateEmploymentInputDto): Promise<UpdateEmploymentOutputDto> {
+    const existEmployment = await this.employmentGateway.findByUserForeignIdAndCompanyForeignId(userForeignId, companyForeignId);
+
+    if (!existEmployment) {
+      throw new ResourceNotFoundError("Not found a employment with submitted id");
+    }
+    
     const updatedEmployment = Employment.create(userForeignId, companyForeignId);
 
     await this.employmentGateway.save(updatedEmployment);

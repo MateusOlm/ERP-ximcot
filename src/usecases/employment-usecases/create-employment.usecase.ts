@@ -1,6 +1,7 @@
 import { EmploymentGateway } from "@/domain/entities/employment/employment.gateway";
 import { Usecase } from "../usecases";
 import { Employment } from "@/domain/entities/employment/employment";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateEmploymentInputDto = {
   userForeignId: string;
@@ -26,6 +27,12 @@ export class CreateEmploymentUsecase implements Usecase<
     userForeignId,
     companyForeignId,
   }: CreateEmploymentInputDto): Promise<CreateEmploymentOutputDto> {
+    const existEmployment = await this.employmentGateway.findByUserForeignIdAndCompanyForeignId(userForeignId, companyForeignId);
+
+    if (existEmployment) {
+      throw new ResourceAlreadyExistError("Already exist a employment with submitted company");
+    }
+    
     const newEmployment = Employment.create(userForeignId, companyForeignId);
 
     await this.employmentGateway.save(newEmployment);
