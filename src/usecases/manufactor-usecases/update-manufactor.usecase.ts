@@ -1,6 +1,7 @@
 import { ManufactorGateway } from "@/domain/entities/manufactor/manufactor.gateway";
 import { Manufactor } from "@/domain/entities/manufactor/manufactor";
 import { Usecase } from "../usecases";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateManufactorInputDto = {
   id: string;
@@ -35,6 +36,13 @@ export class UpdateManufactorUsecase implements Usecase<
     name,
     telephone,
   }: UpdateManufactorInputDto): Promise<UpdateManufactorOutputDto> {
+
+    const existManufactor = await this.manufactorGateway.findById(id);
+
+    if (!existManufactor) {
+      throw new ResourceNotFoundError("Not found a manufactor with submitted id");
+    }
+
     const updatedManufactor = Manufactor.create(
       id,
       name,

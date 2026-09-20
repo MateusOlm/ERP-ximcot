@@ -1,6 +1,7 @@
 import { ManufactorGateway } from "@/domain/entities/manufactor/manufactor.gateway";
 import { Manufactor } from "@/domain/entities/manufactor/manufactor";
 import { Usecase } from "../usecases";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateManufactorInputDto = {
   name: string;
@@ -28,11 +29,18 @@ export class CreateManufactorUsecase implements Usecase<
   }
 
   async execute({
+    name,
     document,
     email,
-    name,
     telephone,
   }: CreateManufactorInputDto): Promise<CreateManufactorOutputDto> {
+
+    const existManufactor = await this.manufactorGateway.findByDocument(document);
+
+    if (existManufactor)  {
+      throw new ResourceAlreadyExistError("Already exist a manufactor with submitted document");
+    }
+
     const newManufactor = Manufactor.create(
       undefined,
       name,

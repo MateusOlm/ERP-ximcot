@@ -1,6 +1,7 @@
 import { ManufactorGateway } from "@/domain/entities/manufactor/manufactor.gateway";
 import { Manufactor } from "@/domain/entities/manufactor/manufactor";
 import { Usecase } from "../usecases";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindManufactorByIdInputDto = {
   id: string;
@@ -26,7 +27,11 @@ export class FindManufactorByIdUsecase implements Usecase<FindManufactorByIdInpu
 
     let manufactor: Manufactor;
 
-    manufactor = await this.manufactorGateway.findById(id)
+    manufactor = await this.manufactorGateway.findById(id);
+
+    if(!manufactor) {
+      throw new ResourceNotFoundError("Not found a manufactor with submitted id");
+    }
 
     const output = this.presentOutput(manufactor);
 
