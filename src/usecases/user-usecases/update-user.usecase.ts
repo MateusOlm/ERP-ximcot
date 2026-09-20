@@ -1,6 +1,7 @@
 import { UserGateway } from "@/domain/entities/user/user.gateway";
 import { Usecase } from "../usecases";
 import { User } from "@/domain/entities/user/user";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateUserInputDto = {
   id: string;
@@ -36,6 +37,14 @@ export class UpdateUserUsecase implements Usecase<
     telephone,
     password,
   }: UpdateUserInputDto): Promise<UpdateUserOutputDto> {
+    const existUser = await this.userGateway.findByUsername(username);
+
+    if (!existUser) {
+      throw new ResourceNotFoundError(
+        "Not found a user with submitted username",
+      );
+    }
+
     const updatedUser = User.create(
       id,
       username,
