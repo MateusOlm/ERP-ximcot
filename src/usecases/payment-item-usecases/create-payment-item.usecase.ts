@@ -3,7 +3,6 @@ import { PaymentItemGateway } from "@/domain/entities/payment-item/payment-item.
 import { Usecase } from "@/usecases/usecases";
 
 export type CreatePaymentItemInputDTO = {
-  orderForeignId: string;
   paymentForeignId: string;
   paymentTypeForeignId: string;
   paymentDate: string;
@@ -13,7 +12,6 @@ export type CreatePaymentItemInputDTO = {
 
 export type CreatePaymentItemOutputDTO = {
   id: string;
-  orderForeignId: string;
   paymentForeignId: string;
   paymentTypeForeignId: string;
   paymentDate: string;
@@ -32,7 +30,6 @@ export class CreatePaymentItemUsecase implements Usecase<
   }
 
   public async execute({
-    orderForeignId,
     paymentForeignId,
     paymentTypeForeignId,
     paymentDate,
@@ -41,7 +38,6 @@ export class CreatePaymentItemUsecase implements Usecase<
   }: CreatePaymentItemInputDTO): Promise<CreatePaymentItemOutputDTO> {
     const newPaymentItem = PaymentItem.create(
       undefined,
-      orderForeignId,
       paymentForeignId,
       paymentTypeForeignId,
       paymentDate,
@@ -59,7 +55,6 @@ export class CreatePaymentItemUsecase implements Usecase<
   private presentOutput(paymentItem: PaymentItem): CreatePaymentItemOutputDTO {
     const output: CreatePaymentItemOutputDTO = {
       id: paymentItem.id,
-      orderForeignId: paymentItem.orderForeignId,
       paymentForeignId: paymentItem.paymentForeignId,
       paymentTypeForeignId: paymentItem.paymentTypeForeignId,
       paymentDate: paymentItem.paymentDate,

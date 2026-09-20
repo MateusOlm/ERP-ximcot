@@ -1,5 +1,6 @@
 import PaymentItem from "@/domain/entities/payment-item/payment-item";
 import { PaymentItemGateway } from "@/domain/entities/payment-item/payment-item.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type FindPaymentItemByIdInputDTO = {
@@ -8,7 +9,6 @@ export type FindPaymentItemByIdInputDTO = {
 
 export type FindPaymentItemByIdOutputDTO = {
   id: string;
-  orderForeignId: string;
   paymentForeignId: string;
   paymentTypeForeignId: string;
   paymentDate: string;
@@ -33,6 +33,10 @@ export class FindPaymentItemByIdUsecase implements Usecase<
 
     paymentItem = await this.paymentItemGateway.findById(id);
 
+    if (!paymentItem) {
+      throw new ResourceNotFoundError("Not found a payment item with submitted id");
+    }
+
     const output = this.presentOutput(paymentItem);
 
     return output;
@@ -41,7 +45,6 @@ export class FindPaymentItemByIdUsecase implements Usecase<
   private presentOutput(paymentItem: PaymentItem): FindPaymentItemByIdOutputDTO {
     const output: FindPaymentItemByIdOutputDTO = {
       id: paymentItem.id,
-      orderForeignId: paymentItem.orderForeignId,
       paymentForeignId: paymentItem.paymentForeignId,
       paymentTypeForeignId: paymentItem.paymentTypeForeignId,
       paymentDate: paymentItem.paymentDate,
