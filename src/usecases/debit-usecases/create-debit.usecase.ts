@@ -1,6 +1,7 @@
 import { DebitGateway } from "@/domain/entities/debit/debit.gateway";
 import { Usecase } from "../usecases";
 import { Debit } from "@/domain/entities/debit/debit";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateDebitInputDto = {
   invoiceForeignId: string;
@@ -28,6 +29,12 @@ export class CreateDebitUsecase implements Usecase<
     invoiceForeignId,
     banckAccuontForeignId,
   }: CreateDebitInputDto): Promise<CreateDebitOutputDto> {
+    const existDebit = await this.debitGateway.findByInvoiceForeignId(invoiceForeignId);
+
+    if (existDebit) {
+      throw new ResourceAlreadyExistError("Already exist a debit with submitted invoice");
+    }
+    
     const newDebit = Debit.create(
       undefined,
       undefined,

@@ -5,4 +5,5 @@ export interface DebitGateway {
   update(debit: Debit): Promise<Debit>;
   list(): Promise<Debit[]>;
   findById(id: string): Promise<Debit>;
+  findByInvoiceForeignId(invoiceForeignId: string): Promise<Debit>;
 }
