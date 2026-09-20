@@ -1,5 +1,6 @@
 import { Order } from "@/domain/entities/order/order";
 import { OrderGateway } from "@/domain/entities/order/order.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateOrderInputDTO = {
@@ -32,6 +33,13 @@ export class UpdateOrderUsecase implements Usecase<
     sellerForeignId,
     clientForeignId,
   }: UpdateOrderInputDTO): Promise<UpdateOrderOutputDTO> {
+
+    const existOrder = await this.orderGateway.findById(id);
+
+    if (!existOrder) {
+      throw new ResourceNotFoundError("Not found a order with submitted id");
+    }
+
     const updatedOrder = Order.create(
       id,
       orderNumber,

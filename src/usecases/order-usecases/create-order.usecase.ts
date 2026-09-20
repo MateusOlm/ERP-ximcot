@@ -1,5 +1,6 @@
 import { Order } from "@/domain/entities/order/order";
 import { OrderGateway } from "@/domain/entities/order/order.gateway";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type CreateOrderInputDTO = {
@@ -30,6 +31,13 @@ export class CreateOrderUsecase implements Usecase<
     sellerForeignId,
     clientForeignId,
   }: CreateOrderInputDTO): Promise<CreateOrderOutputDTO> {
+
+    const existOrder = await this.orderGateway.findByOrderNumber(orderNumber);
+
+    if (existOrder) {
+      throw new ResourceAlreadyExistError("Already exist a order with submitted order number");
+    }
+
     const newOrder = Order.create(
       undefined,
       orderNumber,
