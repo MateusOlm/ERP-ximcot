@@ -1,6 +1,7 @@
 import { UserGateway } from "@/domain/entities/user/user.gateway";
 import { Usecase } from "../usecases";
 import { User } from "@/domain/entities/user/user";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindUserByUsernameInputDto = {
   username: string;
@@ -29,6 +30,10 @@ export class FindUserByUsernameUsecase implements Usecase<
     let user: User;
 
     user = await this.userGateway.findByUsername(username);
+
+    if (!user) {
+      throw new ResourceNotFoundError("Not found a user with submitted username");
+    }
 
     const output = this.presentOutput(user);
 

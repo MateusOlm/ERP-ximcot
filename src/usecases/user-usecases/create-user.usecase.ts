@@ -1,6 +1,7 @@
 import { UserGateway } from "@/domain/entities/user/user.gateway";
 import { Usecase } from "../usecases";
 import { User } from "@/domain/entities/user/user";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateUserInputDto = {
   username: string;
@@ -34,6 +35,14 @@ export class CreateUserUsecase implements Usecase<
     telephone,
     password,
   }: CreateUserInputDto): Promise<CreateUserOutputDto> {
+    const existUser = await this.userGateway.findByUsername(username);
+
+    if (existUser) {
+      throw new ResourceAlreadyExistError(
+        "Already exists a user with the submitted username",
+      );
+    }
+
     const newUser = User.create(
       undefined,
       username,
