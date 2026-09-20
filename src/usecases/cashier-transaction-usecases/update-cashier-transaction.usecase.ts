@@ -1,6 +1,7 @@
 import { CashierTransactionGateway } from "@/domain/entities/cashier-transaction/cashier-transaction.gateway";
 import { Usecase } from "../usecases";
 import { CashierTransaction } from "@/domain/entities/cashier-transaction/cashier-transaction";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateCashierTransactionInputDto = {
   id: string;
@@ -34,6 +35,13 @@ export class UpdateCashierTransactionUsecase implements Usecase<
     value,
     transactionMethodForeignId,
   }: UpdateCashierTransactionInputDto): Promise<UpdateCashierTransactionOutputDto> {
+
+    const existCashierTransaction = await this.cashierTransactionGateway.findById(id);
+
+    if (!existCashierTransaction) {
+      throw new ResourceNotFoundError("Not found a cashier transaction with submitted id");
+    }
+    
     const updatedCashierTransaction = CashierTransaction.create(
       id,
       instant,
