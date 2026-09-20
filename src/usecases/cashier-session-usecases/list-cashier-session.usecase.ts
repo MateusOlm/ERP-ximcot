@@ -7,8 +7,9 @@ export type ListCashierSessionInputDto = void;
 export type ListCashierSessionOutputDto = {
   cashierSessions: {
     id: string;
-    instant: string;
-    open: boolean;
+    openInstant: string;
+    closeInstant: string | null;
+    money: number;
   }[];
 };
 
@@ -41,8 +42,9 @@ export class ListCashierSessionUsecase implements Usecase<
       cashierSessions: cashierSessions.map((cashierSession) => {
         return {
           id: cashierSession.id,
-          instant: cashierSession.instant,
-          open: cashierSession.open,
+          openInstant: cashierSession.openInstant,
+          closeInstant: cashierSession.closeInstant,
+          money: cashierSession.money,
         };
       }),
     };

@@ -1,6 +1,7 @@
 import { CashierSessionGateway } from "@/domain/entities/cashier-session/cashier-session.gateway";
 import { Usecase } from "../usecases";
 import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindCashierSessionByIdInputDto = {
   id: string;
@@ -8,8 +9,9 @@ export type FindCashierSessionByIdInputDto = {
 
 export type FindCashierSessionByIdOutputDto = {
   id: string;
-  instant: string;
-  open: boolean;
+  openInstant: string;
+  closeInstant: string | null;
+  money: number;
 };
 
 export class FindCashierSessionByIdUsecase implements Usecase<
@@ -29,6 +31,10 @@ export class FindCashierSessionByIdUsecase implements Usecase<
 
     cashierSession = await this.cashierSessionGateway.findById(id);
 
+    if (!cashierSession) {
+      throw new ResourceNotFoundError("Not found a cashier session with submitted id");
+    }
+
     const output = this.presentOutput(cashierSession);
 
     return output;
@@ -39,8 +45,9 @@ export class FindCashierSessionByIdUsecase implements Usecase<
   ): FindCashierSessionByIdOutputDto {
     const output: FindCashierSessionByIdOutputDto = {
       id: cashierSession.id,
-      instant: cashierSession.instant,
-      open: cashierSession.open,
+      openInstant: cashierSession.openInstant,
+      closeInstant: cashierSession.closeInstant,
+      money: cashierSession.money,
     };
 
     return output;

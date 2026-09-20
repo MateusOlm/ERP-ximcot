@@ -5,4 +5,5 @@ export interface CashierSessionGateway {
   update(cashierSession: CashierSession): Promise<CashierSession>;
   list(): Promise<CashierSession[]>;
   findById(id: string): Promise<CashierSession>;
+  findByUserForeignId(userForeignId: string): Promise<CashierSession>;
 }
