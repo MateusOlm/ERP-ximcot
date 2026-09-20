@@ -1,5 +1,6 @@
 import { PaymentMethod } from "@/domain/entities/payment-method/payment-method";
 import { PaymentMethodGateway } from "@/domain/entities/payment-method/payment-method.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type FindPaymentMethodByIdInputDTO = {
@@ -27,6 +28,10 @@ export class FindPaymentMethodByIdUsecase implements Usecase<
     let paymentMethod: PaymentMethod;
 
     paymentMethod = await this.paymentMethodGateway.findById(id);
+
+    if (!paymentMethod) {
+      throw new ResourceNotFoundError("Not found a payment method with submitted id");
+    }
 
     const output = this.presentOutput(paymentMethod);
 
