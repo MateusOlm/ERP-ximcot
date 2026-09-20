@@ -5,6 +5,7 @@ export type InvoiceItemProps = {
   unitPrice: number;
   aliquotaIcms: number;
   aliquotaIpi: number;
+  depositForeignId: string;
 };
 
 export class InvoiceItem {
@@ -17,6 +18,7 @@ export class InvoiceItem {
     unitPrice: number,
     aliquotaIcms: number,
     aliquotaIpi: number,
+    depositForeignId: string,
   ) {
     return new InvoiceItem({
       invoiceForeignId,
@@ -25,6 +27,7 @@ export class InvoiceItem {
       unitPrice,
       aliquotaIcms,
       aliquotaIpi,
+      depositForeignId,
     });
   }
 
@@ -50,5 +53,9 @@ export class InvoiceItem {
 
   public get aliquotaIpi() {
     return this.props.aliquotaIpi;
+  }
+
+  public get depositForeignId() {
+    return this.props.depositForeignId;
   }
 }

@@ -1,5 +1,6 @@
 import { Client } from "@/domain/entities/client/client";
 import { ClientGateway } from "@/domain/entities/client/client.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateClientInputDTO = {
@@ -65,6 +66,13 @@ export class UpdateClientUsecase implements Usecase<
     additionalAddressInfo,
     isEnable,
   }: UpdateClientInputDTO): Promise<UpdateClientOutputDTO> {
+
+    const existClient = await this.clientGateway.findById(id);
+
+    if (!existClient) {
+      throw new ResourceNotFoundError("Not found a client with submitted id");
+    }
+    
     const updatedClient = Client.create(
       id,
       name,

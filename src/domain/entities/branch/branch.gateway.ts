@@ -5,4 +5,8 @@ export interface BranchGateway {
   update(branch: Branch): Promise<Branch>;
   list(): Promise<Branch[]>;
   findById(id: string): Promise<Branch>;
+  findByCompanyForeignIdAndBranchOrder(
+    companyForeignId: string,
+    branchOrder: string,
+  ): Promise<Branch>;
 }

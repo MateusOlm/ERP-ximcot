@@ -10,10 +10,11 @@ export type ListInvoiceItemOutputDto = {
   invoiceItems: {
     invoiceForeignId: string;
     productForeignId: string;
-    quantity: string;
+    quantity: number;
     unitPrice: number;
     aliquotaIcms: number;
     aliquotaIpi: number;
+    depositForeignId: string;
   }[];
 };
 
@@ -49,6 +50,7 @@ export class ListInvoiceItemUsecase implements Usecase<
           unitPrice: invoiceItem.unitPrice,
           aliquotaIcms: invoiceItem.aliquotaIcms,
           aliquotaIpi: invoiceItem.aliquotaIpi,
+          depositForeignId: invoiceItem.depositForeignId,
         };
       }),
     };

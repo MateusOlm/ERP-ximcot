@@ -1,29 +1,41 @@
 export type CashierSessionProps = {
   id: string;
-  instant: string;
-  open: boolean;
-}
+  openInstant: string;
+  closeInstant: string | null;
+  money: number;
+  userForeignId: string;
+};
 
 export class CashierSession {
-  private constructor(private props: CashierSessionProps) { }
+  private constructor(private props: CashierSessionProps) {}
 
   public static create(
     id: string = crypto.randomUUID().toString(),
-    instant: string = Date.now().toString(),
-    open: boolean,
+    openInstant: string = Date.now().toString(),
+    closeInstant: string | null,
+    money: number,
+    userForeignId: string,
   ) {
-    return new CashierSession({id, instant, open});
+    return new CashierSession({ id, openInstant, closeInstant, money, userForeignId });
   }
 
   public get id() {
     return this.props.id;
   }
 
-  public get instant() {
-    return this.props.instant;
+  public get openInstant() {
+    return this.props.openInstant;
   }
 
-  public get open() {
-    return this.props.open;
+  public get closeInstant() {
+    return this.props.closeInstant;
+  }
+
+  public get money() {
+    return this.props.money;
+  }
+  
+  public get userForeignId() {
+    return this.props.userForeignId;
   }
 }

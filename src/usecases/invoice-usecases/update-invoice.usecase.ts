@@ -1,12 +1,13 @@
 import { InvoiceGateway } from "@/domain/entities/invoice/invoice.gateway";
 import { Usecase } from "../usecases";
 import { Invoice } from "@/domain/entities/invoice/invoice";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateInvoiceInputDto = {
   id: string;
   invoiceNumber: string;
   freight_type: string;
-  cfopForeignId: string;
+  operationForeignId: string;
   transporteForeignId: string;
   manufactorForeignId: string;
 };
@@ -15,7 +16,7 @@ export type UpdateInvoiceOutputDto = {
   id: string;
   invoiceNumber: string;
   freight_type: string;
-  cfopForeignId: string;
+  operationForeignId: string;
   transporteForeignId: string;
   manufactorForeignId: string;
 };
@@ -34,15 +35,21 @@ export class UpdateInvoiceUsecase implements Usecase<
     id,
     invoiceNumber,
     freight_type,
-    cfopForeignId,
+    operationForeignId,
     transporteForeignId,
     manufactorForeignId,
   }: UpdateInvoiceInputDto): Promise<UpdateInvoiceOutputDto> {
+    const existInvoice = await this.invoiceGateway.findById(id);
+
+    if (!existInvoice) {
+      throw new ResourceNotFoundError("Not found a invoice with submitted id");
+    }
+    
     const updatedInvoice = Invoice.create(
       id,
       invoiceNumber,
       freight_type,
-      cfopForeignId,
+      operationForeignId,
       transporteForeignId,
       manufactorForeignId,
     );
@@ -59,7 +66,7 @@ export class UpdateInvoiceUsecase implements Usecase<
       id: invoice.id,
       invoiceNumber: invoice.invoiceNumber,
       freight_type: invoice.freight_type,
-      cfopForeignId: invoice.cfopForeignId,
+      operationForeignId: invoice.operationForeignId,
       transporteForeignId: invoice.transporteForeignId,
       manufactorForeignId: invoice.manufactorForeignId,
     };

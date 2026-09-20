@@ -1,5 +1,6 @@
 import { Client } from "@/domain/entities/client/client";
 import { ClientGateway } from "@/domain/entities/client/client.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type FindClientByIdInputDTO = {
@@ -40,6 +41,10 @@ export class FindClientByIdUsecase implements Usecase<
     let client: Client;
 
     client = await this.clientGateway.findById(id);
+
+    if (!client) {
+      throw new ResourceNotFoundError("Not found a client with submitted id");
+    }
 
     const output = this.presentOutput(client);
 

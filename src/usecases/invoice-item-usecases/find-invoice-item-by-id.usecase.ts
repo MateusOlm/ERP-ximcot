@@ -1,6 +1,7 @@
 import { InvoiceItemGateway } from "@/domain/entities/invoice-item/invoice-item.gateway";
 import { Usecase } from "../usecases";
 import { InvoiceItem } from "@/domain/entities/invoice-item/invoice-item";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindInvoiceItemByIdInputDto = {
   invoiceForeignId: string;
@@ -29,6 +30,10 @@ export class FindInvoiceItemByIdUsecase implements Usecase<
       invoiceForeignId,
       productForeignId,
     );
+
+    if (!invoiceItem) {
+      throw new ResourceNotFoundError("Not found a invoice item with the submitted id");
+    }
 
     const output = this.presentOutput(invoiceItem);
 

@@ -5,7 +5,7 @@ import { Invoice } from "@/domain/entities/invoice/invoice";
 export type CreateInvoiceInputDto = {
   invoiceNumber: string;
   freight_type: string;
-  cfopForeignId: string;
+  operationForeignId: string;
   transporteForeignId: string;
   manufactorForeignId: string;
 };
@@ -14,7 +14,7 @@ export type CreateInvoiceOutputDto = {
   id: string;
   invoiceNumber: string;
   freight_type: string;
-  cfopForeignId: string;
+  operationForeignId: string;
   transporteForeignId: string;
   manufactorForeignId: string;
 };
@@ -32,7 +32,7 @@ export class CreateInvoiceUsecase implements Usecase<
   async execute({
     invoiceNumber,
     freight_type,
-    cfopForeignId,
+    operationForeignId,
     transporteForeignId,
     manufactorForeignId,
   }: CreateInvoiceInputDto): Promise<CreateInvoiceOutputDto> {
@@ -40,7 +40,7 @@ export class CreateInvoiceUsecase implements Usecase<
       undefined,
       invoiceNumber,
       freight_type,
-      cfopForeignId,
+      operationForeignId,
       transporteForeignId,
       manufactorForeignId,
     );
@@ -57,7 +57,7 @@ export class CreateInvoiceUsecase implements Usecase<
       id: invoice.id,
       invoiceNumber: invoice.invoiceNumber,
       freight_type: invoice.freight_type,
-      cfopForeignId: invoice.cfopForeignId,
+      operationForeignId: invoice.operationForeignId,
       transporteForeignId: invoice.transporteForeignId,
       manufactorForeignId: invoice.manufactorForeignId,
     };

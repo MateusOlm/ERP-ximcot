@@ -1,5 +1,6 @@
 import { Client } from "@/domain/entities/client/client";
 import { ClientGateway } from "@/domain/entities/client/client.gateway";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type CreateClientInputDTO = {
@@ -61,6 +62,12 @@ export class CreateClientUsecase implements Usecase<
     addressComplementInfo,
     additionalAddressInfo,
   }: CreateClientInputDTO): Promise<CreateClientOutputDTO> {
+    const existClient = await this.clientGateway.findByDocument(document);
+
+    if (existClient) {
+      throw new ResourceAlreadyExistError("Already exist a client with submitted document");
+    }
+    
     const newClient = Client.create(
       undefined,
       name,

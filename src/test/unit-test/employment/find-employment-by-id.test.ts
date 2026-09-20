@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CreateEmploymentUsecase as CreateSeedUsecase } from "@/usecases/employment-usecases/create-employment.usecase";
-import { FindEmploymentByIdUsecase as FindUsecase } from "@/usecases/employment-usecases/find-employment-by-id.usecase";
+import { FindEmploymentByIdUsecase as FindUsecase } from "@/usecases/employment-usecases/find-employment-by-user-fk-and-company-fk.usecase";
 import { InMemoryEmploymentDb } from "./in-memory-employment-db";
 
 describe("find employment usecase test", () => {

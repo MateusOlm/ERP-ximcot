@@ -1,6 +1,7 @@
 import { DebitGateway } from "@/domain/entities/debit/debit.gateway";
 import { Usecase } from "../usecases";
 import { Debit } from "@/domain/entities/debit/debit";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindDebitByIdInputDto = {
   id: string;
@@ -29,6 +30,10 @@ export class FindDebitByIdUsecase implements Usecase<
     let debit: Debit;
 
     debit = await this.debitGateway.findById(id);
+
+    if (!debit) {
+      throw new ResourceNotFoundError("Not found a debit with submitted id");
+    }
 
     const output = this.presentOutput(debit);
 

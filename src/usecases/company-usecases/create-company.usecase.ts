@@ -1,6 +1,7 @@
 import { CompanyGateway } from "@/domain/entities/company/company.gateway";
 import { Usecase } from "../usecases";
 import { Company } from "@/domain/entities/company/company";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateCompanyInputDto = {
   name: string;
@@ -27,6 +28,12 @@ export class CreateCompanyUsecase implements Usecase<
     name,
     root,
   }: CreateCompanyInputDto): Promise<CreateCompanyOutputDto> {
+    const existCompany = await this.companyGateway.findByRoot(root);
+
+    if (existCompany) {
+      throw new ResourceAlreadyExistError("Already exist a company with submitted root");
+    }
+    
     const newCompany = Company.create(undefined, name, root);
 
     await this.companyGateway.save(newCompany);

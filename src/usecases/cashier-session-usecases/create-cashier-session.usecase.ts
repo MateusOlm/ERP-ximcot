@@ -1,15 +1,18 @@
 import { CashierSessionGateway } from "@/domain/entities/cashier-session/cashier-session.gateway";
 import { Usecase } from "../usecases";
 import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateCashierSessionInputDto = {
-  open: boolean;
+  money: number;
+  userForeignId: string;
 };
 
 export type CreateCashierSessionOutputDto = {
   id: string;
-  instant: string;
-  open: boolean;
+  openInstant: string;
+  closeInstant: string | null;
+  money: number;
 };
 
 export class CreateCashierSessionUsecase implements Usecase<
@@ -23,9 +26,17 @@ export class CreateCashierSessionUsecase implements Usecase<
   }
 
   async execute({
-    open,
+    money,
+    userForeignId,
   }: CreateCashierSessionInputDto): Promise<CreateCashierSessionOutputDto> {
-    const newCashierSession = CashierSession.create(undefined, undefined, open);
+
+    const existSession = await this.cashierSessionGateway.findByUserForeignId(userForeignId);
+
+    if (!existSession.closeInstant) {
+      throw new ResourceAlreadyExistError("Already exist cashier session with submitted user");
+    }
+    
+    const newCashierSession = CashierSession.create(undefined, undefined, null, money, userForeignId);
 
     await this.cashierSessionGateway.save(newCashierSession);
 
@@ -39,8 +50,9 @@ export class CreateCashierSessionUsecase implements Usecase<
   ): CreateCashierSessionOutputDto {
     const output: CreateCashierSessionOutputDto = {
       id: cashierSession.id,
-      instant: cashierSession.instant,
-      open: cashierSession.open,
+      openInstant: cashierSession.openInstant,
+      closeInstant: cashierSession.closeInstant,
+      money: cashierSession.money,
     };
 
     return output;
