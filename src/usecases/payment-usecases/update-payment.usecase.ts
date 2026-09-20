@@ -1,5 +1,6 @@
 import { Payment } from "@/domain/entities/payment/payment";
 import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdatePaymentInputDTO = {
@@ -7,6 +8,7 @@ export type UpdatePaymentInputDTO = {
   instant: string;
   totalValue: number;
   bankAccountForeignId: string;
+  orderForeignId: string;
 };
 
 export type UpdatePaymentOutputDTO = {
@@ -14,6 +16,7 @@ export type UpdatePaymentOutputDTO = {
   instant: string;
   totalValue: number;
   bankAccountForeignId: string;
+  orderForeignId: string;
 };
 
 export class CreatePaymentUsecase implements Usecase<
@@ -30,13 +33,21 @@ export class CreatePaymentUsecase implements Usecase<
     id,
     instant,
     totalValue,
-    bankAccountForeignId
+    bankAccountForeignId,
+    orderForeignId,
   }: UpdatePaymentInputDTO): Promise<UpdatePaymentOutputDTO> {
+    const existPayment = await this.paymentGateway.findById(id);
+
+    if (!existPayment) {
+      throw new ResourceNotFoundError("Not found a payment with submitted id");
+    }
+
     const updatePayment = Payment.create(
       id,
       instant,
       totalValue,
-      bankAccountForeignId
+      bankAccountForeignId,
+      orderForeignId,
     );
 
     await this.paymentGateway.update(updatePayment);
@@ -52,6 +63,7 @@ export class CreatePaymentUsecase implements Usecase<
       instant: payment.instant,
       totalValue: payment.totalValue,
       bankAccountForeignId: payment.bankAccountForeignId,
+      orderForeignId: payment.orderForeignId,
     };
 
     return output;

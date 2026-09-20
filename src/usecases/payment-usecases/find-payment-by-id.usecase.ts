@@ -1,5 +1,6 @@
 import { Payment } from "@/domain/entities/payment/payment";
 import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type FindPaymentByIdInputDTO = {
@@ -11,6 +12,7 @@ export type FindPaymentByIdOutputDTO = {
   instant: string;
   totalValue: number;
   bankAccountForeignId: string;
+  orderForeignId: string;
 };
 
 export class FindPaymentByIdUsecase implements Usecase<
@@ -30,6 +32,10 @@ export class FindPaymentByIdUsecase implements Usecase<
 
     payment = await this.paymentGateway.findById(id);
 
+    if (!payment) {
+      throw new ResourceNotFoundError("Not found a payment with submitted id");
+    }
+
     const output = this.presentOutput(payment);
 
     return output;
@@ -41,6 +47,7 @@ export class FindPaymentByIdUsecase implements Usecase<
       instant: payment.instant,
       totalValue: payment.totalValue,
       bankAccountForeignId: payment.bankAccountForeignId,
+      orderForeignId: payment.orderForeignId,
     };
 
     return output;
