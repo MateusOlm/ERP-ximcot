@@ -1,6 +1,7 @@
 import { DepositGateway } from "@/domain/entities/deposit/deposit.gateway";
 import { Usecase } from "../usecases";
 import { Deposit } from "@/domain/entities/deposit/deposit";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindDepositByIdInputDto = {
   id: string;
@@ -27,6 +28,10 @@ export class FindDepositByIdUsecase implements Usecase<
     let deposit: Deposit;
 
     deposit = await this.depositGateway.findById(id);
+
+    if (!deposit) {
+      throw new ResourceNotFoundError("Not found a deposit with submitted id");
+    }
 
     const output = this.presentOutput(deposit);
 

@@ -1,6 +1,7 @@
 import { DepositGateway } from "@/domain/entities/deposit/deposit.gateway";
 import { Usecase } from "../usecases";
 import { Deposit } from "@/domain/entities/deposit/deposit";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateDepositInputDto = {
   id: string;
@@ -26,6 +27,12 @@ export class UpdateDepositUsecase implements Usecase<
     id,
     name,
   }: UpdateDepositInputDto): Promise<UpdateDepositOutputDto> {
+    const existDeposit = await this.depositGateway.findById(id);
+
+    if (!existDeposit) {
+      throw new ResourceNotFoundError("Not found a deposit with submitted id");
+    }
+    
     const updatedDeposit = Deposit.create(id, name);
 
     await this.depositGateway.save(updatedDeposit);
