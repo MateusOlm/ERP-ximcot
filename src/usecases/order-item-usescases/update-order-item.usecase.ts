@@ -1,5 +1,6 @@
-import { OrderItem } from "@/domain/entities/orderItem/orderItem";
-import { OrderItemsGateway } from "@/domain/entities/orderItem/orderItem.gateway";
+import { OrderItem } from "@/domain/entities/order-item/order-item";
+import { OrderItemsGateway } from "@/domain/entities/order-item/order-item.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateOrderItemInputDTO = {
@@ -35,6 +36,13 @@ export class UpdateOrderItemUsecase implements Usecase<
     discount,
     quantity,
   }: UpdateOrderItemInputDTO): Promise<UpdateOrderItemOutputDTO> {
+
+    const existOrderItem = await this.orderItemGateway.findByProductFkAndOrderFK(productForeignId, orderForeignId);
+
+    if (!existOrderItem) {
+      throw new ResourceNotFoundError("Not found a order item with submitted id");
+    }
+
     const updatedOrderItem = OrderItem.create(
       productForeignId,
       orderForeignId,

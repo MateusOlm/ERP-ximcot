@@ -1,9 +1,11 @@
-import { OrderItem } from "@/domain/entities/orderItem/orderItem";
-import { OrderItemsGateway } from "@/domain/entities/orderItem/orderItem.gateway";
+import { OrderItem } from "@/domain/entities/order-item/order-item";
+import { OrderItemsGateway } from "@/domain/entities/order-item/order-item.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type FindOrderItemByIdInputDTO = {
-  id: string;
+  productForeignId: string;
+  orderForeignId: string;
 };
 
 export type FindOrderItemByIdOutputDTO = {
@@ -25,11 +27,21 @@ export class FindOrderItemByIdUsecase implements Usecase<
   }
 
   public async execute({
-    id,
+    productForeignId,
+    orderForeignId,
   }: FindOrderItemByIdInputDTO): Promise<FindOrderItemByIdOutputDTO> {
     let orderItem: OrderItem;
 
-    orderItem = await this.orderItemGateway.findById(id);
+    orderItem = await this.orderItemGateway.findByProductFkAndOrderFK(
+      productForeignId,
+      orderForeignId,
+    );
+
+    if (!orderItem) {
+      throw new ResourceNotFoundError(
+        "Not found a order item with submitted id",
+      );
+    }
 
     const output = this.presentOutput(orderItem);
 

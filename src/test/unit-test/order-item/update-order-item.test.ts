@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CreateOrderItemUsecase as CreateSeedUsecase } from "@/usecases/order-item-usescases/create-orderItem.usecase";
-import { UpdateOrderItemUsecase as UpdateUsecase } from "@/usecases/order-item-usescases/update-orderitem.usecase";
+import { CreateOrderItemUsecase as CreateSeedUsecase } from "@/usecases/order-item-usescases/create-order-item.usecase";
+import { UpdateOrderItemUsecase as UpdateUsecase } from "@/usecases/order-item-usescases/update-order-item.usecase";
 import { InMemoryOrderItemDb } from "./in-memory-order-item-db";
 
 describe("update order-item usecase test", () => {
