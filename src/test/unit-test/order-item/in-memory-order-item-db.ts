@@ -1,5 +1,5 @@
-import { OrderItem } from "@/domain/entities/orderItem/orderItem";
-import { OrderItemsGateway } from "@/domain/entities/orderItem/orderItem.gateway";
+import { OrderItem } from "@/domain/entities/order-item/order-item";
+import { OrderItemsGateway } from "@/domain/entities/order-item/order-item.gateway";
 
 export class InMemoryOrderItemDb implements OrderItemsGateway {
   private constructor(public readonly items: OrderItem[]) {}

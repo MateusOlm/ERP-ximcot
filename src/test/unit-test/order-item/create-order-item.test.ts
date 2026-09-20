@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CreateOrderItemUsecase } from "@/usecases/order-item-usescases/create-orderItem.usecase";
+import { CreateOrderItemUsecase } from "@/usecases/order-item-usescases/create-order-item.usecase";
 import { InMemoryOrderItemDb } from "./in-memory-order-item-db";
 
 describe("create order-item usecase test", () => {
