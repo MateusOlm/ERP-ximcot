@@ -1,32 +1,42 @@
+import { Product } from "../product/product";
+
 export type OrderItemProps = {
-  productForeignId: string;
+  id: string;
   orderForeignId: string;
   sellingPrice: number;
   discount: number;
   quantity: number;
+
+  product: Product;
 };
 
 export class OrderItem {
   private constructor(private props: OrderItemProps) {}
 
   public static create(
-    productForeignId: string,
+    id: string = crypto.randomUUID().toString(),
     orderForeignId: string,
     sellingPrice: number,
     discount: number,
     quantity: number,
+    product: Product
   ) {
     return new OrderItem({
-      productForeignId,
+      id,
       orderForeignId,
       sellingPrice,
       discount,
       quantity,
+      product
     });
   }
 
-  public get productForeignId(): string {
-    return this.props.productForeignId;
+  public get id(): string {
+    return this.props.id;
+  }
+
+  public get product(): Product {
+    return this.props.product;
   }
 
   public get orderForeignId(): string {

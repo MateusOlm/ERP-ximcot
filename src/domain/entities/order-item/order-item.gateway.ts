@@ -4,5 +4,6 @@ export interface OrderItemsGateway {
   save(client: OrderItem): Promise<OrderItem>;
   update(client: OrderItem): Promise<OrderItem>;
   list(): Promise<OrderItem[]>;
-  findByProductFkAndOrderFK(productForeignId: string, orderForeignId: string): Promise<OrderItem>;
+  listByOrderFk(id: string): Promise<OrderItem[]>; 
+  findById(id: string): Promise<OrderItem>;
 }

@@ -1,54 +1,98 @@
 import { OrderItem } from "@/domain/entities/order-item/order-item";
 import { OrderItemsGateway } from "@/domain/entities/order-item/order-item.gateway";
+import { ProductGateway } from "@/domain/entities/product/product.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type UpdateOrderItemInputDTO = {
-  productForeignId: string;
+  id: string;
   orderForeignId: string;
   sellingPrice: number;
   discount: number;
   quantity: number;
+  productCode: string;
 };
 
 export type UpdateOrderItemOutputDTO = {
-  productForeignId: string;
+  id: string;
   orderForeignId: string;
   sellingPrice: number;
   discount: number;
   quantity: number;
+  product: {
+    id: string;
+    code: string;
+    description: string;
+    manufactorCode: string;
+    brand: string | null;
+    observation: string | null;
+    ncm: string;
+    isEnable: boolean;
+
+    manufactor: {
+      id: string;
+      name: string;
+      document: string;
+      email: string | null;
+      telephone: string | null;
+    };
+    tax: {
+      id: string;
+      aliquotaIcms: number;
+      aliquotaIpi: number;
+      productOrigin: string;
+      taxConfiguration: string;
+    };
+    productType: {
+      id: string;
+      type: string;
+      isSalable: boolean;
+    };
+  };
 };
 
 export class UpdateOrderItemUsecase implements Usecase<
   UpdateOrderItemInputDTO,
   UpdateOrderItemOutputDTO
 > {
-  private constructor(private readonly orderItemGateway: OrderItemsGateway) {}
+  private constructor(
+    private readonly orderItemGateway: OrderItemsGateway,
+    private readonly productGateway: ProductGateway,
+  ) {}
 
-  public static create(orderItemGateway: OrderItemsGateway) {
-    return new UpdateOrderItemUsecase(orderItemGateway);
+  public static create(
+    orderItemGateway: OrderItemsGateway,
+    productGateway: ProductGateway,
+  ) {
+    return new UpdateOrderItemUsecase(orderItemGateway, productGateway);
   }
 
   public async execute({
-    productForeignId,
+    id,
     orderForeignId,
     sellingPrice,
     discount,
     quantity,
+    productCode,
   }: UpdateOrderItemInputDTO): Promise<UpdateOrderItemOutputDTO> {
+    const [existOrderItem, product] = await Promise.all([
+      this.orderItemGateway.findById(id),
+      this.productGateway.findByCode(productCode),
+    ]);
 
-    const existOrderItem = await this.orderItemGateway.findByProductFkAndOrderFK(productForeignId, orderForeignId);
-
-    if (!existOrderItem) {
-      throw new ResourceNotFoundError("Not found a order item with submitted id");
+    if (!existOrderItem || !product) {
+      throw new ResourceNotFoundError(
+        "Not found a order item or a product with submitted id",
+      );
     }
 
     const updatedOrderItem = OrderItem.create(
-      productForeignId,
+      id,
       orderForeignId,
       sellingPrice,
       discount,
       quantity,
+      product,
     );
 
     await this.orderItemGateway.update(updatedOrderItem);
@@ -60,11 +104,40 @@ export class UpdateOrderItemUsecase implements Usecase<
 
   private presentOutput(orderItem: OrderItem): UpdateOrderItemOutputDTO {
     const output: UpdateOrderItemOutputDTO = {
-      productForeignId: orderItem.productForeignId,
+      id: orderItem.id,
       orderForeignId: orderItem.orderForeignId,
       sellingPrice: orderItem.sellingPrice,
       discount: orderItem.discount,
       quantity: orderItem.quantity,
+      product: {
+        id: orderItem.product.id,
+        code: orderItem.product.code,
+        description: orderItem.product.description,
+        manufactorCode: orderItem.product.manufactorCode,
+        brand: orderItem.product.brand,
+        observation: orderItem.product.observation,
+        ncm: orderItem.product.ncm,
+        isEnable: orderItem.product.isEnable,
+        manufactor: {
+          id: orderItem.product.manufactor.id,
+          name: orderItem.product.manufactor.name,
+          document: orderItem.product.manufactor.document,
+          email: orderItem.product.manufactor.email,
+          telephone: orderItem.product.manufactor.telephone,
+        },
+        tax: {
+          id: orderItem.product.tax.id,
+          aliquotaIcms: orderItem.product.tax.aliquotaIcms,
+          aliquotaIpi: orderItem.product.tax.aliquotaIpi,
+          productOrigin: orderItem.product.tax.productOrigin,
+          taxConfiguration: orderItem.product.tax.taxConfiguration,
+        },
+        productType: {
+          id: orderItem.product.productType.id,
+          type: orderItem.product.productType.type,
+          isSalable: orderItem.product.productType.isSalable,
+        },
+      },
     };
 
     return output;
