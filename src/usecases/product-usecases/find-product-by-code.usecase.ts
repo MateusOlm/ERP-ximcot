@@ -8,18 +8,34 @@ export type FindProductByCodeInputDTO = {
 };
 
 export type FindProductByCodeOutputDTO = {
+  id: string;
   code: string;
   description: string;
   manufactorCode: string;
-  manufactor: string;
   brand: string | null;
   observation: string | null;
-  taxForeignId: string;
-  taxConfiguration: string;
   ncm: string;
-  cest: string | null;
-  productOrigin: string;
   isEnable: boolean;
+
+  manufactor: {
+    id: string;
+    name: string;
+    document: string;
+    email: string | null;
+    telephone: string | null;
+  };
+  tax: {
+    id: string;
+    aliquotaIcms: number;
+    aliquotaIpi: number;
+    productOrigin: string;
+    taxConfiguration: string;
+  };
+  productType: {
+    id: string;
+    type: string;
+    isSalable: boolean;
+  };
 };
 
 export class FindProductByCodeUsecase implements Usecase<
@@ -52,19 +68,34 @@ export class FindProductByCodeUsecase implements Usecase<
 
   private presentOutput(product: Product): FindProductByCodeOutputDTO {
     const output: FindProductByCodeOutputDTO = {
-      code: product.code,
-      description: product.description,
-      manufactorCode: product.manufactorCode,
-      manufactor: product.manufactor,
-      brand: product.brand,
-      observation: product.observation,
-      taxForeignId: product.taxForeignId,
-      taxConfiguration: product.taxConfiguration,
-      ncm: product.ncm,
-      cest: product.cest,
-      productOrigin: product.productOrigin,
-      isEnable: product.isEnable,
-    };
+          id: product.id,
+          code: product.code,
+          description: product.description,
+          manufactorCode: product.manufactorCode,
+          brand: product.brand,
+          observation: product.observation,
+          ncm: product.ncm,
+          isEnable: product.isEnable,
+          manufactor: {
+            id: product.manufactor.id,
+            name: product.manufactor.name,
+            document: product.manufactor.document,
+            email: product.manufactor.email,
+            telephone: product.manufactor.telephone,
+          },
+          tax: {
+            id: product.tax.id,
+            aliquotaIcms: product.tax.aliquotaIcms,
+            aliquotaIpi: product.tax.aliquotaIpi,
+            productOrigin: product.tax.productOrigin,
+            taxConfiguration: product.tax.taxConfiguration,
+          },
+          productType: {
+            id: product.productType.id,
+            type: product.productType.type,
+            isSalable: product.productType.isSalable,
+          },
+        };
 
     return output;
   }

@@ -1,17 +1,20 @@
+import { Manufactor } from "../manufactor/manufactor";
+import { ProductType } from "../product-type/product-type";
+import { Tax } from "../tax/tax";
+
 export type ProductProps = {
   id: string;
   code: string;
   description: string;
   manufactorCode: string;
-  manufactor: string;
   brand: string | null;
   observation: string | null;
-  taxForeignId: string;
-  taxConfiguration: string;
   ncm: string;
-  cest: string | null;
-  productOrigin: string;
   isEnable: boolean;
+
+  manufactor: Manufactor;
+  tax: Tax;
+  productType: ProductType;
 };
 
 export class Product {
@@ -22,30 +25,26 @@ export class Product {
     code: string,
     description: string,
     manufactorCode: string,
-    manufactor: string,
     brand: string | null = null,
     observation: string | null = null,
-    taxForeignId: string,
-    taxConfiguration: string,
     ncm: string,
-    cest: string | null = null,
-    productOrigin: string,
-    isEnable: boolean = true
+    isEnable: boolean = true,
+    manufactor: Manufactor,
+    tax: Tax,
+    productType: ProductType,
   ) {
     return new Product({
       id,
       code,
       description,
       manufactorCode,
-      manufactor,
       brand,
       observation,
-      taxForeignId,
-      taxConfiguration,
       ncm,
-      cest,
-      productOrigin,
-      isEnable
+      isEnable,
+      manufactor,
+      tax,
+      productType
     });
   }
 
@@ -65,10 +64,6 @@ export class Product {
     return this.props.manufactorCode;
   }
 
-  public get manufactor(): string {
-    return this.props.manufactor;
-  }
-
   public get brand(): string | null {
     return this.props.brand;
   }
@@ -77,27 +72,23 @@ export class Product {
     return this.props.observation;
   }
 
-  public get taxForeignId(): string {
-    return this.props.taxForeignId;
-  }
-
-  public get taxConfiguration(): string {
-    return this.props.taxConfiguration;
-  }
-
   public get ncm(): string {
     return this.props.ncm;
   }
 
-  public get cest(): string | null {
-    return this.props.cest;
-  }
-
-  public get productOrigin(): string {
-    return this.props.productOrigin;
-  }
-
   public get isEnable(): boolean {
     return this.props.isEnable;
+  }
+
+   public get manufactor(): Manufactor {
+    return this.props.manufactor;
+  }
+
+    public get tax(): Tax {
+    return this.props.tax;
+  }
+
+    public get productType(): ProductType {
+    return this.props.productType;
   }
 }

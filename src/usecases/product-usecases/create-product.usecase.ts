@@ -1,61 +1,103 @@
+import { ManufactorGateway } from "@/domain/entities/manufactor/manufactor.gateway";
+import { ProductTypeGateway } from "@/domain/entities/product-type/product-type.gateway";
 import { Product } from "@/domain/entities/product/product";
 import { ProductGateway } from "@/domain/entities/product/product.gateway";
+import { TaxGateway } from "@/domain/entities/tax/tax.gateway";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type CreateProductInputDto = {
   code: string;
   description: string;
   manufactorCode: string;
-  manufactor: string;
   brand: string | null;
   observation: string | null;
-  taxForeignId: string;
-  taxConfiguration: string;
   ncm: string;
-  cest: string | null;
-  productOrigin: string;
+  manufactorForeignId: string;
+  taxForeignId: string;
+  productTypeForeignId: string;
 };
 
 export type CreateProductOutputDto = {
+  id: string;
   code: string;
   description: string;
   manufactorCode: string;
-  manufactor: string;
   brand: string | null;
   observation: string | null;
-  taxForeignId: string;
-  taxConfiguration: string;
   ncm: string;
-  cest: string | null;
-  productOrigin: string;
   isEnable: boolean;
+
+  manufactor: {
+    id: string;
+    name: string;
+    document: string;
+    email: string | null;
+    telephone: string | null;
+  };
+  tax: {
+    id: string;
+    aliquotaIcms: number;
+    aliquotaIpi: number;
+    productOrigin: string;
+    taxConfiguration: string;
+  };
+  productType: {
+    id: string;
+    type: string;
+    isSalable: boolean;
+  };
 };
 
 export class CreateProductUsecase implements Usecase<
   CreateProductInputDto,
   CreateProductOutputDto
 > {
-  private constructor(private readonly productGateway: ProductGateway) {}
+  private constructor(
+    private readonly productGateway: ProductGateway,
+    private readonly manufactorGateway: ManufactorGateway,
+    private readonly taxGateway: TaxGateway,
+    private readonly productTypeGateway: ProductTypeGateway,
+  ) {}
 
-  public static create(productGateway: ProductGateway) {
-    return new CreateProductUsecase(productGateway);
+  public static create(
+    productGateway: ProductGateway,
+    manufactorGateway: ManufactorGateway,
+    taxGateway: TaxGateway,
+    productTypeGateway: ProductTypeGateway,
+  ) {
+    return new CreateProductUsecase(
+      productGateway,
+      manufactorGateway,
+      taxGateway,
+      productTypeGateway,
+    );
   }
 
   public async execute({
     code,
     description,
     manufactorCode,
-    manufactor,
     brand,
     observation,
-    taxForeignId,
-    taxConfiguration,
     ncm,
-    cest,
-    productOrigin,
+    manufactorForeignId,
+    taxForeignId,
+    productTypeForeignId,
   }: CreateProductInputDto): Promise<CreateProductOutputDto> {
-    const existProduct = await this.productGateway.findByCode(code);
+    const [existProduct, manufactor, tax, productType] = await Promise.all([
+      this.productGateway.findByCode(code),
+      this.manufactorGateway.findById(manufactorForeignId),
+      this.taxGateway.findById(taxForeignId),
+      this.productTypeGateway.findById(productTypeForeignId),
+    ]);
+
+    if (!tax || !manufactor || !productType) {
+      throw new ResourceNotFoundError(
+        "Not found a tax or a manufactor or a product type with submitted id",
+      );
+    }
 
     if (existProduct) {
       throw new ResourceAlreadyExistError(
@@ -68,15 +110,13 @@ export class CreateProductUsecase implements Usecase<
       code,
       description,
       manufactorCode,
-      manufactor,
       brand,
       observation,
-      taxForeignId,
-      taxConfiguration,
       ncm,
-      cest,
-      productOrigin,
       true,
+      manufactor,
+      tax,
+      productType,
     );
 
     await this.productGateway.save(newProduct);
@@ -88,18 +128,33 @@ export class CreateProductUsecase implements Usecase<
 
   private presentOutput(product: Product): CreateProductOutputDto {
     const output: CreateProductOutputDto = {
+      id: product.id,
       code: product.code,
       description: product.description,
       manufactorCode: product.manufactorCode,
-      manufactor: product.manufactor,
       brand: product.brand,
       observation: product.observation,
-      taxForeignId: product.taxForeignId,
-      taxConfiguration: product.taxConfiguration,
       ncm: product.ncm,
-      cest: product.cest,
-      productOrigin: product.productOrigin,
       isEnable: product.isEnable,
+      manufactor: {
+        id: product.manufactor.id,
+        name: product.manufactor.name,
+        document: product.manufactor.document,
+        email: product.manufactor.email,
+        telephone: product.manufactor.telephone,
+      },
+      tax: {
+        id: product.tax.id,
+        aliquotaIcms: product.tax.aliquotaIcms,
+        aliquotaIpi: product.tax.aliquotaIpi,
+        productOrigin: product.tax.productOrigin,
+        taxConfiguration: product.tax.taxConfiguration,
+      },
+      productType: {
+        id: product.productType.id,
+        type: product.productType.type,
+        isSalable: product.productType.isSalable,
+      },
     };
 
     return output;
