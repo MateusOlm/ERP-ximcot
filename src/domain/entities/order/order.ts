@@ -1,8 +1,14 @@
+import { Client } from "../client/client";
+import { OrderItem } from "../order-item/order-item";
+import { Seller } from "../seller/seller";
+
 export type OrderProps = {
   id: string;
   orderNumber: number;
-  sellerForeignId: string;
-  clientForeignId: string;
+  
+  seller: Seller;
+  client: Client;
+  orderItems: OrderItem[];
 };
 
 export class Order {
@@ -11,14 +17,16 @@ export class Order {
   public static create(
     id: string = crypto.randomUUID().toString(),
     orderNumber: number,
-    sellerForeignId: string,
-    clientForeignId: string,
+    seller: Seller,
+    client: Client,
+    orderItems: OrderItem[] = [],
   ) {
     return new Order({
       id,
       orderNumber,
-      sellerForeignId,
-      clientForeignId
+      seller,
+      client,
+      orderItems
     });
   }
 
@@ -30,11 +38,15 @@ export class Order {
     return this.props.orderNumber;
   }
 
-  public get sellerForeignId(): string {
-    return this.props.sellerForeignId;
+  public get seller(): Seller {
+    return this.props.seller;
   }
 
-  public get clientForeignId(): string {
-    return this.props.clientForeignId;
+  public get client(): Client {
+    return this.props.client;
+  }
+
+  public get orderItems(): OrderItem[] {
+    return this.props.orderItems;
   }
 }
