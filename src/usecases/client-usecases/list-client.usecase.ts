@@ -11,7 +11,7 @@ export type ListClientOutputDTO = {
     companyName: string;
     document: string;
     email: string | null;
-    telefone: string | null;
+    telephone: string | null;
     cepCode: string;
     street: string;
     homeNumber: string;
@@ -53,7 +53,7 @@ export class ListClientUsecase implements Usecase<
                 companyName: client.companyName,
                 document: client.document,
                 email: client.email,
-                telefone: client.telefone,
+                telephone: client.telephone,
                 cepCode: client.cepCode,
                 street: client.street,
                 homeNumber: client.homeNumber,

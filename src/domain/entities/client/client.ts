@@ -4,7 +4,7 @@ export type ClientProps = {
   companyName: string;
   document: string;
   email: string | null;
-  telefone: string | null;
+  telephone: string | null;
   cepCode: string;
   street: string;
   homeNumber: string;
@@ -25,7 +25,7 @@ export class Client {
     companyName: string,
     document: string,
     email: string | null = null,
-    telefone: string | null = null,
+    telephone: string | null = null,
     cepCode: string,
     street: string,
     homeNumber: string,
@@ -42,7 +42,7 @@ export class Client {
       companyName,
       document,
       email,
-      telefone,
+      telephone,
       cepCode,
       street,
       homeNumber,
@@ -75,8 +75,8 @@ export class Client {
     return this.props.email;
   }
 
-  public get telefone(): string | null {
-    return this.props.telefone;
+  public get telephone(): string | null {
+    return this.props.telephone;
   }
 
   public get cepCode(): string {

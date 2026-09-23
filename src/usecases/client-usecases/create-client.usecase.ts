@@ -8,7 +8,7 @@ export type CreateClientInputDTO = {
   companyName: string;
   document: string;
   email: string | null;
-  telefone: string | null;
+  telephone: string | null;
   cepCode: string;
   street: string;
   homeNumber: string;
@@ -25,7 +25,7 @@ export type CreateClientOutputDTO = {
   companyName: string;
   document: string;
   email: string | null;
-  telefone: string | null;
+  telephone: string | null;
   cepCode: string;
   street: string;
   homeNumber: string;
@@ -52,7 +52,7 @@ export class CreateClientUsecase implements Usecase<
     companyName,
     document,
     email,
-    telefone,
+    telephone,
     cepCode,
     street,
     homeNumber,
@@ -74,7 +74,7 @@ export class CreateClientUsecase implements Usecase<
       companyName,
       document,
       email,
-      telefone,
+      telephone,
       cepCode,
       street,
       homeNumber,
@@ -100,7 +100,7 @@ export class CreateClientUsecase implements Usecase<
       companyName: client.companyName,
       document: client.document,
       email: client.email,
-      telefone: client.telefone,
+      telephone: client.telephone,
       cepCode: client.cepCode,
       street: client.street,
       homeNumber: client.homeNumber,
