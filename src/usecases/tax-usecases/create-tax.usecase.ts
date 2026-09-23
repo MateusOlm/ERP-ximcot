@@ -5,16 +5,16 @@ import { Tax } from "@/domain/entities/tax/tax";
 export type CreateTaxInputDto = {
   aliquotaIcms: number;
   aliquotaIpi: number;
-  icms: number;
-  ipi: number;
+  productOrigin: string;
+  taxConfiguration: string;
 };
 
 export type CreateTaxOutputDto = {
   id: string;
   aliquotaIcms: number;
   aliquotaIpi: number;
-  icms: number;
-  ipi: number;
+  productOrigin: string;
+  taxConfiguration: string;
 };
 
 export class CreateTaxUsecase implements Usecase<
@@ -30,10 +30,10 @@ export class CreateTaxUsecase implements Usecase<
   async execute({
     aliquotaIcms,
     aliquotaIpi,
-    icms,
-    ipi,
+    productOrigin,
+    taxConfiguration,
   }: CreateTaxInputDto): Promise<CreateTaxOutputDto> {
-    const tax = Tax.create(undefined, aliquotaIcms, aliquotaIpi, icms, ipi);
+    const tax = Tax.create(undefined, aliquotaIcms, aliquotaIpi, productOrigin, taxConfiguration);
 
     await this.taxGateway.save(tax);
 
@@ -47,8 +47,8 @@ export class CreateTaxUsecase implements Usecase<
       id: tax.id,
       aliquotaIcms: tax.aliquotaIcms,
       aliquotaIpi: tax.aliquotaIpi,
-      icms: tax.icms,
-      ipi: tax.ipi,
+      productOrigin: tax.productOrigin,
+      taxConfiguration: tax.taxConfiguration,
     };
 
     return output;

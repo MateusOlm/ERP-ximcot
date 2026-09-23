@@ -11,8 +11,8 @@ export type FindTaxByIdOutputDto = {
   id: string;
   aliquotaIcms: number;
   aliquotaIpi: number;
-  icms: number;
-  ipi: number;
+  productOrigin: string;
+  taxConfiguration: string;
 };
 
 export class FindTaxByIdUsecase implements Usecase<
@@ -44,8 +44,8 @@ export class FindTaxByIdUsecase implements Usecase<
       id: tax.id,
       aliquotaIcms: tax.aliquotaIcms,
       aliquotaIpi: tax.aliquotaIpi,
-      icms: tax.icms,
-      ipi: tax.ipi,
+      productOrigin: tax.productOrigin,
+      taxConfiguration: tax.taxConfiguration,
     };
 
     return output;

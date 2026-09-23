@@ -2,8 +2,8 @@ export type TaxProps = {
   id: string;
   aliquotaIcms: number;
   aliquotaIpi: number;
-  icms: number;
-  ipi: number;
+  productOrigin: string;
+  taxConfiguration: string;
 };
 
 export class Tax {
@@ -13,10 +13,10 @@ export class Tax {
     id: string = crypto.randomUUID().toString(),
     aliquotaIcms: number,
     aliquotaIpi: number,
-    icms: number,
-    ipi: number,
+    productOrigin: string,
+    taxConfiguration: string,
   ) {
-    return new Tax({ id, aliquotaIcms, aliquotaIpi, icms, ipi });
+    return new Tax({ id, aliquotaIcms, aliquotaIpi, productOrigin, taxConfiguration });
   }
 
   public get id(): string {
@@ -31,11 +31,11 @@ export class Tax {
     return this.props.aliquotaIpi;
   }
 
-  public get icms(): number {
-    return this.props.icms;
+  public get productOrigin(): string {
+    return this.props.productOrigin;
   }
 
-  public get ipi(): number {
-    return this.props.ipi;
+  public get taxConfiguration(): string {
+    return this.props.taxConfiguration;
   }
 }

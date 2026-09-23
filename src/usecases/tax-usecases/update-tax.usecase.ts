@@ -7,16 +7,16 @@ export type UpdateTaxInputDto = {
   id: string;
   aliquotaIcms: number;
   aliquotaIpi: number;
-  icms: number;
-  ipi: number;
+  productOrigin: string;
+  taxConfiguration: string;
 };
 
 export type UpdateTaxOutputDto = {
   id: string;
   aliquotaIcms: number;
   aliquotaIpi: number;
-  icms: number;
-  ipi: number;
+  productOrigin: string;
+  taxConfiguration: string;
 };
 
 export class UpdateTaxUsecase implements Usecase<
@@ -33,8 +33,8 @@ export class UpdateTaxUsecase implements Usecase<
     id,
     aliquotaIcms,
     aliquotaIpi,
-    icms,
-    ipi,
+    productOrigin,
+    taxConfiguration,
   }: UpdateTaxInputDto): Promise<UpdateTaxOutputDto> {
 
     const existTax = this.taxGateway.findById(id);
@@ -43,7 +43,7 @@ export class UpdateTaxUsecase implements Usecase<
       throw new ResourceNotFoundError("Not found a Tax with submitted id");
     }
 
-    const tax = Tax.create(id, aliquotaIcms, aliquotaIpi, icms, ipi);
+    const tax = Tax.create(id, aliquotaIcms, aliquotaIpi, productOrigin, taxConfiguration);
 
     await this.taxGateway.save(tax);
 
@@ -57,8 +57,8 @@ export class UpdateTaxUsecase implements Usecase<
       id: tax.id,
       aliquotaIcms: tax.aliquotaIcms,
       aliquotaIpi: tax.aliquotaIpi,
-      icms: tax.icms,
-      ipi: tax.ipi,
+      productOrigin: tax.productOrigin,
+      taxConfiguration: tax.taxConfiguration,
     };
 
     return output;
