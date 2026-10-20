@@ -1,10 +1,17 @@
+import { InvoiceItem } from "../invoice-item/invoice-item";
+import { Operation } from "../operation/operation";
+import { Manufactor } from "../partner/manufactor/manufactor";
+import { Transporter } from "../partner/transporter/transporter";
+
 export type InvoiceProps = {
   id: string;
   invoiceNumber: string;
   freight_type: string;
-  operationForeignId: string;
-  transporteForeignId: string;
-  manufactorForeignId: string;
+
+  operation: Operation;
+  manufactor: Manufactor;
+  transporter: Transporter;
+  invoiceItems: InvoiceItem[];
 };
 
 export class Invoice {
@@ -14,42 +21,47 @@ export class Invoice {
     id: string = crypto.randomUUID().toString(),
     invoiceNumber: string,
     freight_type: string,
-    operationForeignId: string,
-    transporteForeignId: string,
-    manufactorForeignId: string,
+    operation: Operation,
+    manufactor: Manufactor,
+    transporter: Transporter,
+    invoiceItems: InvoiceItem[] = [],
   ) {
     return new Invoice({
       id,
       invoiceNumber,
       freight_type,
-      operationForeignId,
-      manufactorForeignId,
-      transporteForeignId,
+      operation,
+      manufactor,
+      transporter,
+      invoiceItems
     });
   }
 
-  public get id() {
+  public get id(): string {
     return this.props.id;
   }
   
-  public get invoiceNumber() {
+  public get invoiceNumber(): string {
     return this.props.invoiceNumber;
   }
   
-  public get freight_type() {
+  public get freight_type(): string {
     return this.props.freight_type;
   }
   
-  public get operationForeignId() {
-    return this.props.operationForeignId;
+  public get operation(): Operation {
+    return this.props.operation;
   }
   
-  public get manufactorForeignId() {
-    return this.props.manufactorForeignId;
+  public get manufactor(): Manufactor {
+    return this.props.manufactor;
   }
   
-  public get transporteForeignId() {
-    return this.props.transporteForeignId;
+  public get transporter(): Transporter {
+    return this.props.transporter;
   }
   
+  public get invoiceItems(): InvoiceItem[] {
+    return this.props.invoiceItems;
+  }
 }
