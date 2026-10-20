@@ -1,5 +1,6 @@
 import { OrderItem } from "@/domain/entities/order-item/order-item";
 import { OrderItemsGateway } from "@/domain/entities/order-item/order-item.gateway";
+import { OrderGateway } from "@/domain/entities/order/order.gateway";
 import { ProductGateway } from "@/domain/entities/product/product.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
@@ -56,17 +57,22 @@ export class UpdateOrderItemUsecase implements Usecase<
   UpdateOrderItemOutputDTO
 > {
   private constructor(
-    private readonly orderItemGateway: OrderItemsGateway,
-    private readonly productGateway: ProductGateway,
-  ) {}
-
-  public static create(
-    orderItemGateway: OrderItemsGateway,
-    productGateway: ProductGateway,
-  ) {
-    return new UpdateOrderItemUsecase(orderItemGateway, productGateway);
-  }
-
+      private readonly orderItemGateway: OrderItemsGateway,
+      private readonly productGateway: ProductGateway,
+      private readonly orderGateway: OrderGateway,
+    ) {}
+  
+    public static create(
+      orderItemGateway: OrderItemsGateway,
+      productGateway: ProductGateway,
+      orderGateway: OrderGateway,
+    ) {
+      return new UpdateOrderItemUsecase(
+        orderItemGateway,
+        productGateway,
+        orderGateway,
+      );
+    }
   public async execute({
     id,
     orderForeignId,
@@ -75,14 +81,15 @@ export class UpdateOrderItemUsecase implements Usecase<
     quantity,
     productCode,
   }: UpdateOrderItemInputDTO): Promise<UpdateOrderItemOutputDTO> {
-    const [existOrderItem, product] = await Promise.all([
+    const [existOrderItem, product, order] = await Promise.all([
       this.orderItemGateway.findById(id),
       this.productGateway.findByCode(productCode),
+      this.orderGateway.findById(orderForeignId),
     ]);
 
-    if (!existOrderItem || !product) {
+    if (!existOrderItem || !product || !order) {
       throw new ResourceNotFoundError(
-        "Not found a order item or a product with submitted id",
+        "Not found a order item or a product or a order with submitted id",
       );
     }
 

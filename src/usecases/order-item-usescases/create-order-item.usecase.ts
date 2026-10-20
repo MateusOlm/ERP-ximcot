@@ -1,5 +1,6 @@
 import { OrderItem } from "@/domain/entities/order-item/order-item";
 import { OrderItemsGateway } from "@/domain/entities/order-item/order-item.gateway";
+import { OrderGateway } from "@/domain/entities/order/order.gateway";
 import { ProductGateway } from "@/domain/entities/product/product.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
@@ -57,13 +58,19 @@ export class CreateOrderItemUsecase implements Usecase<
   private constructor(
     private readonly orderItemGateway: OrderItemsGateway,
     private readonly productGateway: ProductGateway,
+    private readonly orderGateway: OrderGateway,
   ) {}
 
   public static create(
     orderItemGateway: OrderItemsGateway,
     productGateway: ProductGateway,
+    orderGateway: OrderGateway,
   ) {
-    return new CreateOrderItemUsecase(orderItemGateway, productGateway);
+    return new CreateOrderItemUsecase(
+      orderItemGateway,
+      productGateway,
+      orderGateway,
+    );
   }
 
   public async execute({
@@ -73,11 +80,14 @@ export class CreateOrderItemUsecase implements Usecase<
     quantity,
     productCode,
   }: CreateOrderItemInputDTO): Promise<CreateOrderItemOutputDTO> {
-    const product = await this.productGateway.findByCode(productCode);
+    const [product, order] = await Promise.all([
+      this.productGateway.findByCode(productCode),
+      this.orderGateway.findById(orderForeignId),
+    ]);
 
-    if (!product) {
+    if (!product || ! order) {
       throw new ResourceNotFoundError(
-        "Not found a product with submitted code",
+        "Not found a product or a order with submitted code or id",
       );
     }
 
