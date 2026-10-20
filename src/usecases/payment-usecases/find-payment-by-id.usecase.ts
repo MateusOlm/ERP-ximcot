@@ -12,7 +12,6 @@ export type FindPaymentByIdOutputDTO = {
   instant: string;
   totalValue: number;
   bankAccountForeignId: string;
-  orderForeignId: string;
 };
 
 export class FindPaymentByIdUsecase implements Usecase<
@@ -47,7 +46,6 @@ export class FindPaymentByIdUsecase implements Usecase<
       instant: payment.instant,
       totalValue: payment.totalValue,
       bankAccountForeignId: payment.bankAccountForeignId,
-      orderForeignId: payment.orderForeignId,
     };
 
     return output;

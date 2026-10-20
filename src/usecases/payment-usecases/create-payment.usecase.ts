@@ -6,7 +6,6 @@ export type CreatePaymentInputDTO = {
   instant: string;
   totalValue: number;
   bankAccountForeignId: string;
-  orderForeignId: string;
 };
 
 export type CreatePaymentOutputDTO = {
@@ -14,7 +13,6 @@ export type CreatePaymentOutputDTO = {
   instant: string;
   totalValue: number;
   bankAccountForeignId: string;
-  orderForeignId: string;
 };
 
 export class CreatePaymentUsecase implements Usecase<
@@ -31,14 +29,12 @@ export class CreatePaymentUsecase implements Usecase<
     instant,
     totalValue,
     bankAccountForeignId,
-    orderForeignId
   }: CreatePaymentInputDTO): Promise<CreatePaymentOutputDTO> {
     const newPayment = Payment.create(
       undefined,
       instant,
       totalValue,
       bankAccountForeignId,
-      orderForeignId
     );
 
     await this.paymentGateway.save(newPayment);
@@ -54,7 +50,6 @@ export class CreatePaymentUsecase implements Usecase<
       instant: payment.instant,
       totalValue: payment.totalValue,
       bankAccountForeignId: payment.bankAccountForeignId,
-      orderForeignId: payment.orderForeignId,
     };
 
     return output;
