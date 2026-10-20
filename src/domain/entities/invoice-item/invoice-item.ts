@@ -1,61 +1,72 @@
+import { Deposit } from "../deposit/deposit";
+import { Product } from "../product/product";
+
 export type InvoiceItemProps = {
+  id: string;
   invoiceForeignId: string;
-  productForeignId: string;
   quantity: number;
   unitPrice: number;
-  aliquotaIcms: number;
-  aliquotaIpi: number;
-  depositForeignId: string;
+  icms: number;
+  ipi: number;
+
+  deposit: Deposit;
+  product: Product;
 };
 
 export class InvoiceItem {
   private constructor(private props: InvoiceItemProps) {}
 
   public static create(
+    id: string = crypto.randomUUID().toString(),
     invoiceForeignId: string,
-    productForeignId: string,
     quantity: number,
     unitPrice: number,
-    aliquotaIcms: number,
-    aliquotaIpi: number,
-    depositForeignId: string,
+    icms: number,
+    ipi: number,
+    deposit: Deposit,
+    product: Product,
   ) {
     return new InvoiceItem({
+      id,
       invoiceForeignId,
-      productForeignId,
       quantity,
       unitPrice,
-      aliquotaIcms,
-      aliquotaIpi,
-      depositForeignId,
+      icms,
+      ipi,
+      deposit,
+      product,
     });
   }
 
-  public get invoiceForeignId() {
+  public get id(): string {
+    return this.props.id;
+  }
+
+  public get invoiceForeignId(): string {
     return this.props.invoiceForeignId;
   }
 
-  public get productForeignId() {
-    return this.props.productForeignId;
+  public get product(): Product {
+    return this.props.product;
   }
 
-  public get quantity() {
+  public get quantity(): number {
     return this.props.quantity;
   }
 
-  public get unitPrice() {
+  public get unitPrice(): number {
     return this.props.unitPrice;
   }
 
-  public get aliquotaIcms() {
-    return this.props.aliquotaIcms;
+  public get icms(): number {
+    return this.props.icms;
   }
 
-  public get aliquotaIpi() {
-    return this.props.aliquotaIpi;
+  public get ipi(): number {
+    return this.props.ipi;
   }
 
-  public get depositForeignId() {
-    return this.props.depositForeignId;
+  public get deposit(): Deposit {
+    return this.props.deposit;
   }
 }

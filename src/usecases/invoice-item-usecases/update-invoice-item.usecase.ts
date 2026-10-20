@@ -2,63 +2,124 @@ import { InvoiceItemGateway } from "@/domain/entities/invoice-item/invoice-item.
 import { Usecase } from "../usecases";
 import { InvoiceItem } from "@/domain/entities/invoice-item/invoice-item";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
+import { ProductGateway } from "@/domain/entities/product/product.gateway";
+import { DepositGateway } from "@/domain/entities/deposit/deposit.gateway";
+import { InvoiceGateway } from "@/domain/entities/invoice/invoice.gateway";
 
 export type UpdateInvoiceItemInputDto = {
+  id: string;
   invoiceForeignId: string;
-  productForeignId: string;
   quantity: number;
   unitPrice: number;
-  aliquotaIcms: number;
-  aliquotaIpi: number;
+  icms: number;
+  ipi: number;
   depositForeignId: string;
+  productForeignId: string;
 };
 
 export type UpdateInvoiceItemOutputDto = {
+  id: string;
   invoiceForeignId: string;
-  productForeignId: string;
   quantity: number;
   unitPrice: number;
-  aliquotaIcms: number;
-  aliquotaIpi: number;
-  depositForeignId: string;
+  icms: number;
+  ipi: number;
+  deposit: {
+    id: string;
+    name: string;
+  };
+  product: {
+    id: string;
+    code: string;
+    description: string;
+    manufactorCode: string;
+    brand: string | null;
+    observation: string | null;
+    ncm: string;
+    isEnable: boolean;
+
+    manufactor: {
+      id: string;
+      name: string;
+      document: string;
+      email: string | null;
+      telephone: string | null;
+    };
+    tax: {
+      id: string;
+      aliquotaIcms: number;
+      aliquotaIpi: number;
+      productOrigin: string;
+      taxConfiguration: string;
+    };
+    productType: {
+      id: string;
+      type: string;
+      isSalable: boolean;
+    };
+  };
 };
 
 export class UpdateInvoiceItemUsecase implements Usecase<
   UpdateInvoiceItemInputDto,
   UpdateInvoiceItemOutputDto
 > {
-  private constructor(private invoiceItemGateway: InvoiceItemGateway) {}
-
-  public static create(invoiceItemGateway: InvoiceItemGateway) {
-    return new UpdateInvoiceItemUsecase(invoiceItemGateway);
-  }
+  private constructor(
+      private readonly invoiceItemGateway: InvoiceItemGateway,
+      private readonly productGateway: ProductGateway,
+      private readonly depositGateway: DepositGateway,
+      private readonly invoiceGateway: InvoiceGateway,
+    ) {}
+  
+    public static create(
+      invoiceItemGateway: InvoiceItemGateway,
+      productGateway: ProductGateway,
+      depositGateway: DepositGateway,
+      invoiceGateway: InvoiceGateway,
+    ) {
+      return new UpdateInvoiceItemUsecase(
+        invoiceItemGateway,
+        productGateway,
+        depositGateway,
+        invoiceGateway,
+      );
+    }
 
   async execute({
+    id,
     invoiceForeignId,
-    productForeignId,
     quantity,
     unitPrice,
-    aliquotaIcms,
-    aliquotaIpi,
+    icms,
+    ipi,
     depositForeignId,
+    productForeignId,
   }: UpdateInvoiceItemInputDto): Promise<UpdateInvoiceItemOutputDto> {
-    const existInvoiceItem = await this.invoiceItemGateway.findById(invoiceForeignId, productForeignId);
+    const [existInvoiceItem, existInvoice, deposit, product] = await Promise.all([
+      this.invoiceItemGateway.findById(id),
+      this.invoiceGateway.findById(invoiceForeignId),
+      this.depositGateway.findById(depositForeignId),
+      this.productGateway.findById(productForeignId),
+    ]);
 
-    if (!existInvoiceItem) {
-      throw new ResourceNotFoundError("Not found a invoice item with submitted id");
+    if (!existInvoiceItem || !existInvoice || !deposit || !product) {
+      throw new ResourceNotFoundError(
+        "Not found a invoice item or a invoice or a deposit or a product with submitted id",
+      );
     }
-    
+
     const updatedInvoiceItem = InvoiceItem.create(
+      id,
       invoiceForeignId,
-      productForeignId,
       quantity,
       unitPrice,
-      aliquotaIcms,
-      aliquotaIpi,
-      depositForeignId,
+      icms,
+      ipi,
+      deposit,
+      product
     );
 
-    await this.invoiceItemGateway.save(updatedInvoiceItem);
+    await this.invoiceItemGateway.update(updatedInvoiceItem);
 
     const output = this.presentOutput(updatedInvoiceItem);
 
@@ -67,13 +128,45 @@ export class UpdateInvoiceItemUsecase implements Usecase<
 
   private presentOutput(invoiceItem: InvoiceItem): UpdateInvoiceItemOutputDto {
     const output: UpdateInvoiceItemOutputDto = {
+      id: invoiceItem.id,
       invoiceForeignId: invoiceItem.invoiceForeignId,
-      productForeignId: invoiceItem.productForeignId,
       quantity: invoiceItem.quantity,
       unitPrice: invoiceItem.unitPrice,
-      aliquotaIcms: invoiceItem.aliquotaIcms,
-      aliquotaIpi: invoiceItem.aliquotaIpi,
-      depositForeignId: invoiceItem.depositForeignId,
+      icms: invoiceItem.icms,
+      ipi: invoiceItem.ipi,
+      deposit: {
+        id: invoiceItem.deposit.id,
+        name: invoiceItem.deposit.name,
+      },
+      product: {
+        id: invoiceItem.product.id,
+        code: invoiceItem.product.code,
+        description: invoiceItem.product.description,
+        manufactorCode: invoiceItem.product.manufactorCode,
+        brand: invoiceItem.product.brand,
+        observation: invoiceItem.product.observation,
+        ncm: invoiceItem.product.ncm,
+        isEnable: invoiceItem.product.isEnable,
+        manufactor: {
+          id: invoiceItem.product.manufactor.id,
+          name: invoiceItem.product.manufactor.name,
+          document: invoiceItem.product.manufactor.document,
+          email: invoiceItem.product.manufactor.email,
+          telephone: invoiceItem.product.manufactor.telephone,
+        },
+        tax: {
+          id: invoiceItem.product.tax.id,
+          aliquotaIcms: invoiceItem.product.tax.aliquotaIcms,
+          aliquotaIpi: invoiceItem.product.tax.aliquotaIpi,
+          productOrigin: invoiceItem.product.tax.productOrigin,
+          taxConfiguration: invoiceItem.product.tax.taxConfiguration,
+        },
+        productType: {
+          id: invoiceItem.product.productType.id,
+          type: invoiceItem.product.productType.type,
+          isSalable: invoiceItem.product.productType.isSalable,
+        },
+      },
     };
 
     return output;

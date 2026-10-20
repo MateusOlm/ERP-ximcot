@@ -4,11 +4,51 @@ import { InvoiceItem } from "@/domain/entities/invoice-item/invoice-item";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindInvoiceItemByIdInputDto = {
-  invoiceForeignId: string;
-  productForeignId: string;
+  id: string;
 };
 
-export type FindInvoiceItemByIdOutputDto = {};
+export type FindInvoiceItemByIdOutputDto = {
+  id: string;
+  invoiceForeignId: string;
+  quantity: number;
+  unitPrice: number;
+  icms: number;
+  ipi: number;
+  deposit: {
+    id: string;
+    name: string;
+  };
+  product: {
+    id: string;
+    code: string;
+    description: string;
+    manufactorCode: string;
+    brand: string | null;
+    observation: string | null;
+    ncm: string;
+    isEnable: boolean;
+
+    manufactor: {
+      id: string;
+      name: string;
+      document: string;
+      email: string | null;
+      telephone: string | null;
+    };
+    tax: {
+      id: string;
+      aliquotaIcms: number;
+      aliquotaIpi: number;
+      productOrigin: string;
+      taxConfiguration: string;
+    };
+    productType: {
+      id: string;
+      type: string;
+      isSalable: boolean;
+    };
+  };
+};
 
 export class FindInvoiceItemByIdUsecase implements Usecase<
   FindInvoiceItemByIdInputDto,
@@ -21,18 +61,16 @@ export class FindInvoiceItemByIdUsecase implements Usecase<
   }
 
   async execute({
-    invoiceForeignId,
-    productForeignId,
+    id,
   }: FindInvoiceItemByIdInputDto): Promise<FindInvoiceItemByIdOutputDto> {
     let invoiceItem: InvoiceItem;
 
-    invoiceItem = await this.invoiceItemGateway.findById(
-      invoiceForeignId,
-      productForeignId,
-    );
+    invoiceItem = await this.invoiceItemGateway.findById(id);
 
     if (!invoiceItem) {
-      throw new ResourceNotFoundError("Not found a invoice item with the submitted id");
+      throw new ResourceNotFoundError(
+        "Not found a invoice item with the submitted id",
+      );
     }
 
     const output = this.presentOutput(invoiceItem);
@@ -44,12 +82,45 @@ export class FindInvoiceItemByIdUsecase implements Usecase<
     invoiceItem: InvoiceItem,
   ): FindInvoiceItemByIdOutputDto {
     const output: FindInvoiceItemByIdOutputDto = {
+      id: invoiceItem.id,
       invoiceForeignId: invoiceItem.invoiceForeignId,
-      productForeignId: invoiceItem.productForeignId,
       quantity: invoiceItem.quantity,
       unitPrice: invoiceItem.unitPrice,
-      aliquotaIcms: invoiceItem.aliquotaIcms,
-      aliquotaIpi: invoiceItem.aliquotaIpi,
+      icms: invoiceItem.icms,
+      ipi: invoiceItem.ipi,
+      deposit: {
+        id: invoiceItem.deposit.id,
+        name: invoiceItem.deposit.name,
+      },
+      product: {
+        id: invoiceItem.product.id,
+        code: invoiceItem.product.code,
+        description: invoiceItem.product.description,
+        manufactorCode: invoiceItem.product.manufactorCode,
+        brand: invoiceItem.product.brand,
+        observation: invoiceItem.product.observation,
+        ncm: invoiceItem.product.ncm,
+        isEnable: invoiceItem.product.isEnable,
+        manufactor: {
+          id: invoiceItem.product.manufactor.id,
+          name: invoiceItem.product.manufactor.name,
+          document: invoiceItem.product.manufactor.document,
+          email: invoiceItem.product.manufactor.email,
+          telephone: invoiceItem.product.manufactor.telephone,
+        },
+        tax: {
+          id: invoiceItem.product.tax.id,
+          aliquotaIcms: invoiceItem.product.tax.aliquotaIcms,
+          aliquotaIpi: invoiceItem.product.tax.aliquotaIpi,
+          productOrigin: invoiceItem.product.tax.productOrigin,
+          taxConfiguration: invoiceItem.product.tax.taxConfiguration,
+        },
+        productType: {
+          id: invoiceItem.product.productType.id,
+          type: invoiceItem.product.productType.type,
+          isSalable: invoiceItem.product.productType.isSalable,
+        },
+      },
     };
 
     return output;
