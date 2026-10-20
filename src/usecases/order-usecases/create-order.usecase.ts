@@ -1,7 +1,6 @@
-import { ClientGateway } from "@/domain/entities/client/client.gateway";
 import { Order } from "@/domain/entities/order/order";
 import { OrderGateway } from "@/domain/entities/order/order.gateway";
-import { Product } from "@/domain/entities/product/product";
+import { ClientGateway } from "@/domain/entities/partner/client/client.gateway";
 import { SellerGateway } from "@/domain/entities/seller/seller.gateway";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";

@@ -1,6 +1,5 @@
 import { Order } from "@/domain/entities/order/order";
 import { OrderGateway } from "@/domain/entities/order/order.gateway";
-import { Product } from "@/domain/entities/product/product";
 import { Usecase } from "@/usecases/usecases";
 
 export type ListOrderInputDTO = void;

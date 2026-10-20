@@ -1,7 +1,7 @@
-import { ClientGateway } from "@/domain/entities/client/client.gateway";
 import { OrderItemsGateway } from "@/domain/entities/order-item/order-item.gateway";
 import { Order } from "@/domain/entities/order/order";
 import { OrderGateway } from "@/domain/entities/order/order.gateway";
+import { ClientGateway } from "@/domain/entities/partner/client/client.gateway";
 import { SellerGateway } from "@/domain/entities/seller/seller.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
