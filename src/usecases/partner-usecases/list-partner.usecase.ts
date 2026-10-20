@@ -1,0 +1,70 @@
+import { Partner } from "@/domain/entities/partner/partner";
+import { PartnerGateway } from "@/domain/entities/partner/partner.gateway";
+import { Usecase } from "@/usecases/usecases";
+
+export type ListPartnerInputDTO = void;
+
+export type ListPartnerOutputDTO = {
+  partners: {
+    id: string;
+    name: string;
+    companyName: string;
+    document: string;
+    email: string | null;
+    telephone: string | null;
+    cepCode: string;
+    street: string;
+    homeNumber: string;
+    state: string;
+    city: string;
+    neighborhood: string;
+    addressComplementInfo: string | null;
+    additionalAddressInfo: string | null;
+    isEnable: boolean;
+  }[];
+};
+
+export class ListPartnerUsecase implements Usecase<
+  ListPartnerInputDTO,
+  ListPartnerOutputDTO
+> {
+  private constructor(private readonly partnerGateway: PartnerGateway) {}
+
+  public static create(partnerGateway: PartnerGateway) {
+    return new ListPartnerUsecase(partnerGateway);
+  }
+
+  public async execute(): Promise<ListPartnerOutputDTO> {
+    let partner: Partner[];
+
+    partner = await this.partnerGateway.list();
+
+    const output = this.presentOutput(partner);
+
+    return output;
+  }
+
+  private presentOutput(partners: Partner[]): ListPartnerOutputDTO {
+    return  {
+        partners: partners.map((partner) => {
+            return {
+                id: partner.id,
+                name: partner.name,
+                companyName: partner.companyName,
+                document: partner.document,
+                email: partner.email,
+                telephone: partner.telephone,
+                cepCode: partner.cepCode,
+                street: partner.street,
+                homeNumber: partner.homeNumber,
+                state: partner.state,
+                city: partner.city,
+                neighborhood: partner.neighborhood,
+                addressComplementInfo: partner.addressComplementInfo,
+                additionalAddressInfo: partner.additionalAddressInfo,
+                isEnable: partner.isEnable,
+            };
+        }),
+    };
+  }
+}

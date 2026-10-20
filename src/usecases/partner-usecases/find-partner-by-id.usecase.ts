@@ -1,0 +1,75 @@
+import { Partner } from "@/domain/entities/partner/partner";
+import { PartnerGateway } from "@/domain/entities/partner/partner.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
+import { Usecase } from "@/usecases/usecases";
+
+export type FindPartnerByIdInputDTO = {
+  id: string;
+};
+
+export type FindPartnerByIdOutputDTO = {
+  id: string;
+  name: string;
+  companyName: string;
+  document: string;
+  email: string | null;
+  telephone: string | null;
+  cepCode: string;
+  street: string;
+  homeNumber: string;
+  state: string;
+  city: string;
+  neighborhood: string;
+  addressComplementInfo: string | null;
+  additionalAddressInfo: string | null;
+  isEnable: boolean;
+};
+
+export class FindPartnerByIdUsecase implements Usecase<
+  FindPartnerByIdInputDTO,
+  FindPartnerByIdOutputDTO
+> {
+  private constructor(private readonly enterpriseGateway: PartnerGateway) {}
+
+  public static create(enterpriseGateway: PartnerGateway) {
+    return new FindPartnerByIdUsecase(enterpriseGateway);
+  }
+
+  public async execute({
+    id,
+  }: FindPartnerByIdInputDTO): Promise<FindPartnerByIdOutputDTO> {
+    let partner: Partner;
+
+    partner = await this.enterpriseGateway.findById(id);
+
+    if (!partner) {
+      throw new ResourceNotFoundError("Not found a client with submitted id");
+    }
+
+    const output = this.presentOutput(partner);
+
+    return output;
+  }
+
+  private presentOutput(partner: Partner): FindPartnerByIdOutputDTO {
+    const output: FindPartnerByIdOutputDTO = {
+      id: partner.id,
+      name: partner.name,
+      companyName: partner.companyName,
+      document: partner.document,
+      email: partner.email,
+      telephone: partner.telephone,
+      cepCode: partner.cepCode,
+      street: partner.street,
+      homeNumber: partner.homeNumber,
+      state: partner.state,
+      city: partner.city,
+      neighborhood: partner.neighborhood,
+      addressComplementInfo: partner.addressComplementInfo,
+      additionalAddressInfo: partner.additionalAddressInfo,
+      isEnable: partner.isEnable,
+    };
+
+    return output;
+  }
+}
