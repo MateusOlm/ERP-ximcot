@@ -1,4 +1,4 @@
-import { Manufactor } from "../manufactor/manufactor";
+import { Manufactor } from "../partner/manufactor/manufactor";
 import { ProductType } from "../product-type/product-type";
 import { Tax } from "../tax/tax";
 

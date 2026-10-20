@@ -1,4 +1,4 @@
-import { ManufactorGateway } from "@/domain/entities/manufactor/manufactor.gateway";
+import { ManufactorGateway } from "@/domain/entities/partner/manufactor/manufactor.gateway";
 import { ProductTypeGateway } from "@/domain/entities/product-type/product-type.gateway";
 import { Product } from "@/domain/entities/product/product";
 import { ProductGateway } from "@/domain/entities/product/product.gateway";
