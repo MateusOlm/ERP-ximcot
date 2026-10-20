@@ -1,5 +1,5 @@
-import { Client } from "../client/client";
 import { OrderItem } from "../order-item/order-item";
+import { Client } from "../partner/client/client";
 import { Seller } from "../seller/seller";
 
 export type OrderProps = {
