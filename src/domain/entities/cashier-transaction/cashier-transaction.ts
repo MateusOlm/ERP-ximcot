@@ -1,8 +1,11 @@
+import { TransactionMethod } from "../transaction-method/transaction-method";
+
 export type CashierTransactionProps = {
   id: string;
   instant: string;
   value: number;
-  transactionTypeForeignId: string;
+  
+  transactionType: TransactionMethod;
 }
 
 export class CashierTransaction {
@@ -12,9 +15,9 @@ export class CashierTransaction {
     id: string = crypto.randomUUID().toString(),
     instant: string = Date.now().toString(),
     value: number,
-    transactionTypeForeignId: string,
+    transactionType: TransactionMethod,
   ) {
-    return new CashierTransaction({id, instant, value, transactionTypeForeignId});
+    return new CashierTransaction({id, instant, value, transactionType});
   }
 
   public get id() {
@@ -29,7 +32,7 @@ export class CashierTransaction {
     return this.props.value;
   }
   
-  public get transactionTypeForeignId() {
-    return this.props.transactionTypeForeignId;
+  public get transactionType() {
+    return this.props.transactionType;
   }
 }
