@@ -1,10 +1,13 @@
+import { PaymentMethod } from "../payment-method/payment-method";
+
 export type PaymentItemProps = {
-  id: string
+  id: string;
   paymentForeignId: string;
-  paymentTypeForeignId: string;
   paymentDate: string;
   installmentPrice: number;
   isPaid: string;
+  
+  paymentMethod: PaymentMethod;
 };
 
 export default class PaymentItem {
@@ -13,18 +16,18 @@ export default class PaymentItem {
   public static create(
     id: string = crypto.randomUUID().toString(),
     paymentForeignId: string,
-    paymentTypeForeignId: string,
     paymentDate: string,
     installmentPrice: number,
     isPaid: string,
+    paymentMethod: PaymentMethod,
   ) {
     return new PaymentItem({
       id,
       paymentForeignId,
-      paymentTypeForeignId,
       paymentDate,
       installmentPrice,
       isPaid,
+      paymentMethod,
     });
   }
 
@@ -36,8 +39,8 @@ export default class PaymentItem {
     return this.props.paymentForeignId;
   }
 
-  public get paymentTypeForeignId(): string {
-    return this.props.paymentTypeForeignId;
+  public get paymentMethod(): PaymentMethod {
+    return this.props.paymentMethod;
   }
 
   public get paymentDate(): string {
