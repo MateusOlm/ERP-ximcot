@@ -1,17 +1,21 @@
 import { InvoiceItem } from "../invoice-item/invoice-item";
 import { Operation } from "../operation/operation";
+import { Client } from "../partner/client/client";
 import { Manufactor } from "../partner/manufactor/manufactor";
 import { Transporter } from "../partner/transporter/transporter";
+import { Payment } from "../payment/payment";
 
 export type InvoiceProps = {
   id: string;
   invoiceNumber: string;
   freight_type: string;
+  isInput: boolean;
 
   operation: Operation;
-  manufactor: Manufactor;
+  partner: Manufactor | Client;
   transporter: Transporter;
   invoiceItems: InvoiceItem[];
+  payment: Payment;
 };
 
 export class Invoice {
@@ -21,19 +25,23 @@ export class Invoice {
     id: string = crypto.randomUUID().toString(),
     invoiceNumber: string,
     freight_type: string,
+    isInput: boolean,
     operation: Operation,
-    manufactor: Manufactor,
+    partner: Manufactor | Client,
     transporter: Transporter,
     invoiceItems: InvoiceItem[] = [],
+    payment: Payment,
   ) {
     return new Invoice({
       id,
       invoiceNumber,
       freight_type,
+      isInput,
       operation,
-      manufactor,
+      partner,
       transporter,
-      invoiceItems
+      invoiceItems,
+      payment,
     });
   }
 
@@ -49,12 +57,16 @@ export class Invoice {
     return this.props.freight_type;
   }
   
+  public get isInput(): boolean {
+    return this.props.isInput;
+  }
+  
   public get operation(): Operation {
     return this.props.operation;
   }
   
-  public get manufactor(): Manufactor {
-    return this.props.manufactor;
+  public get partner(): Manufactor | Client {
+    return this.props.partner;
   }
   
   public get transporter(): Transporter {
@@ -63,5 +75,9 @@ export class Invoice {
   
   public get invoiceItems(): InvoiceItem[] {
     return this.props.invoiceItems;
+  }
+  
+  public get payment(): Payment {
+    return this.props.payment;
   }
 }
