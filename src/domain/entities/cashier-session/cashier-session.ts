@@ -1,9 +1,13 @@
+import { Payment } from "../payment/payment";
+
 export type CashierSessionProps = {
   id: string;
   openInstant: string;
   closeInstant: string | null;
   money: number;
   userForeignId: string;
+
+  payments: Payment[];
 };
 
 export class CashierSession {
@@ -15,8 +19,9 @@ export class CashierSession {
     closeInstant: string | null,
     money: number,
     userForeignId: string,
+    payments: Payment[] = [],
   ) {
-    return new CashierSession({ id, openInstant, closeInstant, money, userForeignId });
+    return new CashierSession({ id, openInstant, closeInstant, money, userForeignId, payments });
   }
 
   public get id() {
@@ -37,5 +42,9 @@ export class CashierSession {
   
   public get userForeignId() {
     return this.props.userForeignId;
+  }
+  
+  public get payments() {
+    return this.props.payments;
   }
 }
