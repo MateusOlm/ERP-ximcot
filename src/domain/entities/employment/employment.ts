@@ -1,7 +1,10 @@
+import { Company } from "../company/company";
+
 export type EmploymentProps = {
   userForeignId: string;
-  companyForeignId: string;
   isEnable: boolean;
+  
+  company: Company;
 }
 
 export class Employment {
@@ -9,21 +12,21 @@ export class Employment {
 
   public static create(
     userForeignId: string,
-    companyForeignId: string,
     isEnable: boolean = true,
+    company: Company,
   ) {
-    return new Employment({userForeignId, companyForeignId, isEnable});
+    return new Employment({userForeignId, isEnable, company});
   }
 
   public get userForeignId() {
     return this.props.userForeignId;
   }
 
-  public get companyForeignId() {
-    return this.props.companyForeignId;
-  }
-
   public get isEnable() {
     return this.props.isEnable;
+  }
+
+  public get company() {
+    return this.props.company;
   }
 }
