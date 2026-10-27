@@ -1,8 +1,11 @@
+import { Company } from "../company/company";
+
 export type BranchProps = {
   id: string;
   name: string;
   branchOrder: string;
-  companyForeignId: string;
+  
+  company: Company;
 }
 
 export class Branch {
@@ -12,9 +15,9 @@ export class Branch {
     id: string = crypto.randomUUID().toString(),
     name: string,
     branchOrder: string,
-    companyForeignId: string,
+    company: Company,
   ) {
-    return new Branch({id, name, branchOrder, companyForeignId});
+    return new Branch({id, name, branchOrder, company});
   }
 
   public get id() {
@@ -29,7 +32,7 @@ export class Branch {
     return this.props.branchOrder;
   }
   
-  public get companyForeignId() {
-    return this.props.companyForeignId;
+  public get company() {
+    return this.props.company;
   }
 }
