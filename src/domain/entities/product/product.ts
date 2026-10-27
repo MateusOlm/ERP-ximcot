@@ -1,3 +1,4 @@
+import { Company } from "../company/company";
 import { Manufactor } from "../partner/manufactor/manufactor";
 import { ProductType } from "../product-type/product-type";
 import { Tax } from "../tax/tax";
@@ -15,6 +16,7 @@ export type ProductProps = {
   manufactor: Manufactor;
   tax: Tax;
   productType: ProductType;
+  company: Company;
 };
 
 export class Product {
@@ -32,6 +34,7 @@ export class Product {
     manufactor: Manufactor,
     tax: Tax,
     productType: ProductType,
+    company: Company,
   ) {
     return new Product({
       id,
@@ -44,7 +47,8 @@ export class Product {
       isEnable,
       manufactor,
       tax,
-      productType
+      productType,
+      company,
     });
   }
 
@@ -80,15 +84,19 @@ export class Product {
     return this.props.isEnable;
   }
 
-   public get manufactor(): Manufactor {
+  public get manufactor(): Manufactor {
     return this.props.manufactor;
   }
 
-    public get tax(): Tax {
+  public get tax(): Tax {
     return this.props.tax;
   }
 
-    public get productType(): ProductType {
+  public get productType(): ProductType {
     return this.props.productType;
+  }
+
+  public get company(): Company {
+    return this.props.company;
   }
 }
