@@ -1,0 +1,23 @@
+export type PartnerTypeProps = {
+  id: string;
+  name: string;
+};
+
+export class PartnerType {
+  private constructor(private props: PartnerTypeProps) {}
+
+  public static create(id: string, name: string) {
+    return new PartnerType({
+      id,
+      name,
+    });
+  }
+
+  public get id() {
+    return this.props.id;
+  }
+
+  public get name() {
+    return this.props.name;
+  }
+}
