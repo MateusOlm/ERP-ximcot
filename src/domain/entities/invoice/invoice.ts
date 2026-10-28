@@ -1,3 +1,4 @@
+import { Branch } from "../branch/branch";
 import { InvoiceItem } from "../invoice-item/invoice-item";
 import { Operation } from "../operation/operation";
 import { Client } from "../partner/client/client";
@@ -16,6 +17,7 @@ export type InvoiceProps = {
   transporter: Transporter;
   invoiceItems: InvoiceItem[];
   payment: Payment;
+  branch: Branch;
 };
 
 export class Invoice {
@@ -31,6 +33,7 @@ export class Invoice {
     transporter: Transporter,
     invoiceItems: InvoiceItem[] = [],
     payment: Payment,
+    branch: Branch,
   ) {
     return new Invoice({
       id,
@@ -42,6 +45,7 @@ export class Invoice {
       transporter,
       invoiceItems,
       payment,
+      branch,
     });
   }
 
@@ -79,5 +83,9 @@ export class Invoice {
   
   public get payment(): Payment {
     return this.props.payment;
+  }
+  
+  public get branch(): Branch {
+    return this.props.branch;
   }
 }
