@@ -1,6 +1,9 @@
+import { Branch } from "../branch/branch";
+
 export type DepositProps = {
   id: string;
   name: string;
+  branch: Branch;
 };
 
 export class Deposit {
@@ -9,8 +12,9 @@ export class Deposit {
   public static create(
     id: string = crypto.randomUUID().toString(),
     name: string,
+    branch: Branch,
   ) {
-    return new Deposit({ id, name });
+    return new Deposit({ id, name, branch });
   }
 
   public get id() {
@@ -19,5 +23,9 @@ export class Deposit {
 
   public get name() {
     return this.props.name;
+  }
+
+  public get branch() {
+    return this.props.branch;
   }
 }
