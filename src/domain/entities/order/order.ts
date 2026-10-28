@@ -1,3 +1,5 @@
+import { Branch } from "../branch/branch";
+import { Operation } from "../operation/operation";
 import { OrderItem } from "../order-item/order-item";
 import { Client } from "../partner/client/client";
 import { Seller } from "../seller/seller";
@@ -8,7 +10,9 @@ export type OrderProps = {
   
   seller: Seller;
   client: Client;
+  operation: Operation;
   orderItems: OrderItem[];
+  branch: Branch;
 };
 
 export class Order {
@@ -19,14 +23,18 @@ export class Order {
     orderNumber: number,
     seller: Seller,
     client: Client,
+    operation: Operation,
     orderItems: OrderItem[] = [],
+    branch: Branch,
   ) {
     return new Order({
       id,
       orderNumber,
       seller,
       client,
-      orderItems
+      operation,
+      orderItems,
+      branch,
     });
   }
 
@@ -42,11 +50,19 @@ export class Order {
     return this.props.seller;
   }
 
+  public get operation(): Operation {
+    return this.props.operation;
+  }
+
   public get client(): Client {
     return this.props.client;
   }
 
   public get orderItems(): OrderItem[] {
     return this.props.orderItems;
+  }
+
+  public get branch(): Branch {
+    return this.props.branch;
   }
 }
