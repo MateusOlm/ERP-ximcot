@@ -1,6 +1,7 @@
 import { Branch } from "../branch/branch";
 import { InvoiceItem } from "../invoice-item/invoice-item";
 import { Operation } from "../operation/operation";
+import { Order } from "../order/order";
 import { Client } from "../partner/client/client";
 import { Manufactor } from "../partner/manufactor/manufactor";
 import { Transporter } from "../partner/transporter/transporter";
@@ -13,6 +14,7 @@ export type InvoiceProps = {
   isInput: boolean;
 
   operation: Operation;
+  order: Order;
   partner: Manufactor | Client;
   transporter: Transporter;
   invoiceItems: InvoiceItem[];
@@ -29,6 +31,7 @@ export class Invoice {
     freight_type: string,
     isInput: boolean,
     operation: Operation,
+    order: Order,
     partner: Manufactor | Client,
     transporter: Transporter,
     invoiceItems: InvoiceItem[] = [],
@@ -41,6 +44,7 @@ export class Invoice {
       freight_type,
       isInput,
       operation,
+      order,
       partner,
       transporter,
       invoiceItems,
@@ -67,6 +71,10 @@ export class Invoice {
   
   public get operation(): Operation {
     return this.props.operation;
+  }
+  
+  public get order(): Order {
+    return this.props.order;
   }
   
   public get partner(): Manufactor | Client {

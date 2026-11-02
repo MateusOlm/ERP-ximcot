@@ -7,6 +7,7 @@ import { Seller } from "../seller/seller";
 export type OrderProps = {
   id: string;
   orderNumber: number;
+  invoiceForeignId: string;
   
   seller: Seller;
   client: Client;
@@ -21,6 +22,7 @@ export class Order {
   public static create(
     id: string = crypto.randomUUID().toString(),
     orderNumber: number,
+    invoiceForeignId: string,
     seller: Seller,
     client: Client,
     operation: Operation,
@@ -30,6 +32,7 @@ export class Order {
     return new Order({
       id,
       orderNumber,
+      invoiceForeignId,
       seller,
       client,
       operation,
@@ -44,6 +47,10 @@ export class Order {
 
   public get orderNumber(): number {
     return this.props.orderNumber;
+  }
+
+  public get invoiceForeignId(): string {
+    return this.props.invoiceForeignId;
   }
 
   public get seller(): Seller {
