@@ -18,6 +18,7 @@ export type UpdateProductInputDto = {
   manufactorForeignId: string;
   taxForeignId: string;
   productTypeForeignId: string;
+  companyForeignId: string;
 };
 
 export type UpdateProductOutputDto = {
@@ -88,9 +89,10 @@ export class UpdateProductUsecase implements Usecase<
     manufactorForeignId,
     taxForeignId,
     productTypeForeignId,
+    companyForeignId,
   }: UpdateProductInputDto): Promise<UpdateProductOutputDto> {
     const [existProduct, manufactor, tax, productType] = await Promise.all([
-      this.productGateway.findByCode(code),
+      this.productGateway.findByCode(code, companyForeignId),
       this.manufactorGateway.findById(manufactorForeignId),
       this.taxGateway.findById(taxForeignId),
       this.productTypeGateway.findById(productTypeForeignId),
@@ -114,6 +116,7 @@ export class UpdateProductUsecase implements Usecase<
       manufactor,
       tax,
       productType,
+      existProduct.company,
     );
 
     await this.productGateway.update(updatedProduct);

@@ -2,7 +2,9 @@ import { Product } from "@/domain/entities/product/product";
 import { ProductGateway } from "@/domain/entities/product/product.gateway";
 import { Usecase } from "@/usecases/usecases";
 
-export type ListProductInputDto = void;
+export type ListProductInputDto = {
+  companyForeignId: string;
+};
 
 export type ListProductOutputDto = {
   products: {
@@ -47,10 +49,12 @@ export class ListProductUsecase implements Usecase<
     return new ListProductUsecase(productGateway);
   }
 
-  public async execute(): Promise<ListProductOutputDto> {
+  public async execute({
+    companyForeignId,
+  }: ListProductInputDto): Promise<ListProductOutputDto> {
     let products: Product[];
 
-    products = await this.productGateway.list();
+    products = await this.productGateway.list(companyForeignId);
 
     const output = this.presentOutput(products);
 

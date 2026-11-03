@@ -5,6 +5,7 @@ import { Usecase } from "@/usecases/usecases";
 
 export type FindProductByCodeInputDTO = {
   code: string;
+  companyForeignId: string;
 };
 
 export type FindProductByCodeOutputDTO = {
@@ -50,10 +51,11 @@ export class FindProductByCodeUsecase implements Usecase<
 
   public async execute({
     code,
+    companyForeignId,
   }: FindProductByCodeInputDTO): Promise<FindProductByCodeOutputDTO> {
     let product: Product;
 
-    product = await this.productGateway.findByCode(code);
+    product = await this.productGateway.findByCode(code, companyForeignId);
 
     if (!product) {
       throw new ResourceNotFoundError(
@@ -68,34 +70,34 @@ export class FindProductByCodeUsecase implements Usecase<
 
   private presentOutput(product: Product): FindProductByCodeOutputDTO {
     const output: FindProductByCodeOutputDTO = {
-          id: product.id,
-          code: product.code,
-          description: product.description,
-          manufactorCode: product.manufactorCode,
-          brand: product.brand,
-          observation: product.observation,
-          ncm: product.ncm,
-          isEnable: product.isEnable,
-          manufactor: {
-            id: product.manufactor.id,
-            name: product.manufactor.name,
-            document: product.manufactor.document,
-            email: product.manufactor.email,
-            telephone: product.manufactor.telephone,
-          },
-          tax: {
-            id: product.tax.id,
-            aliquotaIcms: product.tax.aliquotaIcms,
-            aliquotaIpi: product.tax.aliquotaIpi,
-            productOrigin: product.tax.productOrigin,
-            taxConfiguration: product.tax.taxConfiguration,
-          },
-          productType: {
-            id: product.productType.id,
-            type: product.productType.type,
-            isSalable: product.productType.isSalable,
-          },
-        };
+      id: product.id,
+      code: product.code,
+      description: product.description,
+      manufactorCode: product.manufactorCode,
+      brand: product.brand,
+      observation: product.observation,
+      ncm: product.ncm,
+      isEnable: product.isEnable,
+      manufactor: {
+        id: product.manufactor.id,
+        name: product.manufactor.name,
+        document: product.manufactor.document,
+        email: product.manufactor.email,
+        telephone: product.manufactor.telephone,
+      },
+      tax: {
+        id: product.tax.id,
+        aliquotaIcms: product.tax.aliquotaIcms,
+        aliquotaIpi: product.tax.aliquotaIpi,
+        productOrigin: product.tax.productOrigin,
+        taxConfiguration: product.tax.taxConfiguration,
+      },
+      productType: {
+        id: product.productType.id,
+        type: product.productType.type,
+        isSalable: product.productType.isSalable,
+      },
+    };
 
     return output;
   }
