@@ -11,7 +11,15 @@ export type FindPaymentByIdOutputDTO = {
   id: string;
   instant: string;
   totalValue: number;
-  bankAccountForeignId: string;
+  cashierSessionForeignId: string | null;
+  invoiceForeignId: string;
+
+  paymentItems: {
+    id: string;
+    paymentDate: string;
+    installmentPrice: number;
+    isPaid: string;
+  }[];
 };
 
 export class FindPaymentByIdUsecase implements Usecase<
@@ -45,7 +53,16 @@ export class FindPaymentByIdUsecase implements Usecase<
       id: payment.id,
       instant: payment.instant,
       totalValue: payment.totalValue,
-      bankAccountForeignId: payment.bankAccountForeignId,
+      cashierSessionForeignId: payment.cashierSessionForeignId,
+      invoiceForeignId: payment.invoiceForeignId,
+      paymentItems: payment.paymentItems.map((paymentItem) => {
+        return {
+          id: paymentItem.id,
+          paymentDate: paymentItem.paymentDate,
+          installmentPrice: paymentItem.installmentPrice,
+          isPaid: paymentItem.isPaid,
+        };
+      }),
     };
 
     return output;

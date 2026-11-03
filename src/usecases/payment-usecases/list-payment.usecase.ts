@@ -2,14 +2,24 @@ import { Payment } from "@/domain/entities/payment/payment";
 import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
 import { Usecase } from "@/usecases/usecases";
 
-export type ListPaymentInputDTO = void;
+export type ListPaymentInputDTO = {
+  branchForeignId: string;
+};
 
 export type ListPaymentOutputDTO = {
   payments: {
     id: string;
     instant: string;
     totalValue: number;
-    bankAccountForeignId: string;
+    cashierSessionForeignId: string | null;
+    invoiceForeignId: string;
+  
+    paymentItems: {
+      id: string;
+      paymentDate: string;
+      installmentPrice: number;
+      isPaid: string;
+    }[];
   }[];
 };
 
@@ -25,10 +35,12 @@ export class ListPaymentUsecase implements Usecase<
     return new ListPaymentUsecase(paymentGateway);
   }
 
-  public async execute(input: void): Promise<ListPaymentOutputDTO> {
+  public async execute({
+    branchForeignId,
+  }: ListPaymentInputDTO): Promise<ListPaymentOutputDTO> {
     let payment: Payment[];
 
-    payment = await this.paymentGateway.list();
+    payment = await this.paymentGateway.list(branchForeignId);
 
     const output = this.presentOutput(payment);
 
@@ -44,7 +56,16 @@ export class ListPaymentUsecase implements Usecase<
           id: payment.id,
           instant: payment.instant,
           totalValue: payment.totalValue,
-          bankAccountForeignId: payment.bankAccountForeignId,
+          cashierSessionForeignId: payment.cashierSessionForeignId,
+          invoiceForeignId: payment.invoiceForeignId,
+          paymentItems: payment.paymentItems.map((paymentItem) => {
+            return {
+              id: paymentItem.id,
+              paymentDate: paymentItem.paymentDate,
+              installmentPrice: paymentItem.installmentPrice,
+              isPaid: paymentItem.isPaid,
+            };
+          }),
         };
       }),
     };

@@ -1,4 +1,5 @@
 import { BankAccount } from "../bank-account/bank-account";
+import { Branch } from "../branch/branch";
 import PaymentItem from "../payment-item/payment-item";
 
 export type PaymentProps = {
@@ -6,9 +7,11 @@ export type PaymentProps = {
   instant: string;
   totalValue: number;
   cashierSessionForeignId: string | null;
+  invoiceForeignId: string;
 
   paymentItems: PaymentItem[];
   bankAccount: BankAccount;
+  branch: Branch;
 };
 
 export class Payment {
@@ -18,17 +21,21 @@ export class Payment {
     id: string = crypto.randomUUID().toString(),
     instant: string,
     totalValue: number,
+    cashierSessionForeignId: string | null,
+    invoiceForeignId: string,
     paymentItems: PaymentItem[],
     bankAccount: BankAccount,
-    cashierSessionForeignId: string | null,
+    branch: Branch,
   ) {
     return new Payment({
       id, 
       instant,
       totalValue,
       cashierSessionForeignId,
+      invoiceForeignId,
       paymentItems,
       bankAccount,
+      branch,
     });
   }
 
@@ -47,6 +54,10 @@ export class Payment {
   public get cashierSessionForeignId(): string | null {
     return this.props.cashierSessionForeignId;
   }
+
+  public get invoiceForeignId(): string {
+    return this.props.invoiceForeignId;
+  }
   
   public get paymentItems(): PaymentItem[] {
     return this.props.paymentItems;
@@ -54,5 +65,9 @@ export class Payment {
 
   public get bankAccount(): BankAccount {
     return this.props.bankAccount;
+  }
+
+  public get branch(): Branch {
+    return this.props.branch;
   }
 }
