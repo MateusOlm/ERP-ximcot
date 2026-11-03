@@ -2,7 +2,9 @@ import { Order } from "@/domain/entities/order/order";
 import { OrderGateway } from "@/domain/entities/order/order.gateway";
 import { Usecase } from "@/usecases/usecases";
 
-export type ListOrderInputDTO = void;
+export type ListOrderInputDTO = {
+  branchForeignId: string;
+};
 
 export type ListOrderOutputDTO = {
   orders: {
@@ -12,6 +14,10 @@ export type ListOrderOutputDTO = {
       id: string;
       name: string;
       telephone: string | null;
+    };
+    operation: {
+      id: string;
+      name: string;
     };
     client: {
       id: string;
@@ -79,10 +85,12 @@ export class ListOrderUsecase implements Usecase<
     return new ListOrderUsecase(orderGateway);
   }
 
-  public async execute(input: void): Promise<ListOrderOutputDTO> {
+  public async execute({
+    branchForeignId,
+  }: ListOrderInputDTO): Promise<ListOrderOutputDTO> {
     let orders: Order[];
 
-    orders = await this.orderGateway.list();
+    orders = await this.orderGateway.list(branchForeignId);
 
     const output = this.presentOutput(orders);
 
@@ -95,6 +103,10 @@ export class ListOrderUsecase implements Usecase<
         return {
           id: order.id,
           orderNumber: order.orderNumber,
+          operation: {
+            id: order.operation.id,
+            name: order.operation.name,
+          },
           seller: {
             id: order.seller.id,
             name: order.seller.name,
