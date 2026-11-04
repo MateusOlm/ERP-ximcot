@@ -1,3 +1,4 @@
+import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
 import { Order } from "@/domain/entities/order/order";
 import { OrderGateway } from "@/domain/entities/order/order.gateway";
 import { ClientGateway } from "@/domain/entities/partner/client/client.gateway";
@@ -10,6 +11,7 @@ export type CreateOrderInputDTO = {
   orderNumber: number;
   sellerForeignId: string;
   clientForeignId: string;
+  branchForeignId: string;
 };
 
 export type CreateOrderOutputDTO = {
@@ -83,30 +85,34 @@ export class CreateOrderUsecase implements Usecase<
     private readonly orderGateway: OrderGateway,
     private readonly sellerGateway: SellerGateway,
     private readonly clientGateway: ClientGateway,
+    private readonly branchGateway: BranchGateway,
   ) {}
 
   public static create(
     orderGateway: OrderGateway,
     sellerGateway: SellerGateway,
     clientGateway: ClientGateway,
+    branchGateway: BranchGateway
   ) {
-    return new CreateOrderUsecase(orderGateway, sellerGateway, clientGateway);
+    return new CreateOrderUsecase(orderGateway, sellerGateway, clientGateway, branchGateway);
   }
 
   public async execute({
     orderNumber,
     sellerForeignId,
     clientForeignId,
+    branchForeignId
   }: CreateOrderInputDTO): Promise<CreateOrderOutputDTO> {
-    const [existOrder, seller, client] = await Promise.all([
+    const [existOrder, seller, client, branch] = await Promise.all([
       this.orderGateway.findByOrderNumber(orderNumber),
       this.sellerGateway.findById(sellerForeignId),
       this.clientGateway.findById(clientForeignId),
+      this.branchGateway.findById(branchForeignId)
     ]);
 
-    if (!seller || !client) {
+    if (!seller || !client || !branch) {
       throw new ResourceNotFoundError(
-        "Not found a seller or a client with submitted id",
+        "Not found a seller or a client or a branch with submitted id",
       );
     }
 
