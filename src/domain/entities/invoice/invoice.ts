@@ -11,14 +11,13 @@ export type InvoiceProps = {
   id: string;
   invoiceNumber: string;
   freight_type: string;
-  isInput: boolean;
 
   operation: Operation;
-  order: Order;
+  order: Order | null;
   partner: Manufactor | Client;
   transporter: Transporter;
   invoiceItems: InvoiceItem[];
-  payment: Payment;
+  payment: Payment | null;
   branch: Branch;
 };
 
@@ -29,20 +28,18 @@ export class Invoice {
     id: string = crypto.randomUUID().toString(),
     invoiceNumber: string,
     freight_type: string,
-    isInput: boolean,
     operation: Operation,
-    order: Order,
+    order: Order | null,
     partner: Manufactor | Client,
     transporter: Transporter,
     invoiceItems: InvoiceItem[] = [],
-    payment: Payment,
+    payment: Payment | null,
     branch: Branch,
   ) {
     return new Invoice({
       id,
       invoiceNumber,
       freight_type,
-      isInput,
       operation,
       order,
       partner,
@@ -65,15 +62,11 @@ export class Invoice {
     return this.props.freight_type;
   }
   
-  public get isInput(): boolean {
-    return this.props.isInput;
-  }
-  
   public get operation(): Operation {
     return this.props.operation;
   }
   
-  public get order(): Order {
+  public get order(): Order | null {
     return this.props.order;
   }
   
@@ -89,7 +82,7 @@ export class Invoice {
     return this.props.invoiceItems;
   }
   
-  public get payment(): Payment {
+  public get payment(): Payment | null {
     return this.props.payment;
   }
   
