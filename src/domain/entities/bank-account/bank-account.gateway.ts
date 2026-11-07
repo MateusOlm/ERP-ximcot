@@ -1,8 +1,8 @@
-import { BanckAccount } from "./bank-account";
+import { BankAccount } from "./bank-account";
 
 export interface BankAccountGateway {
-    save(bankAccount: BanckAccount): Promise<BanckAccount>;
-    update(bankAccount: BanckAccount): Promise<BanckAccount>;
-    list(): Promise<BanckAccount[]>;
-    findById(id: string): Promise<BanckAccount>;
+    save(bankAccount: BankAccount): Promise<BankAccount>;
+    update(bankAccount: BankAccount): Promise<BankAccount>;
+    list(branchForeignId: string): Promise<BankAccount[]>;
+    findById(id: string, branchForeignId: string): Promise<BankAccount>;
 }
