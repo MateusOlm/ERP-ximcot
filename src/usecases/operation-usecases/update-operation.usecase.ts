@@ -6,11 +6,13 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 export type UpdateOperationInputDto = {
   id: string;
   name: string;
+  isInput: boolean;
 };
 
 export type UpdateOperationOutputDto = {
   id: string;
   name: string;
+  isInput: boolean;
 };
 
 export class UpdateOperationUsecase implements Usecase<
@@ -26,6 +28,7 @@ export class UpdateOperationUsecase implements Usecase<
   async execute({
     id,
     name,
+    isInput
   }: UpdateOperationInputDto): Promise<UpdateOperationOutputDto> {
     const existOperation = await this.operationGateway.findById(id);
 
@@ -33,7 +36,7 @@ export class UpdateOperationUsecase implements Usecase<
       throw new ResourceNotFoundError("Not found an operation with submitted id");
     }
     
-    const newOperation = Operation.create(id, name);
+    const newOperation = Operation.create(id, name, isInput);
 
     await this.operationGateway.save(newOperation);
 
@@ -46,6 +49,7 @@ export class UpdateOperationUsecase implements Usecase<
     const output: UpdateOperationOutputDto = {
       id: operation.id,
       name: operation.name,
+      isInput: operation.isInput
     };
 
     return output;
