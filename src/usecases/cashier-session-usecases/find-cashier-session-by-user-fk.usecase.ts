@@ -5,6 +5,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 
 export type FindCashierSessionByUserForeignIdInputDto = {
   userForeignId: string;
+  branchForeignId: string;
 };
 
 export type FindCashierSessionByUserForeignIdOutputDto = {
@@ -26,10 +27,11 @@ export class FindCashierSessionByUserForeignIdUsecase implements Usecase<
 
   async execute({
     userForeignId,
+    branchForeignId
   }: FindCashierSessionByUserForeignIdInputDto): Promise<FindCashierSessionByUserForeignIdOutputDto> {
     let cashierSession: CashierSession;
 
-    cashierSession = await this.cashierSessionGateway.findByUserForeignId(userForeignId);
+    cashierSession = await this.cashierSessionGateway.findByUserForeignId(userForeignId, branchForeignId);
 
     if (!cashierSession) {
       throw new ResourceNotFoundError("Not found a cashier session with submitted id");

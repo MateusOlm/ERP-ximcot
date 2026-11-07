@@ -2,7 +2,9 @@ import { CashierSessionGateway } from "@/domain/entities/cashier-session/cashier
 import { Usecase } from "../usecases";
 import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
 
-export type ListCashierSessionInputDto = void;
+export type ListCashierSessionInputDto = {
+  branchForeignId: string;
+};
 
 export type ListCashierSessionOutputDto = {
   cashierSessions: {
@@ -24,11 +26,13 @@ export class ListCashierSessionUsecase implements Usecase<
   }
 
   async execute(
-    input: ListCashierSessionInputDto,
+    {
+      branchForeignId
+    }: ListCashierSessionInputDto,
   ): Promise<ListCashierSessionOutputDto> {
     let cashierSessions: CashierSession[];
 
-    cashierSessions = await this.cashierSessionGateway.list();
+    cashierSessions = await this.cashierSessionGateway.list(branchForeignId);
 
     const output = this.presentOutput(cashierSessions);
 
