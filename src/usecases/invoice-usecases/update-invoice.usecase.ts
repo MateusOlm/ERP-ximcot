@@ -3,21 +3,27 @@ import { Usecase } from "../usecases";
 import { Invoice } from "@/domain/entities/invoice/invoice";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { OperationGateway } from "@/domain/entities/operation/operation.gateway";
-import { ManufactorGateway } from "@/domain/entities/manufactor/manufactor.gateway";
-import { transporterGateway } from "@/domain/entities/transporter/transporter.gateway";
+import { PartnerGateway } from "@/domain/entities/partner/partner.gateway";
+import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
+import { OrderGateway } from "@/domain/entities/order/order.gateway";
+import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
+import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 
 export type UpdateInvoiceInputDto = {
   id: string;
-  invoiceNumber: string;
+  invoiceNumber: number;
   freight_type: string;
   operationForeignId: string;
-  manufactorForeignId: string;
+  partnerForeignId: string;
   transporterForeignId: string;
+  branchForeignId: string;
+  orderForeignId: string | null;
+  paymentForeignId: string | null;
 };
 
 export type UpdateInvoiceOutputDto = {
   id: string;
-  invoiceNumber: string;
+  invoiceNumber: number;
   freight_type: string;
   operation: {
     id: string;
@@ -88,6 +94,46 @@ export type UpdateInvoiceOutputDto = {
       };
     };
   }[];
+  order: {
+    orderNumber: number;
+    operation: {
+      id: string;
+      name: string;
+    };
+    seller: {
+      id: string;
+      name: string;
+      telephone: string | null;
+    };
+    client: {
+      id: string;
+      name: string;
+      companyName: string;
+      document: string;
+      email: string | null;
+      telephone: string | null;
+      cepCode: string;
+      street: string;
+      homeNumber: string;
+      state: string;
+      city: string;
+      neighborhood: string;
+      addressComplementInfo: string | null;
+      additionalAddressInfo: string | null;
+    };
+  } | null;
+  payment: {
+    instant: string;
+    totalValue: number;
+    cashierSessionForeignId: string | null;
+
+    paymentItems: {
+      id: string;
+      paymentDate: string;
+      installmentPrice: number;
+      isPaid: string;
+    }[];
+  } | null;
 };
 
 export class UpdateInvoiceUsecase implements Usecase<
@@ -97,21 +143,27 @@ export class UpdateInvoiceUsecase implements Usecase<
   private constructor(
     private readonly invoiceGateway: InvoiceGateway,
     private readonly operationGateway: OperationGateway,
-    private readonly manufactorGateway: ManufactorGateway,
-    private readonly transporterGateway: transporterGateway,
+    private readonly partnerGateway: PartnerGateway,
+    private readonly branchGateway: BranchGateway,
+    private readonly orderGateway: OrderGateway,
+    private readonly paymentGateway: PaymentGateway,
   ) {}
 
   public static create(
     invoiceGateway: InvoiceGateway,
     operationGateway: OperationGateway,
-    manufactorGateway: ManufactorGateway,
-    transporterGateway: transporterGateway,
+    partnerGateway: PartnerGateway,
+    branchGateway: BranchGateway,
+    orderGateway: OrderGateway,
+    paymentGateway: PaymentGateway,
   ) {
     return new UpdateInvoiceUsecase(
       invoiceGateway,
       operationGateway,
-      manufactorGateway,
-      transporterGateway,
+      partnerGateway,
+      branchGateway,
+      orderGateway,
+      paymentGateway,
     );
   }
 
@@ -120,35 +172,105 @@ export class UpdateInvoiceUsecase implements Usecase<
     invoiceNumber,
     freight_type,
     operationForeignId,
-    manufactorForeignId,
+    partnerForeignId,
     transporterForeignId,
+    branchForeignId,
+    orderForeignId,
+    paymentForeignId,
   }: UpdateInvoiceInputDto): Promise<UpdateInvoiceOutputDto> {
-    const [existInvoice, operation, manufactor, transporter] =
+    const [existInvoice, operation, partner, transporter, branch] =
       await Promise.all([
         this.invoiceGateway.findById(id),
         this.operationGateway.findById(operationForeignId),
-        this.manufactorGateway.findById(manufactorForeignId),
-        this.transporterGateway.findById(transporterForeignId),
+        this.partnerGateway.findById(partnerForeignId),
+        this.partnerGateway.findById(transporterForeignId),
+        this.branchGateway.findById(branchForeignId),
       ]);
 
-    if (!existInvoice || !operation || !manufactor || !transporter) {
+    if (!operation || !partner || !transporter || !branch) {
       throw new ResourceNotFoundError(
-        "Not found a invoice or a operation or a manufactor or a transporter with submitted id",
+        "Not found a operation or a partner or a transporte or a branch with submitted id",
       );
     }
 
-    const updatedInvoice = Invoice.create(
-      id,
-      invoiceNumber,
-      freight_type,
-      operation,
-      manufactor,
-      transporter,
+    let isInputOperation: boolean = operation.isInput;
+
+    let transporterTypes = transporter.partnerItems.map(
+      (partnerItem) => partnerItem.partnerType.name,
     );
 
-    await this.invoiceGateway.save(updatedInvoice);
+    let partnerTypes = partner.partnerItems.map(
+      (partnerItem) => partnerItem.partnerType.name,
+    );
 
-    const output = this.presentOutput(updatedInvoice);
+    if (!transporterTypes.includes("TRANSPORTER")) {
+      throw new IllegalOperationError(
+        "Invalid operation. The submitted partner is not a transporter",
+      );
+    }
+
+    if (isInputOperation && !partnerTypes.includes("MANUFACTOR")) {
+      throw new IllegalOperationError(
+        "Invalid operation. The submitted partner is not a manufactor",
+      );
+    }
+
+    if (!isInputOperation && !partnerTypes.includes("CLIENT")) {
+      throw new IllegalOperationError(
+        "Invalid operation. The submitted partner is not a client",
+      );
+    }
+
+    let newInvoice: Invoice;
+
+    if (isInputOperation) {
+      newInvoice = Invoice.create(
+        id,
+        invoiceNumber,
+        freight_type,
+        operation,
+        null,
+        partner,
+        transporter,
+        [],
+        null,
+        branch,
+      );
+    } else {
+      if (!orderForeignId || !paymentForeignId) {
+        throw new IllegalOperationError(
+          "The order or payment not must be null",
+        );
+      }
+
+      const [order, payment] = await Promise.all([
+        this.orderGateway.findById(orderForeignId, branchForeignId),
+        this.paymentGateway.findById(paymentForeignId),
+      ]);
+
+      if (!order || !payment) {
+        throw new ResourceNotFoundError(
+          "Not found a order or a payment with submitted id",
+        );
+      }
+
+      newInvoice = Invoice.create(
+        id,
+        invoiceNumber,
+        freight_type,
+        operation,
+        order,
+        partner,
+        transporter,
+        [],
+        payment,
+        branch,
+      );
+    }
+
+    await this.invoiceGateway.save(newInvoice);
+
+    const output = this.presentOutput(newInvoice);
 
     return output;
   }
@@ -163,11 +285,11 @@ export class UpdateInvoiceUsecase implements Usecase<
         name: invoice.operation.name,
       },
       manufactor: {
-        id: invoice.manufactor.id,
-        name: invoice.manufactor.name,
-        document: invoice.manufactor.document,
-        email: invoice.manufactor.email,
-        telephone: invoice.manufactor.telephone,
+        id: invoice.partner.id,
+        name: invoice.partner.name,
+        document: invoice.partner.document,
+        email: invoice.partner.email,
+        telephone: invoice.partner.telephone,
       },
       transporter: {
         id: invoice.transporter.id,
@@ -228,6 +350,22 @@ export class UpdateInvoiceUsecase implements Usecase<
           },
         };
       }),
+      order: invoice.order
+        ? {
+            orderNumber: invoice.order.orderNumber,
+            operation: invoice.order.operation,
+            seller: invoice.order.seller,
+            client: invoice.order.client,
+          }
+        : null,
+      payment: invoice.payment
+        ? {
+            instant: invoice.payment.instant,
+            totalValue: invoice.payment.totalValue,
+            cashierSessionForeignId: invoice.payment.cashierSessionForeignId,
+            paymentItems: invoice.payment.paymentItems,
+          }
+        : null,
     };
 
     return output;

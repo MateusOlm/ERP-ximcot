@@ -9,7 +9,7 @@ import { Payment } from "../payment/payment";
 
 export type InvoiceProps = {
   id: string;
-  invoiceNumber: string;
+  invoiceNumber: number;
   freight_type: string;
 
   operation: Operation;
@@ -26,7 +26,7 @@ export class Invoice {
 
   public static create(
     id: string = crypto.randomUUID().toString(),
-    invoiceNumber: string,
+    invoiceNumber: number,
     freight_type: string,
     operation: Operation,
     order: Order | null,
@@ -54,7 +54,7 @@ export class Invoice {
     return this.props.id;
   }
   
-  public get invoiceNumber(): string {
+  public get invoiceNumber(): number {
     return this.props.invoiceNumber;
   }
   

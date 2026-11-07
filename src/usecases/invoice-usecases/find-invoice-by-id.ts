@@ -9,7 +9,7 @@ export type FindInvoiceByIdInputDto = {
 
 export type FindInvoiceByIdOutputDto = {
   id: string;
-  invoiceNumber: string;
+  invoiceNumber: number;
   freight_type: string;
   operation: {
     id: string;
@@ -80,6 +80,46 @@ export type FindInvoiceByIdOutputDto = {
       };
     };
   }[];
+  order: {
+    orderNumber: number;
+    operation: {
+      id: string;
+      name: string;
+    };
+    seller: {
+      id: string;
+      name: string;
+      telephone: string | null;
+    };
+    client: {
+      id: string;
+      name: string;
+      companyName: string;
+      document: string;
+      email: string | null;
+      telephone: string | null;
+      cepCode: string;
+      street: string;
+      homeNumber: string;
+      state: string;
+      city: string;
+      neighborhood: string;
+      addressComplementInfo: string | null;
+      additionalAddressInfo: string | null;
+    };
+  } | null;
+  payment: {
+    instant: string;
+    totalValue: number;
+    cashierSessionForeignId: string | null;
+
+    paymentItems: {
+      id: string;
+      paymentDate: string;
+      installmentPrice: number;
+      isPaid: string;
+    }[];
+  } | null;
 };
 
 export class FindInvoiceByIdUsecase implements Usecase<
@@ -118,11 +158,11 @@ export class FindInvoiceByIdUsecase implements Usecase<
         name: invoice.operation.name,
       },
       manufactor: {
-        id: invoice.manufactor.id,
-        name: invoice.manufactor.name,
-        document: invoice.manufactor.document,
-        email: invoice.manufactor.email,
-        telephone: invoice.manufactor.telephone,
+        id: invoice.partner.id,
+        name: invoice.partner.name,
+        document: invoice.partner.document,
+        email: invoice.partner.email,
+        telephone: invoice.partner.telephone,
       },
       transporter: {
         id: invoice.transporter.id,
@@ -183,6 +223,22 @@ export class FindInvoiceByIdUsecase implements Usecase<
           },
         };
       }),
+      order: invoice.order
+        ? {
+            orderNumber: invoice.order.orderNumber,
+            operation: invoice.order.operation,
+            seller: invoice.order.seller,
+            client: invoice.order.client,
+          }
+        : null,
+      payment: invoice.payment
+        ? {
+            instant: invoice.payment.instant,
+            totalValue: invoice.payment.totalValue,
+            cashierSessionForeignId: invoice.payment.cashierSessionForeignId,
+            paymentItems: invoice.payment.paymentItems,
+          }
+        : null,
     };
 
     return output;
