@@ -9,7 +9,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 export type CreateCashierSessionInputDto = {
   money: number;
   branchForeignId: string;
-  userForeignId: string;
+  username: string;
 };
 
 export type CreateCashierSessionOutputDto = {
@@ -44,17 +44,18 @@ export class CreateCashierSessionUsecase implements Usecase<
   async execute({
     money,
     branchForeignId,
-    userForeignId,
+    username,
   }: CreateCashierSessionInputDto): Promise<CreateCashierSessionOutputDto> {
-    const [branch, user, existSession] = await Promise.all([
+    const [branch, user] = await Promise.all([
       this.branchGateway.findById(branchForeignId),
-      this.userGateway.findById(userForeignId),
-      this.cashierSessionGateway.findByUserForeignId(userForeignId, branchForeignId),
+      this.userGateway.findByUsername(username),
     ]);
 
     if (!branch || !user) {
       throw new ResourceNotFoundError("Not found a branch or a user with submitted id");
     }
+
+    const existSession = await this.cashierSessionGateway.findLastCashierByUsername(user.id, branchForeignId);
 
     if (!existSession.closeInstant) {
       throw new ResourceAlreadyExistError(
