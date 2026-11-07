@@ -1,3 +1,5 @@
+import { InvoiceGateway } from "@/domain/entities/invoice/invoice.gateway";
+import { OperationGateway } from "@/domain/entities/operation/operation.gateway";
 import { OrderItemsGateway } from "@/domain/entities/order-item/order-item.gateway";
 import { Order } from "@/domain/entities/order/order";
 import { OrderGateway } from "@/domain/entities/order/order.gateway";
@@ -8,13 +10,20 @@ import { Usecase } from "@/usecases/usecases";
 
 export type UpdateOrderInputDTO = {
   id: string;
+  invoiceForeignId: string;
   sellerForeignId: string;
   clientForeignId: string;
+  operationForeignId: string;
+  branchForeignId: string;
 };
 
 export type UpdateOrderOutputDTO = {
   id: string;
   orderNumber: number;
+  operation: {
+    id: string;
+    name: string;
+  };
   seller: {
     id: string;
     name: string;
@@ -81,49 +90,63 @@ export class UpdateOrderUsecase implements Usecase<
 > {
   private constructor(
     private readonly orderGateway: OrderGateway,
+    private readonly invoiceGateway: InvoiceGateway,
     private readonly sellerGateway: SellerGateway,
     private readonly clientGateway: ClientGateway,
+    private readonly operationGateway: OperationGateway,
     private readonly orderItemsGateway: OrderItemsGateway,
   ) {}
 
   public static create(
     orderGateway: OrderGateway,
+    invoiceGateway: InvoiceGateway,
     sellerGateway: SellerGateway,
     clientGateway: ClientGateway,
+    operationGateway: OperationGateway,
     orderItemsGateway: OrderItemsGateway,
   ) {
     return new UpdateOrderUsecase(
       orderGateway,
+      invoiceGateway,
       sellerGateway,
       clientGateway,
+      operationGateway,
       orderItemsGateway,
     );
   }
 
   public async execute({
     id,
+    invoiceForeignId,
     sellerForeignId,
     clientForeignId,
+    operationForeignId,
+    branchForeignId,
   }: UpdateOrderInputDTO): Promise<UpdateOrderOutputDTO> {
-    const [existOrder, seller, client, orderItems] = await Promise.all([
-      this.orderGateway.findById(id),
-      this.sellerGateway.findById(sellerForeignId),
-      this.clientGateway.findById(clientForeignId),
-      this.orderItemsGateway.listByOrderFk(id),
-    ]);
+    const [existOrder, seller, client, operation, orderItems] =
+      await Promise.all([
+        this.orderGateway.findById(id, branchForeignId),
+        this.sellerGateway.findById(sellerForeignId),
+        this.clientGateway.findById(clientForeignId),
+        this.operationGateway.findById(operationForeignId),
+        this.orderItemsGateway.listByOrderFk(id),
+      ]);
 
-    if (!existOrder || !seller || !client) {
+    if (!existOrder || !seller || !client || !operation) {
       throw new ResourceNotFoundError(
-        "Not found a order or a seller or a client with respective submitted id",
+        "Not found a order or a seller or a client or a operation with respective submitted id",
       );
     }
 
     const updatedOrder = Order.create(
       id,
       existOrder.orderNumber,
+      invoiceForeignId,
       seller,
       client,
+      operation,
       orderItems,
+      existOrder.branch,
     );
 
     await this.orderGateway.update(updatedOrder);
@@ -137,6 +160,10 @@ export class UpdateOrderUsecase implements Usecase<
     const output: UpdateOrderOutputDTO = {
       id: order.id,
       orderNumber: order.orderNumber,
+      operation: {
+        id: order.operation.id,
+        name: order.operation.name,
+      },
       seller: {
         id: order.seller.id,
         name: order.seller.name,

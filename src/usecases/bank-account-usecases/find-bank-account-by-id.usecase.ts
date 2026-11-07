@@ -5,6 +5,7 @@ import { Usecase } from "@/usecases/usecases";
 
 export type FindBankAccountByIdInputDTO = {
   id: string;
+  branchForeignId: string;
 };
 
 export type FindBankAccountByIdOutputDTO = {
@@ -24,10 +25,11 @@ export class FindBankAccountByIdUsecase implements Usecase<
 
   public async execute({
     id,
+    branchForeignId
   }: FindBankAccountByIdInputDTO): Promise<FindBankAccountByIdOutputDTO> {
     let bankAccount: BankAccount;
 
-    bankAccount = await this.bankAccountGateway.findById(id);
+    bankAccount = await this.bankAccountGateway.findById(id, branchForeignId);
 
     if (!bankAccount) {
       throw new ResourceNotFoundError("Not found a bank account with the submitted id");

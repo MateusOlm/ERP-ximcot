@@ -10,6 +10,7 @@ export type FindOperationByIdInputDto = {
 export type FindOperationByIdOutputDto = {
   id: string;
   name: string;
+  isInput: boolean;
 };
 
 export class FindOperationByIdUsecase implements Usecase<
@@ -40,6 +41,7 @@ export class FindOperationByIdUsecase implements Usecase<
     const output: FindOperationByIdOutputDto = {
       id: operation.id,
       name: operation.name,
+      isInput: operation.isInput
     };
 
     return output;

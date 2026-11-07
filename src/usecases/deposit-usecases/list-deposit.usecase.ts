@@ -2,7 +2,9 @@ import { DepositGateway } from "@/domain/entities/deposit/deposit.gateway";
 import { Usecase } from "../usecases";
 import { Deposit } from "@/domain/entities/deposit/deposit";
 
-export type ListDepositInputDto = void;
+export type ListDepositInputDto = {
+  branchForeignId: string;
+};
 
 export type ListDepositOutputDto = {
   deposits: {
@@ -21,10 +23,12 @@ export class ListDepositUsecase implements Usecase<
     return new ListDepositUsecase(depositGateway);
   }
 
-  async execute(): Promise<ListDepositOutputDto> {
+  async execute({
+    branchForeignId,
+  }: ListDepositInputDto): Promise<ListDepositOutputDto> {
     let deposits: Deposit[];
 
-    deposits = await this.depositGateway.list();
+    deposits = await this.depositGateway.list(branchForeignId);
 
     const output = this.presentOutput(deposits);
 

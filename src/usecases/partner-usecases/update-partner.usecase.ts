@@ -89,6 +89,7 @@ export class UpdatePartnerUsecase implements Usecase<
       addressComplementInfo,
       additionalAddressInfo,
       isEnable,
+      []
     );
 
     await this.partnerGateway.update(updatedPartner);

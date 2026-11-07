@@ -1,3 +1,5 @@
+import { PartnerType } from "@/domain/entities/partner-type/partner-type";
+import { PartnerTypeGateway } from "@/domain/entities/partner-type/partner-type.gateway";
 import { Partner } from "@/domain/entities/partner/partner";
 import { PartnerGateway } from "@/domain/entities/partner/partner.gateway";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
@@ -17,6 +19,7 @@ export type CreatePartnerInputDTO = {
   neighborhood: string;
   addressComplementInfo: string | null;
   additionalAddressInfo: string | null;
+  partnerTypeForeignId: string[];
 };
 
 export type CreatePartnerOutputDTO = {
@@ -41,10 +44,16 @@ export class CreatePartnerUsecase implements Usecase<
   CreatePartnerInputDTO,
   CreatePartnerOutputDTO
 > {
-  private constructor(private readonly partnerGateway: PartnerGateway) {}
+  private constructor(
+    private readonly partnerGateway: PartnerGateway,
+    private readonly partnerTypeGateway: PartnerTypeGateway,
+  ) {}
 
-  public static create(partnerGateway: PartnerGateway) {
-    return new CreatePartnerUsecase(partnerGateway);
+  public static create(
+    partnerGateway: PartnerGateway,
+    partnerTypeGateway: PartnerTypeGateway,
+  ) {
+    return new CreatePartnerUsecase(partnerGateway, partnerTypeGateway);
   }
 
   public async execute({
@@ -61,13 +70,18 @@ export class CreatePartnerUsecase implements Usecase<
     neighborhood,
     addressComplementInfo,
     additionalAddressInfo,
+    partnerTypeForeignId,
   }: CreatePartnerInputDTO): Promise<CreatePartnerOutputDTO> {
-    const existPartner = await this.partnerGateway.findByDocument(document);
+    const [existPartner] = await Promise.all([
+      this.partnerGateway.findByDocument(document)
+    ]);
 
     if (existPartner) {
-      throw new ResourceAlreadyExistError("Already exist a enterprise with submitted document");
+      throw new ResourceAlreadyExistError(
+        "Already exist a enterprise with submitted document",
+      );
     }
-    
+
     const newPartner = Partner.create(
       undefined,
       name,
@@ -84,6 +98,7 @@ export class CreatePartnerUsecase implements Usecase<
       addressComplementInfo,
       additionalAddressInfo,
       true,
+      [],
     );
 
     await this.partnerGateway.save(newPartner);

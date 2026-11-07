@@ -1,3 +1,5 @@
+import { PartnerItem } from "../partner-item/partner-item";
+
 export type PartnerProps = {
   id: string;
   name: string;
@@ -14,6 +16,8 @@ export type PartnerProps = {
   addressComplementInfo: string | null;
   additionalAddressInfo: string | null;
   isEnable: boolean;
+
+  partnerItem: PartnerItem[];
 };
 
 export class Partner {
@@ -34,7 +38,8 @@ export class Partner {
     neighborhood: string,
     addressComplementInfo: string | null = null,
     additionalAddressInfo: string | null = null,
-    isEnable: boolean = true
+    isEnable: boolean = true,
+    partnerItem: PartnerItem[],
   ) {
     return new Partner({
       id,
@@ -51,7 +56,8 @@ export class Partner {
       neighborhood,
       addressComplementInfo,
       additionalAddressInfo,
-      isEnable
+      isEnable,
+      partnerItem
     });
   }
 
@@ -113,5 +119,9 @@ export class Partner {
 
   public get isEnable(): boolean {
     return this.props.isEnable;
+  }
+
+  public get partnerItems(): PartnerItem[] {
+    return this.props.partnerItem;
   }
 }

@@ -5,6 +5,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 
 export type FindDepositByIdInputDto = {
   id: string;
+  branchForeignId: string;
 };
 
 export type FindDepositByIdOutputDto = {
@@ -24,10 +25,11 @@ export class FindDepositByIdUsecase implements Usecase<
 
   async execute({
     id,
+    branchForeignId
   }: FindDepositByIdInputDto): Promise<FindDepositByIdOutputDto> {
     let deposit: Deposit;
 
-    deposit = await this.depositGateway.findById(id);
+    deposit = await this.depositGateway.findById(id, branchForeignId);
 
     if (!deposit) {
       throw new ResourceNotFoundError("Not found a deposit with submitted id");

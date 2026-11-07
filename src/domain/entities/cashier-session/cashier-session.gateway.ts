@@ -3,7 +3,7 @@ import { CashierSession } from "./cashier-session";
 export interface CashierSessionGateway {
   save(cashierSession: CashierSession): Promise<CashierSession>;
   update(cashierSession: CashierSession): Promise<CashierSession>;
-  list(): Promise<CashierSession[]>;
-  findById(id: string): Promise<CashierSession>;
-  findByUserForeignId(userForeignId: string): Promise<CashierSession>;
+  list(branchForeignId: string): Promise<CashierSession[]>;
+  findById(id: string, branchForeignId: string, userForeignId: string): Promise<CashierSession>;
+  findLastCashierByUsername(userForeignId: string, branchForeignId: string): Promise<CashierSession>;
 }

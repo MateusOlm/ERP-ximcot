@@ -12,6 +12,7 @@ export type UpdateOrderItemInputDTO = {
   discount: number;
   quantity: number;
   productCode: string;
+  branchForeignId: string;
 };
 
 export type UpdateOrderItemOutputDTO = {
@@ -57,22 +58,22 @@ export class UpdateOrderItemUsecase implements Usecase<
   UpdateOrderItemOutputDTO
 > {
   private constructor(
-      private readonly orderItemGateway: OrderItemsGateway,
-      private readonly productGateway: ProductGateway,
-      private readonly orderGateway: OrderGateway,
-    ) {}
-  
-    public static create(
-      orderItemGateway: OrderItemsGateway,
-      productGateway: ProductGateway,
-      orderGateway: OrderGateway,
-    ) {
-      return new UpdateOrderItemUsecase(
-        orderItemGateway,
-        productGateway,
-        orderGateway,
-      );
-    }
+    private readonly orderItemGateway: OrderItemsGateway,
+    private readonly productGateway: ProductGateway,
+    private readonly orderGateway: OrderGateway,
+  ) {}
+
+  public static create(
+    orderItemGateway: OrderItemsGateway,
+    productGateway: ProductGateway,
+    orderGateway: OrderGateway,
+  ) {
+    return new UpdateOrderItemUsecase(
+      orderItemGateway,
+      productGateway,
+      orderGateway,
+    );
+  }
   public async execute({
     id,
     orderForeignId,
@@ -80,11 +81,12 @@ export class UpdateOrderItemUsecase implements Usecase<
     discount,
     quantity,
     productCode,
+    branchForeignId,
   }: UpdateOrderItemInputDTO): Promise<UpdateOrderItemOutputDTO> {
     const [existOrderItem, product, order] = await Promise.all([
       this.orderItemGateway.findById(id),
       this.productGateway.findByCode(productCode),
-      this.orderGateway.findById(orderForeignId),
+      this.orderGateway.findById(orderForeignId, branchForeignId),
     ]);
 
     if (!existOrderItem || !product || !order) {

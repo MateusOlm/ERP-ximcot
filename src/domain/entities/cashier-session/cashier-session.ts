@@ -7,7 +7,6 @@ export type CashierSessionProps = {
   openInstant: string;
   closeInstant: string | null;
   money: number;
-  userForeignId: string;
 
   payments: Payment[];
   branch: Branch;
@@ -22,7 +21,6 @@ export class CashierSession {
     openInstant: string = Date.now().toString(),
     closeInstant: string | null,
     money: number,
-    userForeignId: string,
     payments: Payment[] = [],
     branch: Branch,
     user: User,
@@ -32,7 +30,6 @@ export class CashierSession {
       openInstant,
       closeInstant,
       money,
-      userForeignId,
       payments,
       branch,
       user,
@@ -53,10 +50,6 @@ export class CashierSession {
 
   public get money() {
     return this.props.money;
-  }
-
-  public get userForeignId() {
-    return this.props.userForeignId;
   }
 
   public get payments() {

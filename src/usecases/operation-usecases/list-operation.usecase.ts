@@ -8,6 +8,7 @@ export type ListOperationOutputDto = {
   operations: {
     id: string;
     name: string;
+    isInput: boolean;
   }[];
 };
 
@@ -37,6 +38,7 @@ export class ListOperationUsecase implements Usecase<
         return {
           id: operation.id,
           name: operation.name,
+          isInput: operation.isInput
         };
       }),
     };

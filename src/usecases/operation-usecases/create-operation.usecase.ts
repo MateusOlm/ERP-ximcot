@@ -4,11 +4,13 @@ import { Operation } from "@/domain/entities/operation/operation";
 
 export type CreateOperationInputDto = {
   name: string;
+  isInput: boolean;
 };
 
 export type CreateOperationOutputDto = {
   id: string;
   name: string;
+  isInput: boolean;
 };
 
 export class CreateOperationUsecase implements Usecase<
@@ -23,8 +25,9 @@ export class CreateOperationUsecase implements Usecase<
 
   async execute({
     name,
+    isInput
   }: CreateOperationInputDto): Promise<CreateOperationOutputDto> {
-    const newOperation = Operation.create(undefined, name);
+    const newOperation = Operation.create(undefined, name, isInput);
 
     await this.operationGateway.save(newOperation);
 
@@ -33,10 +36,11 @@ export class CreateOperationUsecase implements Usecase<
     return output;
   }
 
-  private presentOutput(Operation: Operation): CreateOperationOutputDto {
+  private presentOutput(operation: Operation): CreateOperationOutputDto {
     const output: CreateOperationOutputDto = {
-      id: Operation.id,
-      name: Operation.name,
+      id: operation.id,
+      name: operation.name,
+      isInput: operation.isInput
     };
 
     return output;

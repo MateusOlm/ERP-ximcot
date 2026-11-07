@@ -2,10 +2,12 @@ import { DepositGateway } from "@/domain/entities/deposit/deposit.gateway";
 import { Usecase } from "../usecases";
 import { Deposit } from "@/domain/entities/deposit/deposit";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
+import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
 
 export type UpdateDepositInputDto = {
   id: string;
   name: string;
+  branchForeignId: string;
 };
 
 export type UpdateDepositOutputDto = {
@@ -17,23 +19,35 @@ export class UpdateDepositUsecase implements Usecase<
   UpdateDepositInputDto,
   UpdateDepositOutputDto
 > {
-  private constructor(private depositGateway: DepositGateway) {}
+  private constructor(
+    private readonly depositGateway: DepositGateway,
+    private readonly branchGateway: BranchGateway,
+  ) {}
 
-  public static create(depositGateway: DepositGateway) {
-    return new UpdateDepositUsecase(depositGateway);
+  public static create(
+    depositGateway: DepositGateway,
+    branchGateway: BranchGateway,
+  ) {
+    return new UpdateDepositUsecase(depositGateway, branchGateway);
   }
 
   async execute({
     id,
     name,
+    branchForeignId,
   }: UpdateDepositInputDto): Promise<UpdateDepositOutputDto> {
-    const existDeposit = await this.depositGateway.findById(id);
+    const [existDeposit, branch] = await Promise.all([
+      this.depositGateway.findById(id, branchForeignId),
+      this.branchGateway.findById(branchForeignId),
+    ]);
 
-    if (!existDeposit) {
-      throw new ResourceNotFoundError("Not found a deposit with submitted id");
+    if (!existDeposit || !branch) {
+      throw new ResourceNotFoundError(
+        "Not found a deposit or a branch with submitted id",
+      );
     }
-    
-    const updatedDeposit = Deposit.create(id, name);
+
+    const updatedDeposit = Deposit.create(id, name, branch);
 
     await this.depositGateway.save(updatedDeposit);
 

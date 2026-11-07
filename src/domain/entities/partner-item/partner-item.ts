@@ -12,7 +12,7 @@ export class PartnerItem {
   private constructor(private props: PartnerItemProps) { }
 
   public static create(
-    id: string,
+    id: string = crypto.randomUUID().toString(),
     partnerForeignId: string,
     partnerType: PartnerType,
   ) {

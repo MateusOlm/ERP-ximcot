@@ -1,53 +1,73 @@
 import { Payment } from "@/domain/entities/payment/payment";
 import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
-import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
-export type FindPaymentByIdInputDTO = {
-  id: string;
+export type ListPaymentInputDTO = {
+  branchForeignId: string;
 };
 
-export type FindPaymentByIdOutputDTO = {
-  id: string;
-  instant: string;
-  totalValue: number;
-  bankAccountForeignId: string;
+export type ListPaymentOutputDTO = {
+  payments: {
+    id: string;
+    instant: string;
+    totalValue: number;
+    cashierSessionForeignId: string | null;
+    invoiceForeignId: string;
+  
+    paymentItems: {
+      id: string;
+      paymentDate: string;
+      installmentPrice: number;
+      isPaid: string;
+    }[];
+  }[];
 };
 
-export class FindPaymentByIdUsecase implements Usecase<
-  FindPaymentByIdInputDTO,
-  FindPaymentByIdOutputDTO
+export class ListPaymentUsecase implements Usecase<
+  ListPaymentInputDTO,
+  ListPaymentOutputDTO
 > {
-  private constructor(private readonly paymentGateway: PaymentGateway) {}
+  private constructor(
+    private readonly paymentGateway: PaymentGateway,
+  ) {}
 
   public static create(paymentGateway: PaymentGateway) {
-    return new FindPaymentByIdUsecase(paymentGateway);
+    return new ListPaymentUsecase(paymentGateway);
   }
 
   public async execute({
-    id,
-  }: FindPaymentByIdInputDTO): Promise<FindPaymentByIdOutputDTO> {
-    let payment: Payment;
+    branchForeignId,
+  }: ListPaymentInputDTO): Promise<ListPaymentOutputDTO> {
+    let payment: Payment[];
 
-    payment = await this.paymentGateway.findById(id);
-
-    if (!payment) {
-      throw new ResourceNotFoundError("Not found a payment with submitted id");
-    }
+    payment = await this.paymentGateway.list(branchForeignId);
 
     const output = this.presentOutput(payment);
 
     return output;
   }
 
-  private presentOutput(payment: Payment): FindPaymentByIdOutputDTO {
-    const output: FindPaymentByIdOutputDTO = {
-      id: payment.id,
-      instant: payment.instant,
-      totalValue: payment.totalValue,
-      bankAccountForeignId: payment.bankAccountForeignId,
+  private presentOutput(
+    payments: Payment[],
+  ): ListPaymentOutputDTO {
+    return {
+      payments: payments.map((payment) => {
+        return {
+          id: payment.id,
+          instant: payment.instant,
+          totalValue: payment.totalValue,
+          cashierSessionForeignId: payment.cashierSessionForeignId,
+          invoiceForeignId: payment.invoiceForeignId,
+          paymentItems: payment.paymentItems.map((paymentItem) => {
+            return {
+              id: paymentItem.id,
+              paymentDate: paymentItem.paymentDate,
+              installmentPrice: paymentItem.installmentPrice,
+              isPaid: paymentItem.isPaid,
+            };
+          }),
+        };
+      }),
     };
-
-    return output;
   }
 }

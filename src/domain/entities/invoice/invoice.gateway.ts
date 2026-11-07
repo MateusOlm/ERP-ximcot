@@ -5,4 +5,5 @@ export interface InvoiceGateway {
   update(invoice: Invoice): Promise<Invoice>;
   list(): Promise<Invoice[]>;
   findById(id: string): Promise<Invoice>;
+  findLastOrderNumberByBranch(branchForeignId: string): Promise<number>;
 }

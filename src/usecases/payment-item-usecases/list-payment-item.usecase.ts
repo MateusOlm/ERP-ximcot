@@ -8,7 +8,10 @@ export type ListPaymentItemOutputDTO = {
   paymentItems: {
     id: string;
     paymentForeignId: string;
-    paymentTypeForeignId: string;
+    paymentMethod: {
+      id: string;
+      method: string;
+    };
     paymentDate: string;
     installmentPrice: number;
     isPaid: string;
@@ -41,7 +44,10 @@ export class ListPaymentItemUsecase implements Usecase<
         return {
           id: paymentItem.id,
           paymentForeignId: paymentItem.paymentForeignId,
-          paymentTypeForeignId: paymentItem.paymentTypeForeignId,
+          paymentMethod: {
+            id: paymentItem.paymentMethod.id,
+            method: paymentItem.paymentMethod.method,
+          },
           paymentDate: paymentItem.paymentDate,
           installmentPrice: paymentItem.installmentPrice,
           isPaid: paymentItem.isPaid,

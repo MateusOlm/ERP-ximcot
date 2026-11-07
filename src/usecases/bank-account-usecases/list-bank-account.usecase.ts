@@ -2,7 +2,9 @@ import { BankAccount } from "@/domain/entities/bank-account/bank-account";
 import { BankAccountGateway } from "@/domain/entities/bank-account/bank-account.gateway";
 import { Usecase } from "@/usecases/usecases";
 
-export type ListBankAccountInputDTO = void;
+export type ListBankAccountInputDTO = {
+  branchForeignId: string;
+};
 
 export type ListBankAccountOutputDTO = {
   bankAccounts: {
@@ -23,10 +25,12 @@ export class ListBankAccountUsecase implements Usecase<
     return new ListBankAccountUsecase(bankAccountGateway);
   }
 
-  public async execute(input: void): Promise<ListBankAccountOutputDTO> {
+  public async execute({
+    branchForeignId
+  }: ListBankAccountInputDTO): Promise<ListBankAccountOutputDTO> {
     let bankAccounts: BankAccount[];
 
-    bankAccounts = await this.bankAccountGateway.list();
+    bankAccounts = await this.bankAccountGateway.list(branchForeignId);
 
     const output = this.presentOutput(bankAccounts);
 

@@ -2,10 +2,14 @@ import { CashierSessionGateway } from "@/domain/entities/cashier-session/cashier
 import { Usecase } from "../usecases";
 import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
+import { UserGateway } from "@/domain/entities/user/user.gateway";
+import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type CreateCashierSessionInputDto = {
   money: number;
-  userForeignId: string;
+  branchForeignId: string;
+  username: string;
 };
 
 export type CreateCashierSessionOutputDto = {
@@ -19,24 +23,55 @@ export class CreateCashierSessionUsecase implements Usecase<
   CreateCashierSessionInputDto,
   CreateCashierSessionOutputDto
 > {
-  private constructor(private cashierSessionGateway: CashierSessionGateway) {}
+  private constructor(
+    private readonly cashierSessionGateway: CashierSessionGateway,
+    private readonly userGateway: UserGateway,
+    private readonly branchGateway: BranchGateway,
+  ) {}
 
-  public static create(cashierSessionGateway: CashierSessionGateway) {
-    return new CreateCashierSessionUsecase(cashierSessionGateway);
+  public static create(
+    cashierSessionGateway: CashierSessionGateway,
+    userGateway: UserGateway,
+    branchGateway: BranchGateway,
+  ) {
+    return new CreateCashierSessionUsecase(
+      cashierSessionGateway,
+      userGateway,
+      branchGateway,
+    );
   }
 
   async execute({
     money,
-    userForeignId,
+    branchForeignId,
+    username,
   }: CreateCashierSessionInputDto): Promise<CreateCashierSessionOutputDto> {
+    const [branch, user] = await Promise.all([
+      this.branchGateway.findById(branchForeignId),
+      this.userGateway.findByUsername(username),
+    ]);
 
-    const existSession = await this.cashierSessionGateway.findByUserForeignId(userForeignId);
+    if (!branch || !user) {
+      throw new ResourceNotFoundError("Not found a branch or a user with submitted id");
+    }
+
+    const existSession = await this.cashierSessionGateway.findLastCashierByUsername(user.id, branchForeignId);
 
     if (!existSession.closeInstant) {
-      throw new ResourceAlreadyExistError("Already exist cashier session with submitted user");
+      throw new ResourceAlreadyExistError(
+        "Already exist cashier session with submitted user",
+      );
     }
-    
-    const newCashierSession = CashierSession.create(undefined, undefined, null, money, userForeignId);
+
+    const newCashierSession = CashierSession.create(
+      undefined,
+      undefined,
+      null,
+      money,
+      [],
+      branch,
+      user
+    );
 
     await this.cashierSessionGateway.save(newCashierSession);
 

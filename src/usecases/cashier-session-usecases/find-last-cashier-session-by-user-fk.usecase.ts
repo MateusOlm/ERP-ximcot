@@ -3,33 +3,35 @@ import { Usecase } from "../usecases";
 import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
-export type FindCashierSessionByUserForeignIdInputDto = {
+export type FindLastCashierSessionByUserForeignIdInputDto = {
   userForeignId: string;
+  branchForeignId: string;
 };
 
-export type FindCashierSessionByUserForeignIdOutputDto = {
+export type FindLastCashierSessionByUserForeignIdOutputDto = {
   id: string;
   openInstant: string;
   closeInstant: string | null;
   money: number;
 };
 
-export class FindCashierSessionByUserForeignIdUsecase implements Usecase<
-  FindCashierSessionByUserForeignIdInputDto,
-  FindCashierSessionByUserForeignIdOutputDto
+export class FindLastCashierSessionByUserForeignIdUsecase implements Usecase<
+  FindLastCashierSessionByUserForeignIdInputDto,
+  FindLastCashierSessionByUserForeignIdOutputDto
 > {
   private constructor(private cashierSessionGateway: CashierSessionGateway) {}
 
   public static create(cashierSessionGateway: CashierSessionGateway) {
-    return new FindCashierSessionByUserForeignIdUsecase(cashierSessionGateway);
+    return new FindLastCashierSessionByUserForeignIdUsecase(cashierSessionGateway);
   }
 
   async execute({
     userForeignId,
-  }: FindCashierSessionByUserForeignIdInputDto): Promise<FindCashierSessionByUserForeignIdOutputDto> {
+    branchForeignId
+  }: FindLastCashierSessionByUserForeignIdInputDto): Promise<FindLastCashierSessionByUserForeignIdOutputDto> {
     let cashierSession: CashierSession;
 
-    cashierSession = await this.cashierSessionGateway.findByUserForeignId(userForeignId);
+    cashierSession = await this.cashierSessionGateway.findLastCashierByUsername(userForeignId, branchForeignId);
 
     if (!cashierSession) {
       throw new ResourceNotFoundError("Not found a cashier session with submitted id");
@@ -42,8 +44,8 @@ export class FindCashierSessionByUserForeignIdUsecase implements Usecase<
 
   private presentOutput(
     cashierSession: CashierSession,
-  ): FindCashierSessionByUserForeignIdOutputDto {
-    const output: FindCashierSessionByUserForeignIdOutputDto = {
+  ): FindLastCashierSessionByUserForeignIdOutputDto {
+    const output: FindLastCashierSessionByUserForeignIdOutputDto = {
       id: cashierSession.id,
       openInstant: cashierSession.openInstant,
       closeInstant: cashierSession.closeInstant,

@@ -12,7 +12,7 @@ import { OrderGateway } from "@/domain/entities/order/order.gateway";
 import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
 
 export type CreateInvoiceInputDto = {
-  invoiceNumber: string;
+  invoiceNumber: number;
   freight_type: string;
   operationForeignId: string;
   partnerForeignId: string;
@@ -24,7 +24,7 @@ export type CreateInvoiceInputDto = {
 
 export type CreateInvoiceOutputDto = {
   id: string;
-  invoiceNumber: string;
+  invoiceNumber: number;
   freight_type: string;
   operation: {
     id: string;
@@ -255,9 +255,11 @@ export class CreateInvoiceUsecase implements Usecase<
         );
       }
 
+      const lastInvoiceNumber = await this.invoiceGateway.findLastOrderNumberByBranch(branchForeignId);
+
       newInvoice = Invoice.create(
         undefined,
-        invoiceNumber,
+        lastInvoiceNumber + 1,
         freight_type,
         operation,
         order,
@@ -270,23 +272,6 @@ export class CreateInvoiceUsecase implements Usecase<
     }
 
     await this.invoiceGateway.save(newInvoice);
-
-    const partnerInvoicePartner = InvoicePartner.create(
-      undefined,
-      newInvoice.id,
-      partner,
-    );
-
-    const transporterInvoicePartner = InvoicePartner.create(
-      undefined,
-      newInvoice.id,
-      transporter,
-    );
-
-    await Promise.all([
-      this.invoicePartnerGateway.save(partnerInvoicePartner),
-      this.invoicePartnerGateway.save(transporterInvoicePartner),
-    ]);
 
     const output = this.presentOutput(newInvoice);
 
