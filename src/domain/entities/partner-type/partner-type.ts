@@ -6,7 +6,7 @@ export type PartnerTypeProps = {
 export class PartnerType {
   private constructor(private props: PartnerTypeProps) {}
 
-  public static create(id: string, name: string) {
+  public static create(id: string = crypto.randomUUID().toString(), name: string) {
     return new PartnerType({
       id,
       name,

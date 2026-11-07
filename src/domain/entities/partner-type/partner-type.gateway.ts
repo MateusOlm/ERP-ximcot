@@ -6,4 +6,5 @@ export interface PartnerTypeGateway {
   update(partnerType: PartnerType): Promise<PartnerType>;
   list(): Promise<PartnerType[]>;
   findById(id: string): Promise<PartnerType>;
+  findByName(name: string): Promise<PartnerType>;
 }
