@@ -10,7 +10,10 @@ export type FindPaymentItemByIdInputDTO = {
 export type FindPaymentItemByIdOutputDTO = {
   id: string;
   paymentForeignId: string;
-  paymentTypeForeignId: string;
+  paymentMethod: {
+    id: string;
+    method: string;
+  };
   paymentDate: string;
   installmentPrice: number;
   isPaid: string;
@@ -20,7 +23,9 @@ export class FindPaymentItemByIdUsecase implements Usecase<
   FindPaymentItemByIdInputDTO,
   FindPaymentItemByIdOutputDTO
 > {
-  private constructor(private readonly paymentItemGateway: PaymentItemGateway) {}
+  private constructor(
+    private readonly paymentItemGateway: PaymentItemGateway,
+  ) {}
 
   public static create(paymentItemGateway: PaymentItemGateway) {
     return new FindPaymentItemByIdUsecase(paymentItemGateway);
@@ -34,7 +39,9 @@ export class FindPaymentItemByIdUsecase implements Usecase<
     paymentItem = await this.paymentItemGateway.findById(id);
 
     if (!paymentItem) {
-      throw new ResourceNotFoundError("Not found a payment item with submitted id");
+      throw new ResourceNotFoundError(
+        "Not found a payment item with submitted id",
+      );
     }
 
     const output = this.presentOutput(paymentItem);
@@ -42,11 +49,16 @@ export class FindPaymentItemByIdUsecase implements Usecase<
     return output;
   }
 
-  private presentOutput(paymentItem: PaymentItem): FindPaymentItemByIdOutputDTO {
+  private presentOutput(
+    paymentItem: PaymentItem,
+  ): FindPaymentItemByIdOutputDTO {
     const output: FindPaymentItemByIdOutputDTO = {
       id: paymentItem.id,
       paymentForeignId: paymentItem.paymentForeignId,
-      paymentTypeForeignId: paymentItem.paymentTypeForeignId,
+      paymentMethod: {
+        id: paymentItem.paymentMethod.id,
+        method: paymentItem.paymentMethod.method,
+      },
       paymentDate: paymentItem.paymentDate,
       installmentPrice: paymentItem.installmentPrice,
       isPaid: paymentItem.isPaid,

@@ -1,22 +1,26 @@
 import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
+import { OperationGateway } from "@/domain/entities/operation/operation.gateway";
 import { Order } from "@/domain/entities/order/order";
 import { OrderGateway } from "@/domain/entities/order/order.gateway";
 import { ClientGateway } from "@/domain/entities/partner/client/client.gateway";
 import { SellerGateway } from "@/domain/entities/seller/seller.gateway";
-import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
 export type CreateOrderInputDTO = {
-  orderNumber: number;
   sellerForeignId: string;
   clientForeignId: string;
+  operationForeignId: string;
   branchForeignId: string;
 };
 
 export type CreateOrderOutputDTO = {
   id: string;
   orderNumber: number;
+  operation: {
+    id: string;
+    name: string;
+  };
   seller: {
     id: string;
     name: string;
@@ -84,6 +88,7 @@ export class CreateOrderUsecase implements Usecase<
   private constructor(
     private readonly orderGateway: OrderGateway,
     private readonly sellerGateway: SellerGateway,
+    private readonly operationGateway: OperationGateway,
     private readonly clientGateway: ClientGateway,
     private readonly branchGateway: BranchGateway,
   ) {}
@@ -92,42 +97,48 @@ export class CreateOrderUsecase implements Usecase<
     orderGateway: OrderGateway,
     sellerGateway: SellerGateway,
     clientGateway: ClientGateway,
-    branchGateway: BranchGateway
+    operationGateway: OperationGateway,
+    branchGateway: BranchGateway,
   ) {
-    return new CreateOrderUsecase(orderGateway, sellerGateway, clientGateway, branchGateway);
+    return new CreateOrderUsecase(
+      orderGateway,
+      sellerGateway,
+      operationGateway,
+      clientGateway,
+      branchGateway,
+    );
   }
 
   public async execute({
-    orderNumber,
     sellerForeignId,
     clientForeignId,
-    branchForeignId
+    operationForeignId,
+    branchForeignId,
   }: CreateOrderInputDTO): Promise<CreateOrderOutputDTO> {
-    const [existOrder, seller, client, branch] = await Promise.all([
-      this.orderGateway.findByOrderNumber(orderNumber),
-      this.sellerGateway.findById(sellerForeignId),
-      this.clientGateway.findById(clientForeignId),
-      this.branchGateway.findById(branchForeignId)
-    ]);
+    const [seller, client, operation, lastOrderNumber, branch] =
+      await Promise.all([
+        this.sellerGateway.findById(sellerForeignId),
+        this.clientGateway.findById(clientForeignId),
+        this.operationGateway.findById(operationForeignId),
+        this.orderGateway.findLastOrderNumberByBranch(branchForeignId),
+        this.branchGateway.findById(branchForeignId),
+      ]);
 
-    if (!seller || !client || !branch) {
+    if (!seller || !client) {
       throw new ResourceNotFoundError(
-        "Not found a seller or a client or a branch with submitted id",
-      );
-    }
-
-    if (existOrder) {
-      throw new ResourceAlreadyExistError(
-        "Already exist a order with submitted order number",
+        "Not found a seller or a client with submitted id",
       );
     }
 
     const newOrder = Order.create(
       undefined,
-      orderNumber,
+      lastOrderNumber + 1,
+      null,
       seller,
       client,
-      undefined,
+      operation,
+      [],
+      branch,
     );
 
     await this.orderGateway.save(newOrder);
@@ -141,6 +152,10 @@ export class CreateOrderUsecase implements Usecase<
     const output: CreateOrderOutputDTO = {
       id: order.id,
       orderNumber: order.orderNumber,
+      operation: {
+        id: order.operation.id,
+        name: order.operation.name,
+      },
       seller: {
         id: order.seller.id,
         name: order.seller.name,

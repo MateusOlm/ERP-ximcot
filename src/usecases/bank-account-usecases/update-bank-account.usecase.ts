@@ -36,7 +36,7 @@ export class UpdateBankAccountUsecase implements Usecase<
     bank,
     branchForeignId,
   }: UpdateBankAccountInputDto): Promise<UpdateBankAccountOutputDto> {
-    const [existBankAccount, branch] = await Promise.all([this.bankAccountGateway.findById(id), this.branchGateway.findById(branchForeignId)]);
+    const [existBankAccount, branch] = await Promise.all([this.bankAccountGateway.findById(id, branchForeignId), this.branchGateway.findById(branchForeignId)]);
 
     if (!existBankAccount || !branch) {
       throw new ResourceNotFoundError(

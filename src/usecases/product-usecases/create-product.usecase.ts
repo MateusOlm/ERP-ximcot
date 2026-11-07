@@ -1,3 +1,4 @@
+import { CompanyGateway } from "@/domain/entities/company/company.gateway";
 import { ManufactorGateway } from "@/domain/entities/partner/manufactor/manufactor.gateway";
 import { ProductTypeGateway } from "@/domain/entities/product-type/product-type.gateway";
 import { Product } from "@/domain/entities/product/product";
@@ -17,6 +18,7 @@ export type CreateProductInputDto = {
   manufactorForeignId: string;
   taxForeignId: string;
   productTypeForeignId: string;
+  companyForeignId: string;
 };
 
 export type CreateProductOutputDto = {
@@ -59,6 +61,7 @@ export class CreateProductUsecase implements Usecase<
     private readonly manufactorGateway: ManufactorGateway,
     private readonly taxGateway: TaxGateway,
     private readonly productTypeGateway: ProductTypeGateway,
+    private readonly companyGateway: CompanyGateway,
   ) {}
 
   public static create(
@@ -66,12 +69,14 @@ export class CreateProductUsecase implements Usecase<
     manufactorGateway: ManufactorGateway,
     taxGateway: TaxGateway,
     productTypeGateway: ProductTypeGateway,
+    companyGateway: CompanyGateway,
   ) {
     return new CreateProductUsecase(
       productGateway,
       manufactorGateway,
       taxGateway,
       productTypeGateway,
+      companyGateway,
     );
   }
 
@@ -85,17 +90,19 @@ export class CreateProductUsecase implements Usecase<
     manufactorForeignId,
     taxForeignId,
     productTypeForeignId,
+    companyForeignId,
   }: CreateProductInputDto): Promise<CreateProductOutputDto> {
-    const [existProduct, manufactor, tax, productType] = await Promise.all([
-      this.productGateway.findByCode(code),
+    const [existProduct, manufactor, tax, productType, company] = await Promise.all([
+      this.productGateway.findByCode(code, companyForeignId),
       this.manufactorGateway.findById(manufactorForeignId),
       this.taxGateway.findById(taxForeignId),
       this.productTypeGateway.findById(productTypeForeignId),
+      this.companyGateway.findById(companyForeignId),
     ]);
 
-    if (!tax || !manufactor || !productType) {
+    if (!tax || !manufactor || !productType || !company) {
       throw new ResourceNotFoundError(
-        "Not found a tax or a manufactor or a product type with submitted id",
+        "Not found a tax or a manufactor or a product type or company with submitted id",
       );
     }
 
@@ -117,6 +124,7 @@ export class CreateProductUsecase implements Usecase<
       manufactor,
       tax,
       productType,
+      company,
     );
 
     await this.productGateway.save(newProduct);

@@ -5,11 +5,16 @@ import { Usecase } from "@/usecases/usecases";
 
 export type FindOderByIdInputDTO = {
   id: string;
+  branchForeignId: string;
 };
 
 export type FindOrderByIdOutputDTO = {
   id: string;
   orderNumber: number;
+  operation: {
+    id: string;
+    name: string;
+  };
   seller: {
     id: string;
     name: string;
@@ -82,10 +87,11 @@ export class FindOrderByIdUsecase implements Usecase<
 
   public async execute({
     id,
+    branchForeignId,
   }: FindOderByIdInputDTO): Promise<FindOrderByIdOutputDTO> {
     let order: Order;
 
-    order = await this.orderGateway.findById(id);
+    order = await this.orderGateway.findById(id, branchForeignId);
 
     if (!order) {
       throw new ResourceNotFoundError("Not found a order with submitted id");
@@ -100,6 +106,10 @@ export class FindOrderByIdUsecase implements Usecase<
     const output: FindOrderByIdOutputDTO = {
       id: order.id,
       orderNumber: order.orderNumber,
+      operation: {
+        id: order.operation.id,
+        name: order.operation.name,
+      },
       seller: {
         id: order.seller.id,
         name: order.seller.name,
