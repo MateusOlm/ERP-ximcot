@@ -1,6 +1,6 @@
-import { CompanyGateway } from "@/domain/entities/company/company.gateway";
+import { CompanyGateway } from "@/domain/entities/company-module/company/company.gateway";
 import { Usecase } from "../usecases";
-import { Company } from "@/domain/entities/company/company";
+import { Company } from "@/domain/entities/company-module/company/company";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateCompanyInputDto = {

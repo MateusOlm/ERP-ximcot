@@ -1,5 +1,5 @@
-import { Payment } from "@/domain/entities/payment/payment";
-import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
+import { Payment } from "@/domain/entities/cashier-module/payment/payment";
+import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment.gateway";
 import { Usecase } from "@/usecases/usecases";
 
 export type ListPaymentInputDTO = {

@@ -1,7 +1,7 @@
 import { Usecase } from "../usecases";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
-import { PartnerItemGateway } from "@/domain/entities/partner-item/partner-item.gateway";
-import { PartnerItem } from "@/domain/entities/partner-item/partner-item";
+import { PartnerItemGateway } from "@/domain/entities/partner-module/partner-item/partner-item.gateway";
+import { PartnerItem } from "@/domain/entities/partner-module/partner-item/partner-item";
 
 export type findPartnerItemByIdInputDto = {
   id: string;

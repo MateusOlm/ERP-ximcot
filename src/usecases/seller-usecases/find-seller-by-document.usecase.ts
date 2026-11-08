@@ -1,7 +1,7 @@
-import { SellerGateway } from "@/domain/entities/seller/seller.gateway";
+import { SellerGateway } from "@/domain/entities/order-module/seller/seller.gateway";
 import { Usecase } from "../usecases";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
-import { Seller } from "@/domain/entities/seller/seller";
+import { Seller } from "@/domain/entities/order-module/seller/seller";
 
 export type FindSellerByDocumentInputDTO = {
   document: string;

@@ -1,6 +1,6 @@
-import { OperationGateway } from "@/domain/entities/operation/operation.gateway";
+import { OperationGateway } from "@/domain/entities/invoice-module/operation/operation.gateway";
 import { Usecase } from "../usecases";
-import { Operation } from "@/domain/entities/operation/operation";
+import { Operation } from "@/domain/entities/invoice-module/operation/operation";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindOperationByIdInputDto = {

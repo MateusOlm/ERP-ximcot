@@ -1,5 +1,5 @@
-import { Order } from "@/domain/entities/order/order";
-import { OrderGateway } from "@/domain/entities/order/order.gateway";
+import { Order } from "@/domain/entities/order-module/order/order";
+import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 

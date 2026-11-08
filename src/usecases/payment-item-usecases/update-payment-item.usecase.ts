@@ -1,6 +1,6 @@
-import PaymentItem from "@/domain/entities/payment-item/payment-item";
-import { PaymentItemGateway } from "@/domain/entities/payment-item/payment-item.gateway";
-import { PaymentMethodGateway } from "@/domain/entities/payment-method/payment-method.gateway";
+import PaymentItem from "@/domain/entities/cashier-module/payment-item/payment-item";
+import { PaymentItemGateway } from "@/domain/entities/cashier-module/payment-item/payment-item.gateway";
+import { PaymentMethodGateway } from "@/domain/entities/cashier-module/payment-method/payment-method.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
@@ -25,7 +25,7 @@ export type UpdatePaymentItemOutputDTO = {
   isPaid: string;
 };
 
-export class CreatePaymentItemUsecase implements Usecase<
+export class UpdatePaymentItemUsecase implements Usecase<
   UpdatePaymentItemInputDTO,
   UpdatePaymentItemOutputDTO
 > {
@@ -38,7 +38,7 @@ export class CreatePaymentItemUsecase implements Usecase<
     paymentItemGateway: PaymentItemGateway,
     paymentMethodGateway: PaymentMethodGateway,
   ) {
-    return new CreatePaymentItemUsecase(
+    return new UpdatePaymentItemUsecase(
       paymentItemGateway,
       paymentMethodGateway,
     );

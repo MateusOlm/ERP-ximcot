@@ -1,6 +1,6 @@
-import { Employment } from "@/domain/entities/employment/employment";
+import { Employment } from "@/domain/entities/company-module/employment/employment";
 import { Usecase } from "../usecases";
-import { EmploymentGateway } from "@/domain/entities/employment/employment.gateway";
+import { EmploymentGateway } from "@/domain/entities/company-module/employment/employment.gateway";
 
 export type ListEmploymentInputDto = {
   username: string;

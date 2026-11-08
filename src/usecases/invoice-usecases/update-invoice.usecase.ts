@@ -1,12 +1,12 @@
-import { InvoiceGateway } from "@/domain/entities/invoice/invoice.gateway";
+import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
 import { Usecase } from "../usecases";
-import { Invoice } from "@/domain/entities/invoice/invoice";
+import { Invoice } from "@/domain/entities/invoice-module/invoice/invoice";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
-import { OperationGateway } from "@/domain/entities/operation/operation.gateway";
-import { PartnerGateway } from "@/domain/entities/partner/partner.gateway";
-import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
-import { OrderGateway } from "@/domain/entities/order/order.gateway";
-import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
+import { OperationGateway } from "@/domain/entities/invoice-module/operation/operation.gateway";
+import { PartnerGateway } from "@/domain/entities/partner-module/partner/partner.gateway";
+import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
+import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
+import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment.gateway";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 
 export type UpdateInvoiceInputDto = {
@@ -187,7 +187,7 @@ export class UpdateInvoiceUsecase implements Usecase<
         this.branchGateway.findById(branchForeignId),
       ]);
 
-    if (!operation || !partner || !transporter || !branch) {
+    if (!existInvoice || !operation || !partner || !transporter || !branch) {
       throw new ResourceNotFoundError(
         "Not found a operation or a partner or a transporte or a branch with submitted id",
       );
@@ -268,7 +268,7 @@ export class UpdateInvoiceUsecase implements Usecase<
       );
     }
 
-    await this.invoiceGateway.save(newInvoice);
+    await this.invoiceGateway.update(newInvoice);
 
     const output = this.presentOutput(newInvoice);
 

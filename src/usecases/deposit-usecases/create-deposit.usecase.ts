@@ -1,7 +1,7 @@
-import { DepositGateway } from "@/domain/entities/deposit/deposit.gateway";
+import { DepositGateway } from "@/domain/entities/invoice-module/deposit/deposit.gateway";
 import { Usecase } from "../usecases";
-import { Deposit } from "@/domain/entities/deposit/deposit";
-import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
+import { Deposit } from "@/domain/entities/invoice-module/deposit/deposit";
+import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type CreateDepositInputDto = {

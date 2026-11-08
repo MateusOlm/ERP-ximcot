@@ -1,9 +1,9 @@
-import { CompanyGateway } from "@/domain/entities/company/company.gateway";
-import { ManufactorGateway } from "@/domain/entities/partner/manufactor/manufactor.gateway";
-import { ProductTypeGateway } from "@/domain/entities/product-type/product-type.gateway";
-import { Product } from "@/domain/entities/product/product";
-import { ProductGateway } from "@/domain/entities/product/product.gateway";
-import { TaxGateway } from "@/domain/entities/tax/tax.gateway";
+import { CompanyGateway } from "@/domain/entities/company-module/company/company.gateway";
+import { ManufactorGateway } from "@/domain/entities/partner-module/partner/manufactor/manufactor.gateway";
+import { ProductTypeGateway } from "@/domain/entities/product-module/product-type/product-type.gateway";
+import { Product } from "@/domain/entities/product-module/product/product";
+import { ProductGateway } from "@/domain/entities/product-module/product/product.gateway";
+import { TaxGateway } from "@/domain/entities/product-module/tax/tax.gateway";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";

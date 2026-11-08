@@ -1,6 +1,6 @@
-import { TaxGateway } from "@/domain/entities/tax/tax.gateway";
+import { TaxGateway } from "@/domain/entities/product-module/tax/tax.gateway";
 import { Usecase } from "../usecases";
-import { Tax } from "@/domain/entities/tax/tax";
+import { Tax } from "@/domain/entities/product-module/tax/tax";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateTaxInputDto = {
@@ -37,7 +37,7 @@ export class UpdateTaxUsecase implements Usecase<
     taxConfiguration,
   }: UpdateTaxInputDto): Promise<UpdateTaxOutputDto> {
 
-    const existTax = this.taxGateway.findById(id);
+    const existTax = await this.taxGateway.findById(id);
 
     if (!existTax) {
       throw new ResourceNotFoundError("Not found a Tax with submitted id");
@@ -45,7 +45,7 @@ export class UpdateTaxUsecase implements Usecase<
 
     const tax = Tax.create(id, aliquotaIcms, aliquotaIpi, productOrigin, taxConfiguration);
 
-    await this.taxGateway.save(tax);
+    await this.taxGateway.update(tax);
 
     const output = this.presentOutput(tax);
 

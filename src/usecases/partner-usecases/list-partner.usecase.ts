@@ -1,5 +1,5 @@
-import { Partner } from "@/domain/entities/partner/partner";
-import { PartnerGateway } from "@/domain/entities/partner/partner.gateway";
+import { Partner } from "@/domain/entities/partner-module/partner/partner";
+import { PartnerGateway } from "@/domain/entities/partner-module/partner/partner.gateway";
 import { Usecase } from "@/usecases/usecases";
 
 export type ListPartnerInputDTO = void;

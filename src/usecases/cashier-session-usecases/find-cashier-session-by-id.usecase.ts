@@ -1,6 +1,6 @@
-import { CashierSessionGateway } from "@/domain/entities/cashier-session/cashier-session.gateway";
+import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { Usecase } from "../usecases";
-import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
+import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindCashierSessionByIdInputDto = {

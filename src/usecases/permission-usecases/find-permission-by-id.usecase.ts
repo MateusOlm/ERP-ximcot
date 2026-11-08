@@ -1,6 +1,6 @@
-import { PermissionGateway } from "@/domain/entities/permission/permission.gateway";
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { Usecase } from "../usecases";
-import { Permission } from "@/domain/entities/permission/permission";
+import { Permission } from "@/domain/entities/access-module/permission/permission";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindPermissionByIdInputDTO = {

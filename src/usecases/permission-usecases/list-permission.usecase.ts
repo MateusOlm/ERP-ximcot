@@ -1,6 +1,6 @@
-import { PermissionGateway } from "@/domain/entities/permission/permission.gateway";
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { Usecase } from "../usecases";
-import { Permission } from "@/domain/entities/permission/permission";
+import { Permission } from "@/domain/entities/access-module/permission/permission";
 
 export type ListPermissionInputDTO = void;
 

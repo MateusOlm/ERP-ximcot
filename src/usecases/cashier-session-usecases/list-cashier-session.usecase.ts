@@ -1,6 +1,6 @@
-import { CashierSessionGateway } from "@/domain/entities/cashier-session/cashier-session.gateway";
+import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { Usecase } from "../usecases";
-import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
+import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
 
 export type ListCashierSessionInputDto = {
   branchForeignId: string;

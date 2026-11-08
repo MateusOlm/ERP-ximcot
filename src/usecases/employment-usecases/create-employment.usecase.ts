@@ -1,6 +1,6 @@
-import { EmploymentGateway } from "@/domain/entities/employment/employment.gateway";
+import { EmploymentGateway } from "@/domain/entities/company-module/employment/employment.gateway";
 import { Usecase } from "../usecases";
-import { Employment } from "@/domain/entities/employment/employment";
+import { Employment } from "@/domain/entities/company-module/employment/employment";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateEmploymentInputDto = {

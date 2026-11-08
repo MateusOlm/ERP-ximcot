@@ -1,8 +1,8 @@
-import { InvoicePartnerGateway } from "@/domain/entities/invoice-partners/invoice-partners.gateway";
+import { InvoicePartnerGateway } from "@/domain/entities/invoice-module/invoice-partners/invoice-partners.gateway";
 import { Usecase } from "../usecases";
-import { InvoiceGateway } from "@/domain/entities/invoice/invoice.gateway";
-import { PartnerGateway } from "@/domain/entities/partner/partner.gateway";
-import { InvoicePartner } from "@/domain/entities/invoice-partners/invoice-partners";
+import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
+import { PartnerGateway } from "@/domain/entities/partner-module/partner/partner.gateway";
+import { InvoicePartner } from "@/domain/entities/invoice-module/invoice-partners/invoice-partners";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type UpdateInvoicePartnersInputDTO = {

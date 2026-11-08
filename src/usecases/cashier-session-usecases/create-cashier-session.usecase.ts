@@ -1,9 +1,9 @@
-import { CashierSessionGateway } from "@/domain/entities/cashier-session/cashier-session.gateway";
+import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { Usecase } from "../usecases";
-import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
+import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
-import { UserGateway } from "@/domain/entities/user/user.gateway";
-import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
+import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
+import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type CreateCashierSessionInputDto = {
@@ -57,7 +57,7 @@ export class CreateCashierSessionUsecase implements Usecase<
 
     const existSession = await this.cashierSessionGateway.findLastCashierByUsername(user.id, branchForeignId);
 
-    if (!existSession.closeInstant) {
+    if (existSession && !existSession.closeInstant) {
       throw new ResourceAlreadyExistError(
         "Already exist cashier session with submitted user",
       );

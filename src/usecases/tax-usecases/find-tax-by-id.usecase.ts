@@ -1,6 +1,6 @@
-import { TaxGateway } from "@/domain/entities/tax/tax.gateway";
+import { TaxGateway } from "@/domain/entities/product-module/tax/tax.gateway";
 import { Usecase } from "../usecases";
-import { Tax } from "@/domain/entities/tax/tax";
+import { Tax } from "@/domain/entities/product-module/tax/tax";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindTaxByIdInputDto = {

@@ -1,9 +1,9 @@
-import { InvoiceItemGateway } from "@/domain/entities/invoice-item/invoice-item.gateway";
+import { InvoiceItemGateway } from "@/domain/entities/invoice-module/invoice-item/invoice-item.gateway";
 import { Usecase } from "../usecases";
-import { InvoiceItem } from "@/domain/entities/invoice-item/invoice-item";
-import { ProductGateway } from "@/domain/entities/product/product.gateway";
-import { DepositGateway } from "@/domain/entities/deposit/deposit.gateway";
-import { InvoiceGateway } from "@/domain/entities/invoice/invoice.gateway";
+import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
+import { ProductGateway } from "@/domain/entities/product-module/product/product.gateway";
+import { DepositGateway } from "@/domain/entities/invoice-module/deposit/deposit.gateway";
+import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type CreateInvoiceItemInputDto = {

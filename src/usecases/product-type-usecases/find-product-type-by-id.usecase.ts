@@ -1,5 +1,5 @@
-import { ProductType } from "@/domain/entities/product-type/product-type";
-import { ProductTypeGateway } from "@/domain/entities/product-type/product-type.gateway";
+import { ProductType } from "@/domain/entities/product-module/product-type/product-type";
+import { ProductTypeGateway } from "@/domain/entities/product-module/product-type/product-type.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 

@@ -1,5 +1,5 @@
-import { PartnerType } from "@/domain/entities/partner-type/partner-type";
-import { PartnerTypeGateway } from "@/domain/entities/partner-type/partner-type.gateway";
+import { PartnerType } from "@/domain/entities/partner-module/partner-type/partner-type";
+import { PartnerTypeGateway } from "@/domain/entities/partner-module/partner-type/partner-type.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
@@ -40,7 +40,7 @@ export class UpdatePartnerTypeUsecase implements Usecase<
 
     const updatedPartnerType = PartnerType.create(id, name);
 
-    await this.partnerTypeGateway.save(updatedPartnerType);
+    await this.partnerTypeGateway.update(updatedPartnerType);
 
     const output = this.presentOutput(updatedPartnerType);
 

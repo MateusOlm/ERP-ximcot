@@ -1,5 +1,5 @@
-import { OrderItem } from "@/domain/entities/order-item/order-item";
-import { OrderItemsGateway } from "@/domain/entities/order-item/order-item.gateway";
+import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
+import { OrderItemsGateway } from "@/domain/entities/order-module/order-item/order-item.gateway";
 import { Usecase } from "@/usecases/usecases";
 
 export type ListOrderItemInputDTO = void;
@@ -44,14 +44,14 @@ export type ListOrderItemOutputDTO = {
   }[];
 };
 
-export class CreateOrderItemUsecase implements Usecase<
+export class ListOrderItemUsecase implements Usecase<
   ListOrderItemInputDTO,
   ListOrderItemOutputDTO
 > {
   private constructor(private readonly orderItemGateway: OrderItemsGateway) {}
 
   public static create(orderItemGateway: OrderItemsGateway) {
-    return new CreateOrderItemUsecase(orderItemGateway);
+    return new ListOrderItemUsecase(orderItemGateway);
   }
 
   public async execute(): Promise<ListOrderItemOutputDTO> {

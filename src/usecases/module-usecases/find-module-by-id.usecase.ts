@@ -1,6 +1,6 @@
-import { ModuleGateway } from "@/domain/entities/module/module.gateway";
+import { ModuleGateway } from "@/domain/entities/access-module/module/module.gateway";
 import { Usecase } from "../usecases";
-import { Module } from "@/domain/entities/module/module";
+import { Module } from "@/domain/entities/access-module/module/module";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindModuleByIdInputDTO = {

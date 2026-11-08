@@ -1,8 +1,0 @@
-import PaymentItem from "./payment-item";
-
-export interface PaymentItemGateway {
-  save(paymentItem: PaymentItem): Promise<PaymentItem>;
-  update(paymentItem: PaymentItem): Promise<PaymentItem>;
-  list(): Promise<PaymentItem[]>;
-  findById(id: string): Promise<PaymentItem>;
-}

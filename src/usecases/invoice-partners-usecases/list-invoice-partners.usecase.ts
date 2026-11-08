@@ -1,6 +1,6 @@
-import { InvoicePartnerGateway } from "@/domain/entities/invoice-partners/invoice-partners.gateway";
+import { InvoicePartnerGateway } from "@/domain/entities/invoice-module/invoice-partners/invoice-partners.gateway";
 import { Usecase } from "../usecases";
-import { InvoicePartner } from "@/domain/entities/invoice-partners/invoice-partners";
+import { InvoicePartner } from "@/domain/entities/invoice-module/invoice-partners/invoice-partners";
 
 export type ListInvoicePartnersInputDTO = void;
 

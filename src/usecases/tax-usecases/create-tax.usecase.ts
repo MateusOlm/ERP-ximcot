@@ -1,6 +1,6 @@
-import { TaxGateway } from "@/domain/entities/tax/tax.gateway";
+import { TaxGateway } from "@/domain/entities/product-module/tax/tax.gateway";
 import { Usecase } from "../usecases";
-import { Tax } from "@/domain/entities/tax/tax";
+import { Tax } from "@/domain/entities/product-module/tax/tax";
 
 export type CreateTaxInputDto = {
   aliquotaIcms: number;

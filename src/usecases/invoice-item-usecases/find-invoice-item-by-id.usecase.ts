@@ -1,6 +1,6 @@
-import { InvoiceItemGateway } from "@/domain/entities/invoice-item/invoice-item.gateway";
+import { InvoiceItemGateway } from "@/domain/entities/invoice-module/invoice-item/invoice-item.gateway";
 import { Usecase } from "../usecases";
-import { InvoiceItem } from "@/domain/entities/invoice-item/invoice-item";
+import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindInvoiceItemByIdInputDto = {

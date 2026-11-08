@@ -1,6 +1,6 @@
-import { TransactionMethodGateway } from "@/domain/entities/transaction-method/transaction-method.gateway";
+import { TransactionMethodGateway } from "@/domain/entities/cashier-module/transaction-method/transaction-method.gateway";
 import { Usecase } from "../usecases";
-import { TransactionMethod } from "@/domain/entities/transaction-method/transaction-method";
+import { TransactionMethod } from "@/domain/entities/cashier-module/transaction-method/transaction-method";
 
 export type ListTransactionMethodInputDto = void;
 

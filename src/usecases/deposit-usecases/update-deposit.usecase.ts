@@ -1,8 +1,8 @@
-import { DepositGateway } from "@/domain/entities/deposit/deposit.gateway";
+import { DepositGateway } from "@/domain/entities/invoice-module/deposit/deposit.gateway";
 import { Usecase } from "../usecases";
-import { Deposit } from "@/domain/entities/deposit/deposit";
+import { Deposit } from "@/domain/entities/invoice-module/deposit/deposit";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
-import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
+import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 
 export type UpdateDepositInputDto = {
   id: string;
@@ -49,7 +49,7 @@ export class UpdateDepositUsecase implements Usecase<
 
     const updatedDeposit = Deposit.create(id, name, branch);
 
-    await this.depositGateway.save(updatedDeposit);
+    await this.depositGateway.update(updatedDeposit);
 
     const output = this.presentOutput(updatedDeposit);
 

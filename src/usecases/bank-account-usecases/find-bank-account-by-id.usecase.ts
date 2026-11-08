@@ -1,5 +1,5 @@
-import { BankAccount } from "@/domain/entities/bank-account/bank-account";
-import { BankAccountGateway } from "@/domain/entities/bank-account/bank-account.gateway";
+import { BankAccount } from "@/domain/entities/company-module/bank-account/bank-account";
+import { BankAccountGateway } from "@/domain/entities/company-module/bank-account/bank-account.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 

@@ -1,9 +1,9 @@
-import { CashierSessionGateway } from "@/domain/entities/cashier-session/cashier-session.gateway";
+import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { Usecase } from "../usecases";
-import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
+import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
-import { UserGateway } from "@/domain/entities/user/user.gateway";
-import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
+import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
+import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 
 export type UpdateCashierSessionInputDto = {
   id: string;
@@ -85,7 +85,7 @@ export class UpdateCashierSessionUsecase implements Usecase<
       user,
     );
 
-    await this.cashierSessionGateway.save(newCashierSession);
+    await this.cashierSessionGateway.update(newCashierSession);
 
     const output = this.presentOutput(newCashierSession);
 

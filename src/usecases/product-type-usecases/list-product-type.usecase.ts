@@ -1,7 +1,7 @@
-import { Payment } from "@/domain/entities/payment/payment";
-import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
-import { ProductType } from "@/domain/entities/product-type/product-type";
-import { ProductTypeGateway } from "@/domain/entities/product-type/product-type.gateway";
+import { Payment } from "@/domain/entities/cashier-module/payment/payment";
+import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment.gateway";
+import { ProductType } from "@/domain/entities/product-module/product-type/product-type";
+import { ProductTypeGateway } from "@/domain/entities/product-module/product-type/product-type.gateway";
 import { Usecase } from "@/usecases/usecases";
 
 export type ListProductTypeInputDTO = void;

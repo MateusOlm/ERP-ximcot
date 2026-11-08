@@ -1,5 +1,5 @@
-import { Product } from "@/domain/entities/product/product";
-import { ProductGateway } from "@/domain/entities/product/product.gateway";
+import { Product } from "@/domain/entities/product-module/product/product";
+import { ProductGateway } from "@/domain/entities/product-module/product/product.gateway";
 import { Usecase } from "@/usecases/usecases";
 
 export type ListProductInputDto = {

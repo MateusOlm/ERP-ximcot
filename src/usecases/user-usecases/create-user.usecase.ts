@@ -1,6 +1,6 @@
-import { UserGateway } from "@/domain/entities/user/user.gateway";
+import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 import { Usecase } from "../usecases";
-import { User } from "@/domain/entities/user/user";
+import { User } from "@/domain/entities/access-module/user/user";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateUserInputDto = {

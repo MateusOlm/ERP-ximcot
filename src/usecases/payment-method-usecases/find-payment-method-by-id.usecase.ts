@@ -1,5 +1,5 @@
-import { PaymentMethod } from "@/domain/entities/payment-method/payment-method";
-import { PaymentMethodGateway } from "@/domain/entities/payment-method/payment-method.gateway";
+import { PaymentMethod } from "@/domain/entities/cashier-module/payment-method/payment-method";
+import { PaymentMethodGateway } from "@/domain/entities/cashier-module/payment-method/payment-method.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 

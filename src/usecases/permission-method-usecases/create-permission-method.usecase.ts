@@ -1,6 +1,6 @@
-import { PermissionMethodGateway } from "@/domain/entities/permission-method/permission-method.gateway";
+import { PermissionMethodGateway } from "@/domain/entities/access-module/permission-method/permission-method.gateway";
 import { Usecase } from "../usecases";
-import { PermissionMethod } from "@/domain/entities/permission-method/permission-method";
+import { PermissionMethod } from "@/domain/entities/access-module/permission-method/permission-method";
 
 export type CreatePermissionMethodInputDTO = {
   method: string;

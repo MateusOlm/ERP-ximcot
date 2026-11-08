@@ -1,7 +1,7 @@
-import { PartnerTypeGateway } from "@/domain/entities/partner-type/partner-type.gateway";
+import { PartnerTypeGateway } from "@/domain/entities/partner-module/partner-type/partner-type.gateway";
 import { Usecase } from "../usecases";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
-import { PartnerType } from "@/domain/entities/partner-type/partner-type";
+import { PartnerType } from "@/domain/entities/partner-module/partner-type/partner-type";
 
 export type findPartnerTypeByIdInputDto = {
   id: string;

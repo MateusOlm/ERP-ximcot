@@ -1,7 +1,7 @@
-import { OrderItem } from "@/domain/entities/order-item/order-item";
-import { OrderItemsGateway } from "@/domain/entities/order-item/order-item.gateway";
-import { OrderGateway } from "@/domain/entities/order/order.gateway";
-import { ProductGateway } from "@/domain/entities/product/product.gateway";
+import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
+import { OrderItemsGateway } from "@/domain/entities/order-module/order-item/order-item.gateway";
+import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
+import { ProductGateway } from "@/domain/entities/product-module/product/product.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 

@@ -1,7 +1,7 @@
-import { PartnerItem } from "@/domain/entities/partner-item/partner-item";
-import { PartnerItemGateway } from "@/domain/entities/partner-item/partner-item.gateway";
-import { PartnerTypeGateway } from "@/domain/entities/partner-type/partner-type.gateway";
-import { PartnerGateway } from "@/domain/entities/partner/partner.gateway";
+import { PartnerItem } from "@/domain/entities/partner-module/partner-item/partner-item";
+import { PartnerItemGateway } from "@/domain/entities/partner-module/partner-item/partner-item.gateway";
+import { PartnerTypeGateway } from "@/domain/entities/partner-module/partner-type/partner-type.gateway";
+import { PartnerGateway } from "@/domain/entities/partner-module/partner/partner.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
@@ -50,7 +50,7 @@ export class UpdatePartnerItemUsecase implements Usecase<
   }: UpdatePartnerItemInputDto): Promise<UpdatePartnerItemOutputDto> {
     const [partnerItem, partnerType, partner] = await Promise.all([
       this.partnerItemGateway.findById(id),
-      this.partnerTypeGateway.findByName(partnerTypeForeignId),
+      this.partnerTypeGateway.findById(partnerTypeForeignId),
       this.partnerGateway.findById(partnerForeignId),
     ]);
 
@@ -66,7 +66,7 @@ export class UpdatePartnerItemUsecase implements Usecase<
       partnerType,
     );
 
-    await this.partnerItemGateway.save(newPartnerType);
+    await this.partnerItemGateway.update(newPartnerType);
 
     const output = this.presentOutput(newPartnerType);
 

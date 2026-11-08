@@ -1,15 +1,15 @@
-import { InvoiceGateway } from "@/domain/entities/invoice/invoice.gateway";
+import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
 import { Usecase } from "../usecases";
-import { Invoice } from "@/domain/entities/invoice/invoice";
-import { OperationGateway } from "@/domain/entities/operation/operation.gateway";
+import { Invoice } from "@/domain/entities/invoice-module/invoice/invoice";
+import { OperationGateway } from "@/domain/entities/invoice-module/operation/operation.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
-import { InvoicePartnerGateway } from "@/domain/entities/invoice-partners/invoice-partners.gateway";
-import { PartnerGateway } from "@/domain/entities/partner/partner.gateway";
-import { InvoicePartner } from "@/domain/entities/invoice-partners/invoice-partners";
-import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
+import { InvoicePartnerGateway } from "@/domain/entities/invoice-module/invoice-partners/invoice-partners.gateway";
+import { PartnerGateway } from "@/domain/entities/partner-module/partner/partner.gateway";
+import { InvoicePartner } from "@/domain/entities/invoice-module/invoice-partners/invoice-partners";
+import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
-import { OrderGateway } from "@/domain/entities/order/order.gateway";
-import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
+import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
+import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment.gateway";
 
 export type CreateInvoiceInputDto = {
   invoiceNumber: number;

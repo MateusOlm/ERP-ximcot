@@ -1,10 +1,10 @@
-import { BankAccountGateway } from "@/domain/entities/bank-account/bank-account.gateway";
-import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
-import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
-import { CashierSessionGateway } from "@/domain/entities/cashier-session/cashier-session.gateway";
-import { InvoiceGateway } from "@/domain/entities/invoice/invoice.gateway";
-import { Payment } from "@/domain/entities/payment/payment";
-import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
+import { BankAccountGateway } from "@/domain/entities/company-module/bank-account/bank-account.gateway";
+import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
+import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
+import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
+import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
+import { Payment } from "@/domain/entities/cashier-module/payment/payment";
+import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
@@ -34,7 +34,7 @@ export type UpdatePaymentOutputDTO = {
   }[];
 };
 
-export class CreatePaymentUsecase implements Usecase<
+export class UpdatePaymentUsecase implements Usecase<
   UpdatePaymentInputDTO,
   UpdatePaymentOutputDTO
 > {
@@ -53,7 +53,7 @@ export class CreatePaymentUsecase implements Usecase<
     invoiceGateway: InvoiceGateway,
     branchGateway: BranchGateway,
   ) {
-    return new CreatePaymentUsecase(
+    return new UpdatePaymentUsecase(
       paymentGateway,
       bankAccountGateway,
       cashierSessionGateway,
@@ -84,7 +84,7 @@ export class CreatePaymentUsecase implements Usecase<
       this.branchGateway.findById(branchForeignId),
     ]);
 
-    if (!bankAccount || !invoice) {
+    if (!bankAccount || !invoice || !branch) {
       throw new ResourceNotFoundError(
         "Not found a bank account or a cashier session or a invoice with submitted id",
       );
@@ -107,7 +107,7 @@ export class CreatePaymentUsecase implements Usecase<
     }
 
     const updatePayment = Payment.create(
-      undefined,
+      id,
       instant,
       totalValue,
       cashierSessionForeignId,

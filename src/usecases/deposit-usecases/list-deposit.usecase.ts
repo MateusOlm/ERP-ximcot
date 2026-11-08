@@ -1,6 +1,6 @@
-import { DepositGateway } from "@/domain/entities/deposit/deposit.gateway";
+import { DepositGateway } from "@/domain/entities/invoice-module/deposit/deposit.gateway";
 import { Usecase } from "../usecases";
-import { Deposit } from "@/domain/entities/deposit/deposit";
+import { Deposit } from "@/domain/entities/invoice-module/deposit/deposit";
 
 export type ListDepositInputDto = {
   branchForeignId: string;

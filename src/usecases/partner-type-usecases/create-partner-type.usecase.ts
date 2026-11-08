@@ -1,5 +1,5 @@
-import { PartnerType } from "@/domain/entities/partner-type/partner-type";
-import { PartnerTypeGateway } from "@/domain/entities/partner-type/partner-type.gateway";
+import { PartnerType } from "@/domain/entities/partner-module/partner-type/partner-type";
+import { PartnerTypeGateway } from "@/domain/entities/partner-module/partner-type/partner-type.gateway";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { Usecase } from "@/usecases/usecases";
 

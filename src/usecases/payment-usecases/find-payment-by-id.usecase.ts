@@ -1,73 +1,57 @@
-import { Payment } from "@/domain/entities/payment/payment";
-import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
+import { Payment } from "@/domain/entities/cashier-module/payment/payment";
+import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 
-export type ListPaymentInputDTO = {
-  branchForeignId: string;
-};
+export type FindPaymentByIdInputDTO = { id: string };
 
-export type ListPaymentOutputDTO = {
-  payments: {
+export type FindPaymentByIdOutputDTO = {
+  id: string;
+  instant: string;
+  totalValue: number;
+  cashierSessionForeignId: string | null;
+  invoiceForeignId: string;
+  paymentItems: {
     id: string;
-    instant: string;
-    totalValue: number;
-    cashierSessionForeignId: string | null;
-    invoiceForeignId: string;
-  
-    paymentItems: {
-      id: string;
-      paymentDate: string;
-      installmentPrice: number;
-      isPaid: string;
-    }[];
+    paymentDate: string;
+    installmentPrice: number;
+    isPaid: string;
   }[];
 };
 
-export class ListPaymentUsecase implements Usecase<
-  ListPaymentInputDTO,
-  ListPaymentOutputDTO
+export class FindPaymentByIdUsecase implements Usecase<
+  FindPaymentByIdInputDTO,
+  FindPaymentByIdOutputDTO
 > {
-  private constructor(
-    private readonly paymentGateway: PaymentGateway,
-  ) {}
+  private constructor(private readonly paymentGateway: PaymentGateway) {}
 
   public static create(paymentGateway: PaymentGateway) {
-    return new ListPaymentUsecase(paymentGateway);
+    return new FindPaymentByIdUsecase(paymentGateway);
   }
 
-  public async execute({
-    branchForeignId,
-  }: ListPaymentInputDTO): Promise<ListPaymentOutputDTO> {
-    let payment: Payment[];
+  public async execute({ id }: FindPaymentByIdInputDTO): Promise<FindPaymentByIdOutputDTO> {
+    const payment = await this.paymentGateway.findById(id);
 
-    payment = await this.paymentGateway.list(branchForeignId);
+    if (!payment) {
+      throw new ResourceNotFoundError("Not found a payment with submitted id");
+    }
 
-    const output = this.presentOutput(payment);
-
-    return output;
+    return this.presentOutput(payment);
   }
 
-  private presentOutput(
-    payments: Payment[],
-  ): ListPaymentOutputDTO {
+  private presentOutput(payment: Payment): FindPaymentByIdOutputDTO {
     return {
-      payments: payments.map((payment) => {
-        return {
-          id: payment.id,
-          instant: payment.instant,
-          totalValue: payment.totalValue,
-          cashierSessionForeignId: payment.cashierSessionForeignId,
-          invoiceForeignId: payment.invoiceForeignId,
-          paymentItems: payment.paymentItems.map((paymentItem) => {
-            return {
-              id: paymentItem.id,
-              paymentDate: paymentItem.paymentDate,
-              installmentPrice: paymentItem.installmentPrice,
-              isPaid: paymentItem.isPaid,
-            };
-          }),
-        };
-      }),
+      id: payment.id,
+      instant: payment.instant,
+      totalValue: payment.totalValue,
+      cashierSessionForeignId: payment.cashierSessionForeignId,
+      invoiceForeignId: payment.invoiceForeignId,
+      paymentItems: payment.paymentItems.map((paymentItem) => ({
+        id: paymentItem.id,
+        paymentDate: paymentItem.paymentDate,
+        installmentPrice: paymentItem.installmentPrice,
+        isPaid: paymentItem.isPaid,
+      })),
     };
   }
 }

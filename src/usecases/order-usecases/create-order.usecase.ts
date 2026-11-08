@@ -1,9 +1,9 @@
-import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
-import { OperationGateway } from "@/domain/entities/operation/operation.gateway";
-import { Order } from "@/domain/entities/order/order";
-import { OrderGateway } from "@/domain/entities/order/order.gateway";
-import { ClientGateway } from "@/domain/entities/partner/client/client.gateway";
-import { SellerGateway } from "@/domain/entities/seller/seller.gateway";
+import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
+import { OperationGateway } from "@/domain/entities/invoice-module/operation/operation.gateway";
+import { Order } from "@/domain/entities/order-module/order/order";
+import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
+import { ClientGateway } from "@/domain/entities/partner-module/partner/client/client.gateway";
+import { SellerGateway } from "@/domain/entities/order-module/seller/seller.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 

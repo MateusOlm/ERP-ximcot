@@ -1,9 +1,9 @@
-import { PermissionGateway } from "@/domain/entities/permission/permission.gateway";
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { Usecase } from "../usecases";
-import { Permission } from "@/domain/entities/permission/permission";
+import { Permission } from "@/domain/entities/access-module/permission/permission";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
-import { ModuleGateway } from "@/domain/entities/module/module.gateway";
-import { PermissionMethodGateway } from "@/domain/entities/permission-method/permission-method.gateway";
+import { ModuleGateway } from "@/domain/entities/access-module/module/module.gateway";
+import { PermissionMethodGateway } from "@/domain/entities/access-module/permission-method/permission-method.gateway";
 
 export type CreatePermissionInputDTO = {
   userForeignId: string;

@@ -1,6 +1,6 @@
-import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
+import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { Usecase } from "../usecases";
-import { Branch } from "@/domain/entities/branch/branch";
+import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateBranchInputDto = {
