@@ -69,6 +69,7 @@ export class CreateCashierSessionUsecase implements Usecase<
       null,
       money,
       [],
+      [],
       branch,
       user
     );

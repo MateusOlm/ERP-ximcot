@@ -80,6 +80,7 @@ export class UpdateCashierSessionUsecase implements Usecase<
       closeInstant,
       money,
       [],
+      existSession.cashierTransaction,
       branch,
       user,
     );
