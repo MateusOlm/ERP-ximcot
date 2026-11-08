@@ -7,9 +7,15 @@ export type ListPermissionInputDTO = void;
 export type ListPermissionOutputDTO = {
   permissions: {
     userForeignId: string;
-    moduleForeignId: string;
-    permissionMethodForeignId: string;
     isEnable: boolean;
+    module: {
+      id: string;
+      applicationModule: string;
+    };
+    permissionMethod: {
+      id: string;
+      method: string;
+    };
   }[];
 };
 
@@ -38,9 +44,15 @@ export class ListPermissionUsecase implements Usecase<
       permissions: permissions.map((permission) => {
         return {
           userForeignId: permission.userForeignId,
-          moduleForeignId: permission.moduleForeignId,
-          permissionMethodForeignId: permission.permissionMethodForeignId,
           isEnable: permission.isEnable,
+          module: {
+            id: permission.module.id,
+            applicationModule: permission.module.applicationModule,
+          },
+          permissionMethod: {
+            id: permission.permissionMethod.id,
+            method: permission.permissionMethod.method,
+          },
         };
       }),
     };

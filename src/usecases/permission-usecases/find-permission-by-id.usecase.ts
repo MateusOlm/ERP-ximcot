@@ -11,9 +11,15 @@ export type FindPermissionByIdInputDTO = {
 
 export type FindPermissionByIdOutputDTO = {
   userForeignId: string;
-  moduleForeignId: string;
-  permissionMethodForeignId: string;
   isEnable: boolean;
+  module: {
+    id: string;
+    applicationModule: string;
+  };
+  permissionMethod: {
+    id: string;
+    method: string;
+  };
 };
 
 export class FindPermissionUsecase implements Usecase<
@@ -51,9 +57,15 @@ export class FindPermissionUsecase implements Usecase<
   private presentOutput(permission: Permission): FindPermissionByIdOutputDTO {
     const output: FindPermissionByIdOutputDTO = {
       userForeignId: permission.userForeignId,
-      moduleForeignId: permission.moduleForeignId,
-      permissionMethodForeignId: permission.permissionMethodForeignId,
       isEnable: permission.isEnable,
+      module: {
+        id: permission.module.id,
+        applicationModule: permission.module.applicationModule,
+      },
+      permissionMethod: {
+        id: permission.permissionMethod.id,
+        method: permission.permissionMethod.method,
+      },
     };
 
     return output;

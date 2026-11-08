@@ -2,6 +2,8 @@ import { PermissionGateway } from "@/domain/entities/permission/permission.gatew
 import { Usecase } from "../usecases";
 import { Permission } from "@/domain/entities/permission/permission";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
+import { ModuleGateway } from "@/domain/entities/module/module.gateway";
+import { PermissionMethodGateway } from "@/domain/entities/permission-method/permission-method.gateway";
 
 export type UpdatePermissionInputDTO = {
   userForeignId: string;
@@ -12,19 +14,33 @@ export type UpdatePermissionInputDTO = {
 
 export type UpdatePermissionOutputDTO = {
   userForeignId: string;
-  moduleForeignId: string;
-  permissionMethodForeignId: string;
   isEnable: boolean;
+  module: {
+    id: string;
+    applicationModule: string;
+  };
+  permissionMethod: {
+    id: string;
+    method: string;
+  };
 };
 
 export class UpdatePermissionUsecase implements Usecase<
   UpdatePermissionInputDTO,
   UpdatePermissionOutputDTO
 > {
-  private constructor(private readonly permissionGateway: PermissionGateway) {}
+  private constructor(
+    private readonly permissionGateway: PermissionGateway,
+    private readonly moduleGateway: ModuleGateway,
+    private readonly permissionMethodGateway: PermissionMethodGateway,
+  ) {}
 
-  public static create(permissionGateway: PermissionGateway) {
-    return new UpdatePermissionUsecase(permissionGateway);
+  public static create(
+    permissionGateway: PermissionGateway,
+    moduleGateway: ModuleGateway,
+    permissionMethodGateway: PermissionMethodGateway,
+  ) {
+    return new UpdatePermissionUsecase(permissionGateway, moduleGateway, permissionMethodGateway);
   }
 
   public async execute({
@@ -33,11 +49,15 @@ export class UpdatePermissionUsecase implements Usecase<
     permissionMethodForeignId,
     isEnable,
   }: UpdatePermissionInputDTO): Promise<UpdatePermissionOutputDTO> {
-    const existPermission = this.permissionGateway.findByForeignIds(
-      userForeignId,
-      moduleForeignId,
-      permissionMethodForeignId,
-    );
+    const [existPermission, module, permissionMethod] = await Promise.all([
+      this.permissionGateway.findByForeignIds(
+        userForeignId,
+        moduleForeignId,
+        permissionMethodForeignId,
+      ),
+      this.moduleGateway.findById(moduleForeignId),
+      this.permissionMethodGateway.findById(permissionMethodForeignId),
+    ]);
 
     if (!existPermission) {
       throw new ResourceNotFoundError(
@@ -47,9 +67,9 @@ export class UpdatePermissionUsecase implements Usecase<
 
     const updatedPermission = Permission.create(
       userForeignId,
-      moduleForeignId,
-      permissionMethodForeignId,
       isEnable,
+      module,
+      permissionMethod,
     );
 
     await this.permissionGateway.update(updatedPermission);
@@ -62,9 +82,15 @@ export class UpdatePermissionUsecase implements Usecase<
   private presentOutput(permission: Permission): UpdatePermissionOutputDTO {
     const output: UpdatePermissionOutputDTO = {
       userForeignId: permission.userForeignId,
-      moduleForeignId: permission.moduleForeignId,
-      permissionMethodForeignId: permission.permissionMethodForeignId,
       isEnable: permission.isEnable,
+      module: {
+        id: permission.module.id,
+        applicationModule: permission.module.applicationModule,
+      },
+      permissionMethod: {
+        id: permission.permissionMethod.id,
+        method: permission.permissionMethod.method,
+      },
     };
 
     return output;

@@ -1,40 +1,44 @@
+import { Module } from "../module/module";
+import { PermissionMethod } from "../permission-method/permission-method";
+
 export type PermissionProps = {
-    userForeignId: string;
-    moduleForeignId: string;
-    permissionMethodForeignId: string;
-    isEnable: boolean;
-}
+  userForeignId: string;
+  isEnable: boolean;
+  
+  module: Module;
+  permissionMethod: PermissionMethod;
+};
 
 export class Permission {
-    private constructor(private props: PermissionProps) {}
+  private constructor(private props: PermissionProps) {}
 
-    public static create(
-        userForeignId: string,
-        moduleForeignId: string,
-        permissionMethodForeignId: string,
-        isEnable: boolean,
-    ) {
-        return new Permission({
-            userForeignId,
-            moduleForeignId,
-            permissionMethodForeignId,
-            isEnable
-        });
-    }
+  public static create(
+    userForeignId: string,
+    isEnable: boolean,
+    module: Module,
+    permissionMethod: PermissionMethod,
+  ) {
+    return new Permission({
+      userForeignId,
+      isEnable,
+      module,
+      permissionMethod,
+    });
+  }
 
-    public get userForeignId(): string {
-        return this.props.userForeignId;
-    }
+  public get userForeignId() {
+    return this.props.userForeignId;
+  }
 
-    public get moduleForeignId(): string {
-        return this.props.moduleForeignId;
-    }
+  public get isEnable(): boolean {
+    return this.props.isEnable;
+  }
 
-    public get permissionMethodForeignId(): string {
-        return this.props.permissionMethodForeignId;
-    }
+  public get module() {
+    return this.props.module;
+  }
 
-    public get isEnable(): boolean {
-        return this.props.isEnable;
-    }
+  public get permissionMethod() {
+    return this.props.permissionMethod;
+  }
 }
