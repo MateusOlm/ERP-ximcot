@@ -12,6 +12,25 @@ export type FindUserByUsernameOutputDto = {
   document: string;
   email: string;
   telephone: string;
+  permissions: {
+    isEnable: boolean;
+    module: {
+      id: string;
+      applicationModule: string;
+    };
+    permissionMethod: {
+      id: string;
+      method: string;
+    };
+  }[];
+  employments: {
+    isEnable: boolean;
+    company: {
+      id: string;
+      name: string;
+      root: string;
+    };
+  }[];
 };
 
 export class FindUserByUsernameUsecase implements Usecase<
@@ -46,6 +65,29 @@ export class FindUserByUsernameUsecase implements Usecase<
       document: user.document,
       email: user.email,
       telephone: user.telephone,
+      permissions: user.permissions.map((permission) => {
+        return {
+          isEnable: permission.isEnable,
+          module: {
+            id: permission.module.id,
+            applicationModule: permission.module.applicationModule,
+          },
+          permissionMethod: {
+            id: permission.permissionMethod.id,
+            method: permission.permissionMethod.method,
+          },
+        };
+      }),
+      employments: user.employments.map((employment) => {
+        return {
+          isEnable: employment.isEnable,
+          company: {
+            id: employment.company.id,
+            name: employment.company.name,
+            root: employment.company.root,
+          },
+        };
+      }),
     };
 
     return output;

@@ -1,3 +1,6 @@
+import { Employment } from "../employment/employment";
+import { Permission } from "../permission/permission";
+
 export type UserProps = {
   id: string;
   username: string;
@@ -5,6 +8,9 @@ export type UserProps = {
   email: string;
   telephone: string;
   password: string;
+
+  permissions: Permission[];
+  employments: Employment[];
 };
 
 export class User {
@@ -17,8 +23,19 @@ export class User {
     email: string,
     telephone: string,
     password: string,
+    permissions: Permission[],
+    employments: Employment[],
   ) {
-    return new User({ id, username, document, email, telephone, password });
+    return new User({
+      id,
+      username,
+      document,
+      email,
+      telephone,
+      password,
+      permissions,
+      employments,
+    });
   }
 
   public get id() {
@@ -43,5 +60,13 @@ export class User {
 
   public get password() {
     return this.props.password;
+  }
+
+  public get permissions() {
+    return this.props.permissions;
+  }
+
+  public get employments() {
+    return this.props.employments;
   }
 }
