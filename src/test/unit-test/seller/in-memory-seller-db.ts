@@ -1,5 +1,5 @@
-import { Seller } from "@/domain/entities/seller/seller";
-import { SellerGateway } from "@/domain/entities/seller/seller.gateway";
+import { Seller } from "@/domain/entities/order-module/seller/seller";
+import { SellerGateway } from "@/domain/entities/order-module/seller/seller.gateway";
 
 export class InMemorySellerDb implements SellerGateway {
   private constructor(public readonly items: Seller[]) {}
@@ -31,5 +31,9 @@ export class InMemorySellerDb implements SellerGateway {
     return this.items.find((item) =>
       values.every((value, index) => (item as any)[keys[index]] === value),
     )!;
+  }
+
+  async findByDocument(document: string): Promise<Seller> {
+    return this.items.find((item) => item.document === document)!;
   }
 }

@@ -1,5 +1,5 @@
-import { BankAccount } from "@/domain/entities/bank-account/bank-account";
-import { BankAccountGateway } from "@/domain/entities/bank-account/bank-account.gateway";
+import { BankAccount } from "@/domain/entities/company-module/bank-account/bank-account";
+import { BankAccountGateway } from "@/domain/entities/company-module/bank-account/bank-account.gateway";
 
 export class InMemoryBankAccountDb implements BankAccountGateway {
   private constructor(public readonly items: BankAccount[]) {}
@@ -22,14 +22,13 @@ export class InMemoryBankAccountDb implements BankAccountGateway {
     return entity;
   }
 
-  async list(filter?: string): Promise<BankAccount[]> {
-    return [...this.items];
+  async list(branchForeignId: string): Promise<BankAccount[]> {
+    return this.items.filter((item) => item.branch.id === branchForeignId);
   }
 
-  async findById(...values: string[]): Promise<BankAccount> {
-    const keys = ["id"];
-    return this.items.find((item) =>
-      values.every((value, index) => (item as any)[keys[index]] === value),
+  async findById(id: string, branchForeignId: string): Promise<BankAccount> {
+    return this.items.find(
+      (item) => item.id === id && item.branch.id === branchForeignId,
     )!;
   }
 }

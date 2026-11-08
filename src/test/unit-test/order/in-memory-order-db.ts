@@ -1,5 +1,5 @@
-import { Order } from "@/domain/entities/order/order";
-import { OrderGateway } from "@/domain/entities/order/order.gateway";
+import { Order } from "@/domain/entities/order-module/order/order";
+import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
 
 export class InMemoryOrderDb implements OrderGateway {
   private constructor(public readonly items: Order[]) {}
@@ -22,14 +22,29 @@ export class InMemoryOrderDb implements OrderGateway {
     return entity;
   }
 
-  async list(filter?: string): Promise<Order[]> {
-    return [...this.items];
+  async list(branchForeignId: string): Promise<Order[]> {
+    return this.items.filter((item) => item.branch.id === branchForeignId);
   }
 
-  async findById(...values: string[]): Promise<Order> {
-    const keys = ["id"];
-    return this.items.find((item) =>
-      values.every((value, index) => (item as any)[keys[index]] === value),
+  async findById(id: string, branchForeignId: string): Promise<Order> {
+    return this.items.find(
+      (item) => item.id === id && item.branch.id === branchForeignId,
     )!;
+  }
+
+  async findByOrderNumber(
+    number: number,
+    branchForeignId: string,
+  ): Promise<Order> {
+    return this.items.find(
+      (item) =>
+        item.orderNumber === number && item.branch.id === branchForeignId,
+    )!;
+  }
+
+  async findLastOrderNumberByBranch(branchForeignId: string): Promise<number> {
+    return this.items
+      .filter((item) => item.branch.id === branchForeignId)
+      .reduce((last, item) => Math.max(last, item.orderNumber), 0);
   }
 }

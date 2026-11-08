@@ -1,5 +1,5 @@
-import { OrderItem } from "@/domain/entities/order-item/order-item";
-import { OrderItemsGateway } from "@/domain/entities/order-item/order-item.gateway";
+import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
+import { OrderItemsGateway } from "@/domain/entities/order-module/order-item/order-item.gateway";
 
 export class InMemoryOrderItemDb implements OrderItemsGateway {
   private constructor(public readonly items: OrderItem[]) {}
@@ -14,10 +14,7 @@ export class InMemoryOrderItemDb implements OrderItemsGateway {
   }
 
   async update(entity: OrderItem): Promise<OrderItem> {
-    const keys = ["productForeignId","orderForeignId"];
-    const index = this.items.findIndex((item) =>
-      keys.every((key) => (item as any)[key] === (entity as any)[key]),
-    );
+    const index = this.items.findIndex((item) => item.id === entity.id);
     if (index >= 0) this.items[index] = entity;
     return entity;
   }
@@ -26,10 +23,11 @@ export class InMemoryOrderItemDb implements OrderItemsGateway {
     return [...this.items];
   }
 
-  async findById(...values: string[]): Promise<OrderItem> {
-    const keys = ["productForeignId","orderForeignId"];
-    return this.items.find((item) =>
-      values.every((value, index) => (item as any)[keys[index]] === value),
-    )!;
+  async findById(id: string): Promise<OrderItem> {
+    return this.items.find((item) => item.id === id)!;
+  }
+
+  async listByOrderFk(id: string): Promise<OrderItem[]> {
+    return this.items.filter((item) => item.orderForeignId === id);
   }
 }

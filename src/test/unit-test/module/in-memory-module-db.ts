@@ -1,5 +1,5 @@
-import { Module } from "@/domain/entities/module/module";
-import { ModuleGateway } from "@/domain/entities/module/module.gateway";
+import { Module } from "@/domain/entities/access-module/module/module";
+import { ModuleGateway } from "@/domain/entities/access-module/module/module.gateway";
 
 export class InMemoryModuleDb implements ModuleGateway {
   private constructor(public readonly items: Module[]) {}

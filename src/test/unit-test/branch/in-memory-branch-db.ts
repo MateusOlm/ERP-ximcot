@@ -1,5 +1,5 @@
-import { Branch } from "@/domain/entities/branch/branch";
-import { BranchGateway } from "@/domain/entities/branch/branch.gateway";
+import { Branch } from "@/domain/entities/company-module/branch/branch";
+import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 
 export class InMemoryBranchDb implements BranchGateway {
   private constructor(public readonly items: Branch[]) {}
@@ -30,6 +30,17 @@ export class InMemoryBranchDb implements BranchGateway {
     const keys = ["id"];
     return this.items.find((item) =>
       values.every((value, index) => (item as any)[keys[index]] === value),
+    )!;
+  }
+
+  async findByCompanyForeignIdAndBranchOrder(
+    companyForeignId: string,
+    branchOrder: string,
+  ): Promise<Branch> {
+    return this.items.find(
+      (item) =>
+        (item as any).companyForeignId === companyForeignId &&
+        item.branchOrder === branchOrder,
     )!;
   }
 }

@@ -1,5 +1,5 @@
-import { Product } from "@/domain/entities/product/product";
-import { ProductGateway } from "@/domain/entities/product/product.gateway";
+import { Product } from "@/domain/entities/product-module/product/product";
+import { ProductGateway } from "@/domain/entities/product-module/product/product.gateway";
 
 export class InMemoryProductDb implements ProductGateway {
   private constructor(public readonly items: Product[]) {}
@@ -14,16 +14,33 @@ export class InMemoryProductDb implements ProductGateway {
   }
 
   async update(product: Product): Promise<Product> {
-    const index = this.items.findIndex(({ code }) => code === product.code);
+    const index = this.items.findIndex(
+      (item) =>
+        item.code === product.code && item.company.id === product.company.id,
+    );
     if (index >= 0) this.items[index] = product;
     return product;
   }
 
-  async list(): Promise<Product[]> {
-    return [...this.items];
+  async list(companyForeignId: string): Promise<Product[]> {
+    return this.items.filter(
+      (product) => product.company.id === companyForeignId,
+    );
   }
 
-  async findByCode(code: string): Promise<Product> {
-    return this.items.find((product) => product.code === code)!;
+  async findById(id: string, companyForeignId?: string): Promise<Product> {
+    return this.items.find(
+      (product) =>
+        product.id === id &&
+        (companyForeignId === undefined || product.company.id === companyForeignId),
+    )!;
+  }
+
+  async findByCode(code: string, companyForeignId?: string): Promise<Product> {
+    return this.items.find(
+      (product) =>
+        product.code === code &&
+        (companyForeignId === undefined || product.company.id === companyForeignId),
+    )!;
   }
 }

@@ -1,5 +1,5 @@
-import { PermissionMethod } from "@/domain/entities/permission-method/permission-method";
-import { PermissionMethodGateway } from "@/domain/entities/permission-method/permission-method.gateway";
+import { PermissionMethod } from "@/domain/entities/access-module/permission-method/permission-method";
+import { PermissionMethodGateway } from "@/domain/entities/access-module/permission-method/permission-method.gateway";
 
 export class InMemoryPermissionMethodDb implements PermissionMethodGateway {
   private constructor(public readonly items: PermissionMethod[]) {}

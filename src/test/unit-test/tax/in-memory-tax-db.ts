@@ -1,5 +1,5 @@
-import { Tax } from "@/domain/entities/tax/tax";
-import { TaxGateway } from "@/domain/entities/tax/tax.gateway";
+import { Tax } from "@/domain/entities/product-module/tax/tax";
+import { TaxGateway } from "@/domain/entities/product-module/tax/tax.gateway";
 
 export class InMemoryTaxDb implements TaxGateway {
   private constructor(public readonly items: Tax[]) {}
@@ -26,7 +26,7 @@ export class InMemoryTaxDb implements TaxGateway {
     return [...this.items];
   }
 
-  async listById(...values: string[]): Promise<Tax> {
+  async findById(...values: string[]): Promise<Tax> {
     const keys = ["id"];
     return this.items.find((item) =>
       values.every((value, index) => (item as any)[keys[index]] === value),

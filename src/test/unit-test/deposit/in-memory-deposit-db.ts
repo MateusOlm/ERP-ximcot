@@ -1,5 +1,5 @@
-import { Deposit } from "@/domain/entities/deposit/deposit";
-import { DepositGateway } from "@/domain/entities/deposit/deposit.gateway";
+import { Deposit } from "@/domain/entities/invoice-module/deposit/deposit";
+import { DepositGateway } from "@/domain/entities/invoice-module/deposit/deposit.gateway";
 
 export class InMemoryDepositDb implements DepositGateway {
   private constructor(public readonly items: Deposit[]) {}
@@ -22,14 +22,15 @@ export class InMemoryDepositDb implements DepositGateway {
     return entity;
   }
 
-  async list(filter?: string): Promise<Deposit[]> {
-    return [...this.items];
+  async list(branchForeignId: string): Promise<Deposit[]> {
+    return this.items.filter((item) => item.branch.id === branchForeignId);
   }
 
-  async findById(...values: string[]): Promise<Deposit> {
-    const keys = ["id"];
-    return this.items.find((item) =>
-      values.every((value, index) => (item as any)[keys[index]] === value),
+  async findById(id: string, branchForeignId?: string): Promise<Deposit> {
+    return this.items.find(
+      (item) =>
+        item.id === id &&
+        (branchForeignId === undefined || item.branch.id === branchForeignId),
     )!;
   }
 }

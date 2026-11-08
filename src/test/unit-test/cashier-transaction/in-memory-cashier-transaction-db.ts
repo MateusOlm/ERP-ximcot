@@ -1,5 +1,5 @@
-import { CashierTransaction } from "@/domain/entities/cashier-transaction/cashier-transaction";
-import { CashierTransactionGateway } from "@/domain/entities/cashier-transaction/cashier-transaction.gateway";
+import { CashierTransaction } from "@/domain/entities/cashier-module/cashier-transaction/cashier-transaction";
+import { CashierTransactionGateway } from "@/domain/entities/cashier-module/cashier-transaction/cashier-transaction.gateway";
 
 export class InMemoryCashierTransactionDb implements CashierTransactionGateway {
   private constructor(public readonly items: CashierTransaction[]) {}

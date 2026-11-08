@@ -5,7 +5,7 @@ import { InMemorySellerDb } from "./in-memory-seller-db";
 describe("create seller usecase test", () => {
   it("should create a new seller", async () => {
     const database = InMemorySellerDb.create();
-    const output = await CreateSellerUsecase.create(database).execute({ name: "Seller A", document: null, email: null, telephone: null });
+    const output = await CreateSellerUsecase.create(database).execute({ name: "Seller A", document: "123", email: null, telephone: null });
 
     expect(output).toMatchObject({ name: "Seller A", isEnable: true });
     expect(database.items).toHaveLength(1);

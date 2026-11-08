@@ -6,9 +6,9 @@ import { InMemoryBranchDb } from "./in-memory-branch-db";
 describe("update branch usecase test", () => {
   it("should update an existing branch", async () => {
     const database = InMemoryBranchDb.create();
-    await CreateBranchUsecase.create(database).execute({ name: "Matriz", branchOrder: "1" });
+    await CreateBranchUsecase.create(database).execute({ name: "Matriz", branchOrder: "1", companyForeignId: "company-1" });
 
-    const output = await UpdateBranchUsecase.create(database).execute({ id: database.items[0].id, name: "Filial", branchOrder: "2" });
+    const output = await UpdateBranchUsecase.create(database).execute({ id: database.items[0].id, name: "Filial", branchOrder: "2", companyForeignId: "company-1" });
 
     expect(output).toMatchObject({ name: "Filial", branchOrder: "2" });
   });

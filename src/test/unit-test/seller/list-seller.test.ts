@@ -6,7 +6,7 @@ import { InMemorySellerDb } from "./in-memory-seller-db";
 describe("list seller usecase test", () => {
   it("should return a seller list", async () => {
     const database = InMemorySellerDb.create();
-    await CreateSeedUsecase.create(database).execute({ name: "Seller A", document: null, email: null, telephone: null });
+    await CreateSeedUsecase.create(database).execute({ name: "Seller A", document: "123", email: null, telephone: null });
 
     const output = await ListUsecase.create(database).execute();
 

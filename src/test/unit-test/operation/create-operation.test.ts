@@ -8,6 +8,7 @@ describe("create operation usecase test", () => {
 
     const output = await CreateOperationUsecase.create(database).execute({
       name: "Venda",
+      isInput: false,
     });
 
     expect(output).toMatchObject({ name: "Venda" });

@@ -1,5 +1,5 @@
-import { Permission } from "@/domain/entities/permission/permission";
-import { PermissionGateway } from "@/domain/entities/permission/permission.gateway";
+import { Permission } from "@/domain/entities/access-module/permission/permission";
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 
 export class InMemoryPermissionDb implements PermissionGateway {
   private constructor(public readonly items: Permission[]) {}
@@ -14,9 +14,11 @@ export class InMemoryPermissionDb implements PermissionGateway {
   }
 
   async update(entity: Permission): Promise<Permission> {
-    const keys = ["userForeignId","moduleForeignId","permissionMethodForeignId"];
-    const index = this.items.findIndex((item) =>
-      keys.every((key) => (item as any)[key] === (entity as any)[key]),
+    const index = this.items.findIndex(
+      (item) =>
+        item.userForeignId === entity.userForeignId &&
+        item.module.id === entity.module.id &&
+        item.permissionMethod.id === entity.permissionMethod.id,
     );
     if (index >= 0) this.items[index] = entity;
     return entity;
@@ -26,10 +28,12 @@ export class InMemoryPermissionDb implements PermissionGateway {
     return [...this.items];
   }
 
-  async findById(...values: string[]): Promise<Permission> {
-    const keys = ["userForeignId","moduleForeignId","permissionMethodForeignId"];
-    return this.items.find((item) =>
-      values.every((value, index) => (item as any)[keys[index]] === value),
+  async findByForeignIds(...values: string[]): Promise<Permission> {
+    return this.items.find(
+      (item) =>
+        item.userForeignId === values[0] &&
+        item.module.id === values[1] &&
+        item.permissionMethod.id === values[2],
     )!;
   }
 }

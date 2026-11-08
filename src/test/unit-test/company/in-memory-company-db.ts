@@ -1,5 +1,5 @@
-import { Company } from "@/domain/entities/company/company";
-import { CompanyGateway } from "@/domain/entities/company/company.gateway";
+import { Company } from "@/domain/entities/company-module/company/company";
+import { CompanyGateway } from "@/domain/entities/company-module/company/company.gateway";
 
 export class InMemoryCompanyDb implements CompanyGateway {
   private constructor(public readonly items: Company[]) {}
@@ -31,5 +31,9 @@ export class InMemoryCompanyDb implements CompanyGateway {
     return this.items.find((item) =>
       values.every((value, index) => (item as any)[keys[index]] === value),
     )!;
+  }
+
+  async findByRoot(root: string): Promise<Company> {
+    return this.items.find((item) => item.root === root)!;
   }
 }

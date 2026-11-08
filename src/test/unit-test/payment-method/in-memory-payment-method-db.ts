@@ -1,5 +1,5 @@
-import { PaymentMethod } from "@/domain/entities/payment-method/payment-method";
-import { PaymentMethodGateway } from "@/domain/entities/payment-method/payment-method.gateway";
+import { PaymentMethod } from "@/domain/entities/cashier-module/payment-method/payment-method";
+import { PaymentMethodGateway } from "@/domain/entities/cashier-module/payment-method/payment-method.gateway";
 
 export class InMemoryPaymentMethodDb implements PaymentMethodGateway {
   private constructor(public readonly items: PaymentMethod[]) {}

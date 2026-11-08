@@ -1,5 +1,5 @@
-import { Operation } from "@/domain/entities/operation/operation";
-import { OperationGateway } from "@/domain/entities/operation/operation.gateway";
+import { Operation } from "@/domain/entities/invoice-module/operation/operation";
+import { OperationGateway } from "@/domain/entities/invoice-module/operation/operation.gateway";
 
 export class InMemoryOperationDb implements OperationGateway {
   private constructor(public readonly items: Operation[]) {}

@@ -8,7 +8,7 @@ describe("update permission-method usecase test", () => {
     const database = InMemoryPermissionMethodDb.create();
     await CreateSeedUsecase.create(database).execute({ method: "read" });
 
-    const output = await UpdateUsecase.create(database).execute({ method: "write" });
+    const output = await UpdateUsecase.create(database).execute({ id: database.items[0].id, method: "write" });
 
     expect(output).toMatchObject({ method: "write" });
   });

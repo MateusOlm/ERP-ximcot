@@ -1,5 +1,5 @@
-import { Payment } from "@/domain/entities/payment/payment";
-import { PaymentGateway } from "@/domain/entities/payment/payment.gateway";
+import { Payment } from "@/domain/entities/cashier-module/payment/payment";
+import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment.gateway";
 
 export class InMemoryPaymentDb implements PaymentGateway {
   private constructor(public readonly items: Payment[]) {}
@@ -22,14 +22,11 @@ export class InMemoryPaymentDb implements PaymentGateway {
     return entity;
   }
 
-  async list(filter?: string): Promise<Payment[]> {
-    return [...this.items];
+  async list(branchForeignId: string): Promise<Payment[]> {
+    return this.items.filter((item) => item.branch.id === branchForeignId);
   }
 
-  async findById(...values: string[]): Promise<Payment> {
-    const keys = ["id"];
-    return this.items.find((item) =>
-      values.every((value, index) => (item as any)[keys[index]] === value),
-    )!;
+  async findById(id: string): Promise<Payment> {
+    return this.items.find((item) => item.id === id)!;
   }
 }

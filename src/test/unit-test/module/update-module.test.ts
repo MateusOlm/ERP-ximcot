@@ -8,7 +8,7 @@ describe("update module usecase test", () => {
     const database = InMemoryModuleDb.create();
     await CreateSeedUsecase.create(database).execute({ applicationModule: "sales" });
 
-    const output = await UpdateUsecase.create(database).execute({ applicationModule: "purchases" });
+    const output = await UpdateUsecase.create(database).execute({ id: database.items[0].id, applicationModule: "purchases" });
 
     expect(output).toMatchObject({ applicationModule: "purchases" });
   });

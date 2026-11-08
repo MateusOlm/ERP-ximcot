@@ -6,7 +6,7 @@ import { InMemoryTaxDb } from "./in-memory-tax-db";
 describe("find tax usecase test", () => {
   it("should find a tax", async () => {
     const database = InMemoryTaxDb.create();
-    await CreateSeedUsecase.create(database).execute({ aliquotaIcms: 18, aliquotaIpi: 5, icms: 180, ipi: 50 });
+    await CreateSeedUsecase.create(database).execute({ aliquotaIcms: 18, aliquotaIpi: 5, productOrigin: "national", taxConfiguration: "standard" });
 
     const output = await FindUsecase.create(database).execute({ id: database.items[0].id });
 

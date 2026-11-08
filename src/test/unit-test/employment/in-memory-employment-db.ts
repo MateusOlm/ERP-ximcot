@@ -1,5 +1,5 @@
-import { Employment } from "@/domain/entities/employment/employment";
-import { EmploymentGateway } from "@/domain/entities/employment/employment.gateway";
+import { Employment } from "@/domain/entities/company-module/employment/employment";
+import { EmploymentGateway } from "@/domain/entities/company-module/employment/employment.gateway";
 
 export class InMemoryEmploymentDb implements EmploymentGateway {
   private constructor(public readonly items: Employment[]) {}
@@ -28,10 +28,14 @@ export class InMemoryEmploymentDb implements EmploymentGateway {
       : this.items.filter((item) => (item as any)["userForeignId"] === filter);
   }
 
-  async findById(...values: string[]): Promise<Employment> {
-    const keys = ["userForeignId","companyForeignId"];
-    return this.items.find((item) =>
-      values.every((value, index) => (item as any)[keys[index]] === value),
+  async findByUserForeignIdAndCompanyForeignId(
+    userForeignId: string,
+    companyForeignId: string,
+  ): Promise<Employment> {
+    return this.items.find(
+      (item) =>
+        item.userForeignId === userForeignId &&
+        (item as any).companyForeignId === companyForeignId,
     )!;
   }
 }

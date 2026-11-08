@@ -1,5 +1,5 @@
-import { TransactionMethod } from "@/domain/entities/transaction-method/transaction-method";
-import { TransactionMethodGateway } from "@/domain/entities/transaction-method/transaction-method.gateway";
+import { TransactionMethod } from "@/domain/entities/cashier-module/transaction-method/transaction-method";
+import { TransactionMethodGateway } from "@/domain/entities/cashier-module/transaction-method/transaction-method.gateway";
 
 export class InMemoryTransactionMethodDb implements TransactionMethodGateway {
   private constructor(public readonly items: TransactionMethod[]) {}

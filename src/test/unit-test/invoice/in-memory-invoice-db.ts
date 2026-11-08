@@ -1,5 +1,5 @@
-import { Invoice } from "@/domain/entities/invoice/invoice";
-import { InvoiceGateway } from "@/domain/entities/invoice/invoice.gateway";
+import { Invoice } from "@/domain/entities/invoice-module/invoice/invoice";
+import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
 
 export class InMemoryInvoiceDb implements InvoiceGateway {
   private constructor(public readonly items: Invoice[]) {}
@@ -31,5 +31,11 @@ export class InMemoryInvoiceDb implements InvoiceGateway {
     return this.items.find((item) =>
       values.every((value, index) => (item as any)[keys[index]] === value),
     )!;
+  }
+
+  async findLastOrderNumberByBranch(branchForeignId: string): Promise<number> {
+    return this.items
+      .filter((item) => item.branch.id === branchForeignId)
+      .reduce((last, item) => Math.max(last, item.invoiceNumber), 0);
   }
 }

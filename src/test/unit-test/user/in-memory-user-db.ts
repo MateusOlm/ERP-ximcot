@@ -1,5 +1,5 @@
-import { User } from "@/domain/entities/user/user";
-import { UserGateway } from "@/domain/entities/user/user.gateway";
+import { User } from "@/domain/entities/access-module/user/user";
+import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 
 export class InMemoryUserDb implements UserGateway {
   private constructor(public readonly items: User[]) {}

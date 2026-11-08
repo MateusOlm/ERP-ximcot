@@ -1,5 +1,5 @@
-import { CashierSession } from "@/domain/entities/cashier-session/cashier-session";
-import { CashierSessionGateway } from "@/domain/entities/cashier-session/cashier-session.gateway";
+import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
+import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 
 export class InMemoryCashierSessionDb implements CashierSessionGateway {
   private constructor(public readonly items: CashierSession[]) {}
@@ -22,14 +22,32 @@ export class InMemoryCashierSessionDb implements CashierSessionGateway {
     return entity;
   }
 
-  async list(filter?: string): Promise<CashierSession[]> {
-    return [...this.items];
+  async list(branchForeignId: string): Promise<CashierSession[]> {
+    return this.items.filter((item) => item.branch.id === branchForeignId);
   }
 
-  async findById(...values: string[]): Promise<CashierSession> {
-    const keys = ["id"];
-    return this.items.find((item) =>
-      values.every((value, index) => (item as any)[keys[index]] === value),
+  async findById(
+    id: string,
+    branchForeignId: string,
+    userForeignId: string,
+  ): Promise<CashierSession> {
+    return this.items.find(
+      (item) =>
+        item.id === id &&
+        item.branch.id === branchForeignId &&
+        item.user.id === userForeignId,
     )!;
+  }
+
+  async findLastCashierByUsername(
+    userForeignId: string,
+    branchForeignId: string,
+  ): Promise<CashierSession> {
+    return [...this.items]
+      .reverse()
+      .find(
+        (item) =>
+          item.user.id === userForeignId && item.branch.id === branchForeignId,
+      )!;
   }
 }
