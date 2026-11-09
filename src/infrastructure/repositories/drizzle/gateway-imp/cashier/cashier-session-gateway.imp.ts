@@ -1,0 +1,69 @@
+import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
+import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
+import { eq } from "drizzle-orm";
+import { DrizzleDB } from "../../drizzle";
+import { cashierSessionsTable } from "../../schema/cashier-session.schema";
+import { CashierSessionQueryProps, mapCashierSession } from "./cashier-mapper";
+
+type QueryProps = CashierSessionQueryProps;
+
+const cashierSessionWith = {
+  branch: { with: { company: true } },
+  user: {
+    with: {
+      permissions: { with: { module: true, permissionMethod: true } },
+      employments: { with: { company: true } },
+    },
+  },
+  cashierTransactions: { with: { transactionType: true } },
+  payments: {
+    with: {
+      paymentItems: { with: { paymentMethod: true } },
+      bankAccount: { with: { branch: { with: { company: true } } } },
+      branch: { with: { company: true } },
+    },
+  },
+} as const;
+
+export class CashierSessionRepositoryDrizzle implements CashierSessionGateway {
+  private constructor(private readonly drizzle: DrizzleDB) {}
+  public static create(drizzle: DrizzleDB) { return new CashierSessionRepositoryDrizzle(drizzle); }
+  async save(entity: CashierSession): Promise<CashierSession> {
+    await this.drizzle.insert(cashierSessionsTable).values({
+      id: entity.id,
+      openInstant: entity.openInstant,
+      closeInstant: entity.closeInstant,
+      money: entity.money,
+      branchForeignId: entity.branch.id,
+      userForeignId: entity.user.id,
+    });
+    return entity;
+  }
+  async update(entity: CashierSession): Promise<CashierSession> {
+    await this.drizzle.update(cashierSessionsTable).set({
+      openInstant: entity.openInstant,
+      closeInstant: entity.closeInstant,
+      money: entity.money,
+      branchForeignId: entity.branch.id,
+      userForeignId: entity.user.id,
+    }).where(eq(cashierSessionsTable.id, entity.id));
+    return entity;
+  }
+  async list(branchForeignId: string): Promise<CashierSession[]> {
+    const query = await this.drizzle.query.cashierSessionsTable.findMany({ where: { branchForeignId }, with: cashierSessionWith });
+    return query.map((item) => this.presentOutput(item));
+  }
+  async findById(id: string, branchForeignId: string, userForeignId: string): Promise<CashierSession> {
+    const query = await this.drizzle.query.cashierSessionsTable.findFirst({ where: { id, branchForeignId, userForeignId }, with: cashierSessionWith });
+    return this.presentOutput(query);
+  }
+  async findLastCashierByUsername(userForeignId: string, branchForeignId: string): Promise<CashierSession> {
+    const query = await this.drizzle.query.cashierSessionsTable.findMany({ where: { userForeignId, branchForeignId }, with: cashierSessionWith });
+    const last = query.sort((left, right) => right.openInstant.localeCompare(left.openInstant))[0];
+    return this.presentOutput(last);
+  }
+  private presentOutput(query: QueryProps | undefined): CashierSession {
+    if (!query) return query as never;
+    return mapCashierSession(query);
+  }
+}
