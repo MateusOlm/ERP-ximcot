@@ -1,4 +1,4 @@
-import { defineRelations } from "drizzle-orm";
+import { defineRelationsPart as defineRelations } from "drizzle-orm";
 import { char, pgTable, varchar } from "drizzle-orm/pg-core";
 import { permissionsTable } from "./permission.schema";
 import { employmentsTable } from "./employment.schema";
@@ -12,17 +12,17 @@ export const usersTable = pgTable("users", {
   password: varchar({ length: 255 }).notNull(),
 });
 
-export const usersRelations = defineRelations(
+export const usersRelations = () => defineRelations(
   { usersTable, permissionsTable, employmentsTable },
   (relation) => ({
     usersTable: {
       permissions: relation.many.permissionsTable({
-        from: relation.permissionsTable.userForeignId,
-        to: relation.usersTable.id,
+        from: relation.usersTable.id,
+        to: relation.permissionsTable.userForeignId,
       }),
       employments: relation.many.employmentsTable({
-        from: relation.employmentsTable.userForeignId,
-        to: relation.usersTable.id,
+        from: relation.usersTable.id,
+        to: relation.employmentsTable.userForeignId,
       }),
     },
   }),

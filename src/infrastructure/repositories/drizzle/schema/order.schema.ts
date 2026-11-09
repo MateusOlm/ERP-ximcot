@@ -1,10 +1,11 @@
-import { defineRelations } from "drizzle-orm";
+import { defineRelationsPart as defineRelations } from "drizzle-orm";
 import { char, integer, pgTable } from "drizzle-orm/pg-core";
 import { branchesTable } from "./branch.schema";
 import { invoicesTable } from "./invoice.schema";
 import { operationsTable } from "./operation.schema";
 import { partnersTable } from "./partner.schema";
 import { sellersTable } from "./seller.schema";
+import { orderItemsTable } from "./order-item.schema";
 
 export const ordersTable = pgTable("orders", {
   id: char({ length: 32 }).primaryKey(),
@@ -23,7 +24,7 @@ export const ordersTable = pgTable("orders", {
     .references(() => branchesTable.id),
 });
 
-export const ordersRelations = defineRelations(
+export const ordersRelations = () => defineRelations(
   {
     ordersTable,
     invoicesTable,
@@ -31,6 +32,7 @@ export const ordersRelations = defineRelations(
     partnersTable,
     operationsTable,
     branchesTable,
+    orderItemsTable,
   },
   (relation) => ({
     ordersTable: {
@@ -49,6 +51,14 @@ export const ordersRelations = defineRelations(
       branch: relation.one.branchesTable({
         from: relation.ordersTable.branchForeignId,
         to: relation.branchesTable.id,
+      }),
+      invoice: relation.one.invoicesTable({
+        from: relation.ordersTable.id,
+        to: relation.invoicesTable.orderForeignId,
+      }),
+      orderItems: relation.many.orderItemsTable({
+        from: relation.ordersTable.id,
+        to: relation.orderItemsTable.orderForeignId,
       }),
     },
   }),

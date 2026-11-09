@@ -1,4 +1,4 @@
-import { defineRelations } from "drizzle-orm";
+import { defineRelationsPart as defineRelations } from "drizzle-orm";
 import { char, pgTable, real, varchar } from "drizzle-orm/pg-core";
 import { paymentMethodsTable } from "./payment-method.schema";
 import { paymentsTable } from "./payment.schema";
@@ -16,7 +16,7 @@ export const paymentItemsTable = pgTable("payment_items", {
     .references(() => paymentMethodsTable.id),
 });
 
-export const paymentItemsRelations = defineRelations(
+export const paymentItemsRelations = () => defineRelations(
   { paymentItemsTable, paymentsTable, paymentMethodsTable },
   (relation) => ({
     paymentItemsTable: {

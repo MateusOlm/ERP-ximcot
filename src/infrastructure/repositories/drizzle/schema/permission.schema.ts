@@ -1,4 +1,4 @@
-import { defineRelations } from "drizzle-orm";
+import { defineRelationsPart as defineRelations } from "drizzle-orm";
 import { boolean, char, pgTable, primaryKey } from "drizzle-orm/pg-core";
 import { modulesTable } from "./module.schema";
 import { permissionMethodsTable } from "./permission-method.schema";
@@ -29,7 +29,7 @@ export const permissionsTable = pgTable(
   ],
 );
 
-export const permissionsRelations = defineRelations(
+export const permissionsRelations = () => defineRelations(
   { permissionsTable, usersTable, modulesTable, permissionMethodsTable },
   (relation) => ({
     permissionsTable: {

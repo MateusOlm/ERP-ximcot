@@ -1,4 +1,4 @@
-import { defineRelations } from "drizzle-orm";
+import { defineRelationsPart as defineRelations } from "drizzle-orm";
 import { boolean, char, pgTable, varchar } from "drizzle-orm/pg-core";
 import { partnerItemsTable } from "./partner-item.schema";
 
@@ -20,13 +20,13 @@ export const partnersTable = pgTable("partners", {
   isEnable: boolean().notNull(),
 });
 
-export const partnersRelations = defineRelations(
+export const partnersRelations = () => defineRelations(
   { partnersTable, partnerItemsTable },
   (relation) => ({
     partnersTable: {
       partnerItems: relation.many.partnerItemsTable({
-        from: relation.partnerItemsTable.partnerForeignId,
-        to: relation.partnersTable.id,
+        from: relation.partnersTable.id,
+        to: relation.partnerItemsTable.partnerForeignId,
       }),
     },
   }),

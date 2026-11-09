@@ -1,4 +1,4 @@
-import { defineRelations } from "drizzle-orm";
+import { defineRelationsPart as defineRelations } from "drizzle-orm";
 import { char, pgTable, real, varchar } from "drizzle-orm/pg-core";
 import { bankAccountsTable } from "./bank-account.schema";
 import { branchesTable } from "./branch.schema";
@@ -24,7 +24,7 @@ export const paymentsTable = pgTable("payments", {
     .references(() => branchesTable.id),
 });
 
-export const paymentsRelations = defineRelations(
+export const paymentsRelations = () => defineRelations(
   {
     paymentsTable,
     cashierSessionsTable,
@@ -40,8 +40,8 @@ export const paymentsRelations = defineRelations(
         to: relation.cashierSessionsTable.id,
       }),
       paymentItems: relation.many.paymentItemsTable({
-        from: relation.paymentItemsTable.paymentForeignId,
-        to: relation.paymentsTable.id,
+        from: relation.paymentsTable.id,
+        to: relation.paymentItemsTable.paymentForeignId,
       }),
       bankAccount: relation.one.bankAccountsTable({
         from: relation.paymentsTable.bankAccountForeignId,

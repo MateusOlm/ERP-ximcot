@@ -1,4 +1,4 @@
-import { defineRelations } from "drizzle-orm";
+import { defineRelationsPart as defineRelations } from "drizzle-orm";
 import { boolean, char, pgTable, varchar } from "drizzle-orm/pg-core";
 import { companiesTable } from "./company.schema";
 import { partnersTable } from "./partner.schema";
@@ -28,7 +28,7 @@ export const productsTable = pgTable("products", {
     .references(() => companiesTable.id),
 });
 
-export const productsRelations = defineRelations(
+export const productsRelations = () => defineRelations(
   {
     productsTable,
     partnersTable,
