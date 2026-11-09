@@ -1,8 +1,8 @@
-import { productModuleName } from "@/infrastructure/repositories/drizzle/gateway-imp/product/module-name";
 import { Company } from "@/domain/entities/company-module/company/company";
 import { Manufactor } from "@/domain/entities/partner-module/partner/manufactor/manufactor";
 import { ProductType } from "@/domain/entities/product-module/product-type/product-type";
 import { Tax } from "@/domain/entities/product-module/tax/tax";
+import { productModuleName } from "../module-name";
 
 export type ProductProps = {
   id: string;

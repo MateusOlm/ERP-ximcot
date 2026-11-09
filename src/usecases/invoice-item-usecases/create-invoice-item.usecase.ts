@@ -93,13 +93,23 @@ export class CreateInvoiceItemUsecase implements Usecase<
     depositForeignId,
     productForeignId,
   }: CreateInvoiceItemInputDto): Promise<CreateInvoiceItemOutputDto> {
-    const [existInvoce, deposit, product] = await Promise.all([
-      this.invoiceGateway.findById(invoiceForeignId),
-      this.depositGateway.findById(depositForeignId),
-      this.productGateway.findById(productForeignId),
+    const existInvoce = await this.invoiceGateway.findById(invoiceForeignId);
+
+    if (!existInvoce) {
+      throw new ResourceNotFoundError(
+        "Not found a invoice or a desposit or a product with submitted id",
+      );
+    }
+
+    const [deposit, product] = await Promise.all([
+      this.depositGateway.findById(depositForeignId, existInvoce.branch?.id),
+      this.productGateway.findById(
+        productForeignId,
+        existInvoce.branch?.company?.id!,
+      ),
     ]);
 
-    if (!existInvoce || !deposit || !product) {
+    if (!deposit || !product) {
       throw new ResourceNotFoundError(
         "Not found a invoice or a desposit or a product with submitted id",
       );

@@ -83,13 +83,23 @@ export class UpdateOrderItemUsecase implements Usecase<
     productCode,
     branchForeignId,
   }: UpdateOrderItemInputDTO): Promise<UpdateOrderItemOutputDTO> {
-    const [existOrderItem, product, order] = await Promise.all([
+    const [existOrderItem, order] = await Promise.all([
       this.orderItemGateway.findById(id),
-      this.productGateway.findByCode(productCode),
       this.orderGateway.findById(orderForeignId, branchForeignId),
     ]);
 
-    if (!existOrderItem || !product || !order) {
+    if (!existOrderItem || !order) {
+      throw new ResourceNotFoundError(
+        "Not found a order item or a product or a order with submitted id",
+      );
+    }
+
+    const product = await this.productGateway.findByCode(
+      productCode,
+      order.branch?.company?.id!,
+    );
+
+    if (!product) {
       throw new ResourceNotFoundError(
         "Not found a order item or a product or a order with submitted id",
       );

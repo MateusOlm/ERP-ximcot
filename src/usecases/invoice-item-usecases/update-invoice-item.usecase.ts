@@ -95,14 +95,26 @@ export class UpdateInvoiceItemUsecase implements Usecase<
     depositForeignId,
     productForeignId,
   }: UpdateInvoiceItemInputDto): Promise<UpdateInvoiceItemOutputDto> {
-    const [existInvoiceItem, existInvoice, deposit, product] = await Promise.all([
+    const [existInvoiceItem, existInvoice] = await Promise.all([
       this.invoiceItemGateway.findById(id),
       this.invoiceGateway.findById(invoiceForeignId),
-      this.depositGateway.findById(depositForeignId),
-      this.productGateway.findById(productForeignId),
     ]);
 
-    if (!existInvoiceItem || !existInvoice || !deposit || !product) {
+    if (!existInvoiceItem || !existInvoice) {
+      throw new ResourceNotFoundError(
+        "Not found a invoice item or a invoice or a deposit or a product with submitted id",
+      );
+    }
+
+    const [deposit, product] = await Promise.all([
+      this.depositGateway.findById(depositForeignId, existInvoice.branch?.id),
+      this.productGateway.findById(
+        productForeignId,
+        existInvoice.branch?.company?.id!,
+      ),
+    ]);
+
+    if (!deposit || !product) {
       throw new ResourceNotFoundError(
         "Not found a invoice item or a invoice or a deposit or a product with submitted id",
       );

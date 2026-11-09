@@ -82,12 +82,23 @@ export class CreateOrderItemUsecase implements Usecase<
     productCode,
     branchForeignId,
   }: CreateOrderItemInputDTO): Promise<CreateOrderItemOutputDTO> {
-    const [product, order] = await Promise.all([
-      this.productGateway.findByCode(productCode),
-      this.orderGateway.findById(orderForeignId, branchForeignId),
-    ]);
+    const order = await this.orderGateway.findById(
+      orderForeignId,
+      branchForeignId,
+    );
 
-    if (!product || !order) {
+    if (!order) {
+      throw new ResourceNotFoundError(
+        "Not found a product or a order with submitted code or id",
+      );
+    }
+
+    const product = await this.productGateway.findByCode(
+      productCode,
+      order.branch?.company?.id!,
+    );
+
+    if (!product) {
       throw new ResourceNotFoundError(
         "Not found a product or a order with submitted code or id",
       );
