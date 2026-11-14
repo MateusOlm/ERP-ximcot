@@ -60,16 +60,16 @@ describe("cashier session use cases", () => {
     database = InMemoryCashierSessionDb.create([session]);
 
     await expect(
-      FindCashierSessionByIdUsecase.create(database).execute({
+      FindCashierSessionByIdUsecase.create(database, userGateway).execute({
         id: session.id,
         branchForeignId: branch.id,
-        userForeignId: user.id,
+        username: user.username,
       }),
     ).resolves.toMatchObject({ id: session.id, money: 100 });
 
     await expect(
-      FindLastCashierSessionByUserForeignIdUsecase.create(database).execute({
-        userForeignId: user.id,
+      FindLastCashierSessionByUserForeignIdUsecase.create(database, userGateway).execute({
+        username: user.username,
         branchForeignId: branch.id,
       }),
     ).resolves.toMatchObject({ id: session.id, closeInstant: "2026-01-02" });
