@@ -10,8 +10,12 @@ export class ApiFastify implements Api {
   private app: FastifyInstance;
 
   private constructor() {
+    const secret = process.env.API_KEY;
+    if (!secret) {
+      throw new Error("API_KEY is required to start the API");
+    }
     this.app = Fastify();
-    this.app.register(fastifyJwt);
+    this.app.register(fastifyJwt, { secret });
     this.app.register(fastifyCookie);
     this.app.register(fastifySwagger, {
       openapi: {
@@ -32,7 +36,7 @@ export class ApiFastify implements Api {
         },
       },
     });
-    
+
     this.app.register(fastifySwaggerUi, {
       routePrefix: "/docs",
     });
@@ -43,33 +47,86 @@ export class ApiFastify implements Api {
   }
 
   addRoutes(routes: Route[], policy: Policy) {
-    this.app.register(async () => {
-      if (policy == "AUTHENTICATED") {
-        
-      }
+    routes.forEach((route) => {
+      this.app.register(async (app) => {
+        if (policy == "AUTHENTICATED") {
+          app.addHook("preHandler", async (request, reply) => {
+            try {
+              const userToken = request.cookies.token;
+              const branchToken = request.headers.company as string;
+              if (!userToken || !branchToken) {
+                return reply.status(401).send({ message: "Invalid authentication token" });
+              }
+              const user = this.app.jwt.verify<{ username?: unknown }>(
+                userToken,
+              );
+              const branch = this.app.jwt.verify<{
+                id?: unknown;
+                company?: unknown;
+                compay?: unknown;
+              }>(branchToken);
+              const companyId = branch.company ?? branch.compay;
+              request.body = {
+                ...(request.body && typeof request.body === "object"
+                  ? request.body
+                  : {}),
+                auth: {
+                  username: user.username,
+                  branchId: branch.id,
+                  companyId,
+                },
+              };
+            } catch {
+              return reply
+                .status(401)
+                .send({ message: "Invalid authentication token" });
+            }
+          });
+        }
 
-      if (policy == "USERAUTHENTICATED") {
-        
-      }
-      
-      routes.map((route) => {
+        if (policy == "USERAUTHENTICATED") {
+          app.addHook("preHandler", async (request, reply) => {
+            try {
+              const userToken = request.cookies.token;
+              if (!userToken) {
+                return reply.status(401).send({ message: "Invalid authentication token" });
+              }
+              const user = this.app.jwt.verify<{ username?: unknown }>(
+                userToken,
+              );
+              request.body = {
+                ...(request.body && typeof request.body === "object"
+                  ? request.body
+                  : {}),
+                auth: { username: user.username },
+              };
+            } catch {
+              return reply
+                .status(401)
+                .send({ message: "Invalid authentication token" });
+            }
+          });
+        }
+
         const path = route.getPath();
         const method = route.getMethod();
         const handler = route.getHandler();
         const docs = route.getDocs();
 
-        this.app[method](path, docs, handler);
+        app.route({ method, url: path, schema: docs, handler });
       });
     });
   }
 
   start(port: number): void {
     this.app.listen({ port }, (err) => {
+      if (err) {
+        console.error(err);
+        process.exitCode = 1;
+        return;
+      }
       console.log("Server running on port: ", port);
       this.listRoutes();
-      if (err) {
-        this.app.log.error(err);
-      }
     });
   }
 

@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { ListCashierSessionUsecase, ListCashierSessionInputDto } from "@/usecases/cashier-session-usecases/list-cashier-session.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -7,7 +7,8 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type GetCashierSessionsRouteProps = {
-  Querystring: ListCashierSessionInputDto;
+  Body: { auth: RequestAuth };
+  Querystring: Omit<ListCashierSessionInputDto, "branchForeignId">;
 } & RouteGenericInterface;
 
 export class GetCashierSessionsRoute implements Route<GetCashierSessionsRouteProps> {
@@ -24,7 +25,7 @@ export class GetCashierSessionsRoute implements Route<GetCashierSessionsRoutePro
   getHandler(): TypedRouteHandler<GetCashierSessionsRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.query });
+        const usecaseResponse = await this.usecase.execute({ ...(request.query as object), branchForeignId: request.body.auth.branchId });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -63,12 +64,8 @@ export class GetCashierSessionsRoute implements Route<GetCashierSessionsRoutePro
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "branchForeignId": {
-            "type": "string"
-          }
         },
         "required": [
-          "branchForeignId"
         ]
       },
       "response": {

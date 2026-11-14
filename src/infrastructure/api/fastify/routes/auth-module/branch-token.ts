@@ -1,32 +1,42 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, TypedRouteHandler } from "../route";
-import { FindCompanyByIdInputDto, FindCompanyByIdUsecase } from "@/usecases/company-usecases/find-company-by-id.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
+import {
+  FindBranchByIdInputDto,
+  FindBranchByIdUsecase,
+} from "@/usecases/branch-usecases/find-branch-by-id.usecase";
 
-type CompanyTokenRouteProps = {
-  Body: FindCompanyByIdInputDto;
+type BranchTokenRouteProps = {
+  Body: FindBranchByIdInputDto;
 } & RouteGenericInterface;
 
-export class CompanyTokenRoute implements Route<CompanyTokenRouteProps> {
+export class BranchTokenRoute implements Route<BranchTokenRouteProps> {
   private constructor(
     private readonly path: string,
     private readonly method: HttpMethod,
-    private readonly findCompanyByIdUsecase: FindCompanyByIdUsecase,
+    private readonly findBranchByIdUsecase: FindBranchByIdUsecase,
   ) {}
 
-  public static create(findCompanyByIdUsecase: FindCompanyByIdUsecase) {
-    return new CompanyTokenRoute("/company-token", HttpMethod.POST, findCompanyByIdUsecase);
+  public static create(findBranchByIdUsecase: FindBranchByIdUsecase) {
+    return new BranchTokenRoute(
+      "/branch-token",
+      HttpMethod.POST,
+      findBranchByIdUsecase,
+    );
   }
 
-  getHandler(): TypedRouteHandler<CompanyTokenRouteProps> {
+  getHandler(): TypedRouteHandler<BranchTokenRouteProps> {
     return async (request, reply) => {
       try {
         const { id } = request.body;
-        const company = await this.findCompanyByIdUsecase.execute({ id });
-        const token = await reply.jwtSign({ id: company.id, name: company.name }, { expiresIn: "8h" });
+        const branch = await this.findBranchByIdUsecase.execute({ id });
+        const token = await reply.jwtSign(
+          { id: branch.id, name: branch.name, compay: branch.companyForeignId },
+          { expiresIn: "8h" },
+        );
         return reply.status(200).send({ token });
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -38,7 +48,10 @@ export class CompanyTokenRoute implements Route<CompanyTokenRouteProps> {
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -47,12 +60,16 @@ export class CompanyTokenRoute implements Route<CompanyTokenRouteProps> {
     };
   }
 
-  getPath(): string { return this.path; }
-  getMethod(): HttpMethod { return this.method; }
+  getPath(): string {
+    return this.path;
+  }
+  getMethod(): HttpMethod {
+    return this.method;
+  }
   getDocs(): FastifySchema {
     return {
       tags: ["auth"],
-      summary: "Emitir token da empresa",
+      summary: "Emitir token da filial",
       body: {
         type: "object",
         additionalProperties: false,
@@ -60,11 +77,31 @@ export class CompanyTokenRoute implements Route<CompanyTokenRouteProps> {
         properties: { id: { type: "string", minLength: 1 } },
       },
       response: {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         200: {
           type: "object",
           required: ["token"],
@@ -74,6 +111,3 @@ export class CompanyTokenRoute implements Route<CompanyTokenRouteProps> {
     };
   }
 }
-
-// Preserve imports using the original misspelled name.
-export { CompanyTokenRoute as CompayTokenRoute };

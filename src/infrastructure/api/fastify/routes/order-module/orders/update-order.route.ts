@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { UpdateOrderUsecase, UpdateOrderInputDTO } from "@/usecases/order-usecases/update-order.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -8,7 +8,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 
 type UpdateOrderRouteProps = {
   Params: Pick<UpdateOrderInputDTO, "id">;
-  Body: Omit<UpdateOrderInputDTO, "id">;
+  Body: { auth: RequestAuth } & Omit<UpdateOrderInputDTO, "id" | "branchForeignId">;
 } & RouteGenericInterface;
 
 export class UpdateOrderRoute implements Route<UpdateOrderRouteProps> {
@@ -25,7 +25,7 @@ export class UpdateOrderRoute implements Route<UpdateOrderRouteProps> {
   getHandler(): TypedRouteHandler<UpdateOrderRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params });
+        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params, branchForeignId: request.body.auth.branchId });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -87,17 +87,13 @@ export class UpdateOrderRoute implements Route<UpdateOrderRouteProps> {
           },
           "operationForeignId": {
             "type": "string"
-          },
-          "branchForeignId": {
-            "type": "string"
           }
         },
         "required": [
           "invoiceForeignId",
           "sellerForeignId",
           "clientForeignId",
-          "operationForeignId",
-          "branchForeignId"
+          "operationForeignId"
         ]
       },
       "response": {

@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { UpdateDepositUsecase, UpdateDepositInputDto } from "@/usecases/deposit-usecases/update-deposit.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -8,7 +8,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 
 type UpdateDepositRouteProps = {
   Params: Pick<UpdateDepositInputDto, "id">;
-  Body: Omit<UpdateDepositInputDto, "id">;
+  Body: { auth: RequestAuth } & Omit<UpdateDepositInputDto, "id" | "branchForeignId">;
 } & RouteGenericInterface;
 
 export class UpdateDepositRoute implements Route<UpdateDepositRouteProps> {
@@ -25,7 +25,7 @@ export class UpdateDepositRoute implements Route<UpdateDepositRouteProps> {
   getHandler(): TypedRouteHandler<UpdateDepositRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params });
+        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params, branchForeignId: request.body.auth.branchId });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -78,14 +78,10 @@ export class UpdateDepositRoute implements Route<UpdateDepositRouteProps> {
         "properties": {
           "name": {
             "type": "string"
-          },
-          "branchForeignId": {
-            "type": "string"
           }
         },
         "required": [
-          "name",
-          "branchForeignId"
+          "name"
         ]
       },
       "response": {

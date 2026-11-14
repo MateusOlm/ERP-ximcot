@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { CreateProductUsecase, CreateProductInputDto } from "@/usecases/product-usecases/create-product.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -7,7 +7,7 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type CreateProductRouteProps = {
-  Body: CreateProductInputDto;
+  Body: { auth: RequestAuth } & Omit<CreateProductInputDto, "companyForeignId">;
 } & RouteGenericInterface;
 
 export class CreateProductRoute implements Route<CreateProductRouteProps> {
@@ -24,7 +24,7 @@ export class CreateProductRoute implements Route<CreateProductRouteProps> {
   getHandler(): TypedRouteHandler<CreateProductRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body });
+        const usecaseResponse = await this.usecase.execute({ ...request.body, companyForeignId: request.body.auth.companyId });
         return reply.status(201).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -91,9 +91,6 @@ export class CreateProductRoute implements Route<CreateProductRouteProps> {
           },
           "productTypeForeignId": {
             "type": "string"
-          },
-          "companyForeignId": {
-            "type": "string"
           }
         },
         "required": [
@@ -105,8 +102,7 @@ export class CreateProductRoute implements Route<CreateProductRouteProps> {
           "ncm",
           "manufactorForeignId",
           "taxForeignId",
-          "productTypeForeignId",
-          "companyForeignId"
+          "productTypeForeignId"
         ]
       },
       "response": {

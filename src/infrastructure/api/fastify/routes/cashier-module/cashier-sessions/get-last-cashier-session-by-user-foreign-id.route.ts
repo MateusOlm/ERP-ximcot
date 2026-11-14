@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { FindLastCashierSessionByUserForeignIdUsecase, FindLastCashierSessionByUserForeignIdInputDto } from "@/usecases/cashier-session-usecases/find-last-cashier-session-by-user-fk.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -7,7 +7,8 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type GetLastCashierSessionByUserForeignIdRouteProps = {
-  Querystring: FindLastCashierSessionByUserForeignIdInputDto;
+  Body: { auth: RequestAuth };
+  Querystring: Omit<FindLastCashierSessionByUserForeignIdInputDto, "branchForeignId" | "username">;
 } & RouteGenericInterface;
 
 export class GetLastCashierSessionByUserForeignIdRoute implements Route<GetLastCashierSessionByUserForeignIdRouteProps> {
@@ -24,7 +25,7 @@ export class GetLastCashierSessionByUserForeignIdRoute implements Route<GetLastC
   getHandler(): TypedRouteHandler<GetLastCashierSessionByUserForeignIdRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.query });
+        const usecaseResponse = await this.usecase.execute({ ...(request.query as object), branchForeignId: request.body.auth.branchId, username: request.body.auth.username });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -63,16 +64,8 @@ export class GetLastCashierSessionByUserForeignIdRoute implements Route<GetLastC
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "userForeignId": {
-            "type": "string"
-          },
-          "branchForeignId": {
-            "type": "string"
-          }
         },
         "required": [
-          "userForeignId",
-          "branchForeignId"
         ]
       },
       "response": {

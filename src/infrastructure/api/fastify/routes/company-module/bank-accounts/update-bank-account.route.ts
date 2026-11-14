@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { UpdateBankAccountUsecase, UpdateBankAccountInputDto } from "@/usecases/bank-account-usecases/update-bank-account.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -8,7 +8,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 
 type UpdateBankAccountRouteProps = {
   Params: Pick<UpdateBankAccountInputDto, "id">;
-  Body: Omit<UpdateBankAccountInputDto, "id">;
+  Body: { auth: RequestAuth } & Omit<UpdateBankAccountInputDto, "id" | "branchForeignId">;
 } & RouteGenericInterface;
 
 export class UpdateBankAccountRoute implements Route<UpdateBankAccountRouteProps> {
@@ -25,7 +25,7 @@ export class UpdateBankAccountRoute implements Route<UpdateBankAccountRouteProps
   getHandler(): TypedRouteHandler<UpdateBankAccountRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params });
+        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params, branchForeignId: request.body.auth.branchId });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -78,14 +78,10 @@ export class UpdateBankAccountRoute implements Route<UpdateBankAccountRouteProps
         "properties": {
           "bank": {
             "type": "string"
-          },
-          "branchForeignId": {
-            "type": "string"
           }
         },
         "required": [
-          "bank",
-          "branchForeignId"
+          "bank"
         ]
       },
       "response": {

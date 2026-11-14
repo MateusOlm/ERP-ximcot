@@ -9,6 +9,12 @@ import { FastifySchema } from "fastify/types/schema";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
 
+export type RequestAuth = {
+  username: string;
+  branchId: string;
+  companyId: string;
+};
+
 export const HttpMethod = {
   GET: "get" as HttpMethod,
   POST: "post" as HttpMethod,
@@ -27,7 +33,12 @@ export type TypedRouteHandler<TRoute extends RouteGenericInterface> =
 export interface Route<
   TRoute extends RouteGenericInterface = RouteGenericInterface,
 > {
-  getHandler(): TypedRouteHandler<TRoute>;
+  // Routes with different request DTOs share the same registration boundary.
+  getHandler(): {
+    handler(
+      ...args: Parameters<TypedRouteHandler<TRoute>>
+    ): ReturnType<TypedRouteHandler<TRoute>>;
+  }["handler"];
   getPath(): string;
   getMethod(): HttpMethod;
   getDocs(): FastifySchema;

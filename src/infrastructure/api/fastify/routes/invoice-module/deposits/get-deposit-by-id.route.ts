@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { FindDepositByIdUsecase, FindDepositByIdInputDto } from "@/usecases/deposit-usecases/find-deposit-by-id.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -7,8 +7,9 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type GetDepositByIdRouteProps = {
+  Body: { auth: RequestAuth };
   Params: Pick<FindDepositByIdInputDto, "id">;
-  Querystring: Omit<FindDepositByIdInputDto, "id">;
+  Querystring: Omit<FindDepositByIdInputDto, "id" | "branchForeignId">;
 } & RouteGenericInterface;
 
 export class GetDepositByIdRoute implements Route<GetDepositByIdRouteProps> {
@@ -25,7 +26,7 @@ export class GetDepositByIdRoute implements Route<GetDepositByIdRouteProps> {
   getHandler(): TypedRouteHandler<GetDepositByIdRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.query, ...request.params });
+        const usecaseResponse = await this.usecase.execute({ ...(request.query as object), ...request.params, branchForeignId: request.body.auth.branchId });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -76,12 +77,8 @@ export class GetDepositByIdRoute implements Route<GetDepositByIdRouteProps> {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "branchForeignId": {
-            "type": "string"
-          }
         },
         "required": [
-          "branchForeignId"
         ]
       },
       "response": {

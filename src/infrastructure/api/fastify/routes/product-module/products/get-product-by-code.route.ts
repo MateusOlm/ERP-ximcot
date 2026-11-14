@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { FindProductByCodeUsecase, FindProductByCodeInputDTO } from "@/usecases/product-usecases/find-product-by-code.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -7,7 +7,8 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type GetProductByCodeRouteProps = {
-  Querystring: FindProductByCodeInputDTO;
+  Body: { auth: RequestAuth };
+  Querystring: Omit<FindProductByCodeInputDTO, "companyForeignId">;
 } & RouteGenericInterface;
 
 export class GetProductByCodeRoute implements Route<GetProductByCodeRouteProps> {
@@ -24,7 +25,7 @@ export class GetProductByCodeRoute implements Route<GetProductByCodeRouteProps> 
   getHandler(): TypedRouteHandler<GetProductByCodeRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.query });
+        const usecaseResponse = await this.usecase.execute({ code: request.query.code, companyForeignId: request.body.auth.companyId });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -65,14 +66,10 @@ export class GetProductByCodeRoute implements Route<GetProductByCodeRouteProps> 
         "properties": {
           "code": {
             "type": "string"
-          },
-          "companyForeignId": {
-            "type": "string"
           }
         },
         "required": [
-          "code",
-          "companyForeignId"
+          "code"
         ]
       },
       "response": {

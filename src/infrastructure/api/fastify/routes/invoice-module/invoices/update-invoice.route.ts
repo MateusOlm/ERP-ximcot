@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { UpdateInvoiceUsecase, UpdateInvoiceInputDto } from "@/usecases/invoice-usecases/update-invoice.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -8,7 +8,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 
 type UpdateInvoiceRouteProps = {
   Params: Pick<UpdateInvoiceInputDto, "id">;
-  Body: Omit<UpdateInvoiceInputDto, "id">;
+  Body: { auth: RequestAuth } & Omit<UpdateInvoiceInputDto, "id" | "branchForeignId">;
 } & RouteGenericInterface;
 
 export class UpdateInvoiceRoute implements Route<UpdateInvoiceRouteProps> {
@@ -25,7 +25,7 @@ export class UpdateInvoiceRoute implements Route<UpdateInvoiceRouteProps> {
   getHandler(): TypedRouteHandler<UpdateInvoiceRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params });
+        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params, branchForeignId: request.body.auth.branchId });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -91,9 +91,6 @@ export class UpdateInvoiceRoute implements Route<UpdateInvoiceRouteProps> {
           "transporterForeignId": {
             "type": "string"
           },
-          "branchForeignId": {
-            "type": "string"
-          },
           "orderForeignId": {
             "type": "string",
             "nullable": true
@@ -109,7 +106,6 @@ export class UpdateInvoiceRoute implements Route<UpdateInvoiceRouteProps> {
           "operationForeignId",
           "partnerForeignId",
           "transporterForeignId",
-          "branchForeignId",
           "orderForeignId",
           "paymentForeignId"
         ]

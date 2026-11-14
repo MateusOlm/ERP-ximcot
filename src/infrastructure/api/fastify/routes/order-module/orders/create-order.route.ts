@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { CreateOrderUsecase, CreateOrderInputDTO } from "@/usecases/order-usecases/create-order.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -7,7 +7,7 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type CreateOrderRouteProps = {
-  Body: CreateOrderInputDTO;
+  Body: { auth: RequestAuth } & Omit<CreateOrderInputDTO, "branchForeignId">;
 } & RouteGenericInterface;
 
 export class CreateOrderRoute implements Route<CreateOrderRouteProps> {
@@ -24,7 +24,7 @@ export class CreateOrderRoute implements Route<CreateOrderRouteProps> {
   getHandler(): TypedRouteHandler<CreateOrderRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body });
+        const usecaseResponse = await this.usecase.execute({ ...request.body, branchForeignId: request.body.auth.branchId });
         return reply.status(201).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -71,16 +71,12 @@ export class CreateOrderRoute implements Route<CreateOrderRouteProps> {
           },
           "operationForeignId": {
             "type": "string"
-          },
-          "branchForeignId": {
-            "type": "string"
           }
         },
         "required": [
           "sellerForeignId",
           "clientForeignId",
-          "operationForeignId",
-          "branchForeignId"
+          "operationForeignId"
         ]
       },
       "response": {

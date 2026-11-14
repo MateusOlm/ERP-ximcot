@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { CreateCashierSessionUsecase, CreateCashierSessionInputDto } from "@/usecases/cashier-session-usecases/create-cashier-session.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -7,7 +7,7 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type CreateCashierSessionRouteProps = {
-  Body: CreateCashierSessionInputDto;
+  Body: { auth: RequestAuth } & Omit<CreateCashierSessionInputDto, "branchForeignId" | "username">;
 } & RouteGenericInterface;
 
 export class CreateCashierSessionRoute implements Route<CreateCashierSessionRouteProps> {
@@ -24,7 +24,7 @@ export class CreateCashierSessionRoute implements Route<CreateCashierSessionRout
   getHandler(): TypedRouteHandler<CreateCashierSessionRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body });
+        const usecaseResponse = await this.usecase.execute({ ...request.body, branchForeignId: request.body.auth.branchId, username: request.body.auth.username });
         return reply.status(201).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -65,18 +65,10 @@ export class CreateCashierSessionRoute implements Route<CreateCashierSessionRout
         "properties": {
           "money": {
             "type": "number"
-          },
-          "branchForeignId": {
-            "type": "string"
-          },
-          "username": {
-            "type": "string"
           }
         },
         "required": [
-          "money",
-          "branchForeignId",
-          "username"
+          "money"
         ]
       },
       "response": {

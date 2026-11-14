@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { FindBankAccountByIdUsecase, FindBankAccountByIdInputDTO } from "@/usecases/bank-account-usecases/find-bank-account-by-id.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -7,8 +7,9 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type GetBankAccountByIdRouteProps = {
+  Body: { auth: RequestAuth };
   Params: Pick<FindBankAccountByIdInputDTO, "id">;
-  Querystring: Omit<FindBankAccountByIdInputDTO, "id">;
+  Querystring: Omit<FindBankAccountByIdInputDTO, "id" | "branchForeignId">;
 } & RouteGenericInterface;
 
 export class GetBankAccountByIdRoute implements Route<GetBankAccountByIdRouteProps> {
@@ -25,7 +26,7 @@ export class GetBankAccountByIdRoute implements Route<GetBankAccountByIdRoutePro
   getHandler(): TypedRouteHandler<GetBankAccountByIdRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.query, ...request.params });
+        const usecaseResponse = await this.usecase.execute({ ...(request.query as object), ...request.params, branchForeignId: request.body.auth.branchId });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -76,12 +77,8 @@ export class GetBankAccountByIdRoute implements Route<GetBankAccountByIdRoutePro
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "branchForeignId": {
-            "type": "string"
-          }
         },
         "required": [
-          "branchForeignId"
         ]
       },
       "response": {
