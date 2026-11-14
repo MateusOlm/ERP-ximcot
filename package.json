@@ -5,7 +5,11 @@
   "main": "index.js",
   "scripts": {
     "test": "vitest",
-    "dev": "tsc watch --env-file=.env src/server.ts"
+    "dev": "tsx watch --env-file=.env src/main/server.ts",
+    "start": "tsx --env-file=.env src/main/server.ts",
+    "db:generate": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs migrate",
+    "db:push": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs push"
   },
   "repository": {
     "type": "git",
