@@ -2,6 +2,7 @@ import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 import { Usecase } from "../usecases";
 import { User } from "@/domain/entities/access-module/user/user";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
+import { EncryptPassword } from "@/infrastructure/security/encrypt-password";
 
 export type CreateUserInputDto = {
   username: string;
@@ -41,10 +42,16 @@ export class CreateUserUsecase implements Usecase<
   CreateUserInputDto,
   CreateUserOutputDto
 > {
-  private constructor(private userGateway: UserGateway) {}
+  private constructor(
+    private userGateway: UserGateway,
+    private encryptPassword: EncryptPassword,
+  ) {}
 
-  public static create(userGateway: UserGateway) {
-    return new CreateUserUsecase(userGateway);
+  public static create(
+    userGateway: UserGateway,
+    encryptPassword: EncryptPassword,
+  ) {
+    return new CreateUserUsecase(userGateway, encryptPassword);
   }
 
   async execute({
@@ -62,13 +69,15 @@ export class CreateUserUsecase implements Usecase<
       );
     }
 
+    const encryptedPassword = await this.encryptPassword.encrypt(password);
+
     const newUser = User.create(
       undefined,
       username,
       document,
       email,
       telephone,
-      password,
+      encryptedPassword,
       [],
       [],
     );

@@ -2,6 +2,7 @@ import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 import { Usecase } from "../usecases";
 import { User } from "@/domain/entities/access-module/user/user";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
+import { EncryptPassword } from "@/infrastructure/security/encrypt-password";
 
 export type UpdateUserInputDto = {
   id: string;
@@ -42,10 +43,16 @@ export class UpdateUserUsecase implements Usecase<
   UpdateUserInputDto,
   UpdateUserOutputDto
 > {
-  private constructor(private userGateway: UserGateway) {}
+  private constructor(
+    private userGateway: UserGateway,
+    private encryptPassword: EncryptPassword,
+  ) {}
 
-  public static create(userGateway: UserGateway) {
-    return new UpdateUserUsecase(userGateway);
+  public static create(
+    userGateway: UserGateway,
+    encryptPassword: EncryptPassword,
+  ) {
+    return new UpdateUserUsecase(userGateway, encryptPassword);
   }
 
   async execute({
@@ -64,13 +71,15 @@ export class UpdateUserUsecase implements Usecase<
       );
     }
 
+    const encryptedPassword = await this.encryptPassword.encrypt(password);
+
     const updatedUser = User.create(
       id,
       username,
       document,
       email,
       telephone,
-      password,
+      encryptedPassword,
       existUser.permissions,
       existUser.employments,
     );
