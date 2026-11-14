@@ -1,10 +1,11 @@
+import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { Usecase } from "../usecases";
 import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindLastCashierSessionByUserForeignIdInputDto = {
-  userForeignId: string;
+  username: string;
   branchForeignId: string;
 };
 
@@ -19,19 +20,21 @@ export class FindLastCashierSessionByUserForeignIdUsecase implements Usecase<
   FindLastCashierSessionByUserForeignIdInputDto,
   FindLastCashierSessionByUserForeignIdOutputDto
 > {
-  private constructor(private cashierSessionGateway: CashierSessionGateway) {}
+  private constructor(private cashierSessionGateway: CashierSessionGateway, private userGateway: UserGateway) {}
 
-  public static create(cashierSessionGateway: CashierSessionGateway) {
-    return new FindLastCashierSessionByUserForeignIdUsecase(cashierSessionGateway);
+  public static create(cashierSessionGateway: CashierSessionGateway, userGateway: UserGateway) {
+    return new FindLastCashierSessionByUserForeignIdUsecase(cashierSessionGateway, userGateway);
   }
 
   async execute({
-    userForeignId,
+    username,
     branchForeignId
   }: FindLastCashierSessionByUserForeignIdInputDto): Promise<FindLastCashierSessionByUserForeignIdOutputDto> {
     let cashierSession: CashierSession;
 
-    cashierSession = await this.cashierSessionGateway.findLastCashierByUsername(userForeignId, branchForeignId);
+    const user = await this.userGateway.findByUsername(username);
+    if (!user) throw new ResourceNotFoundError("User not found");
+    cashierSession = await this.cashierSessionGateway.findLastCashierByUsername(user.id, branchForeignId);
 
     if (!cashierSession) {
       throw new ResourceNotFoundError("Not found a cashier session with submitted id");

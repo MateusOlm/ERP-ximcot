@@ -38,9 +38,7 @@ export class UserLoginUsecase implements Usecase<
       throw new CredentialInvalidError("Invalid usename or password");
     }
 
-    const encryptedPassword = await this.encryptPassword.encrypt(password);
-
-    const isEqual = await this.encryptPassword.compare(encryptedPassword, existUser.password);
+    const isEqual = await this.encryptPassword.compare(password, existUser.password);
 
     if (!isEqual) {
       throw new CredentialInvalidError("Invalid usename or password");
