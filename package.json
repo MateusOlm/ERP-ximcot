@@ -18,6 +18,7 @@
   },
   "homepage": "https://github.com/MateusOlm/ERP-ximcot#readme",
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^1.0.0-rc.5",
     "tsx": "^4.23.15",
@@ -26,9 +27,15 @@
     "vitest": "^4.1.11"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/jwt": "^10.2.7",
+    "@fastify/swagger": "^9.9.4",
+    "@fastify/swagger-ui": "^6.1.4",
     "@types/node": "^26.2.0",
+    "bcrypt": "^6.0.0",
     "dotenv": "^18.0.9",
     "drizzle-orm": "^1.0.0-rc.5",
+    "fastify": "^5.12.8",
     "pg": "^8.23.1"
   }
 }
