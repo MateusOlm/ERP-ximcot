@@ -36,7 +36,7 @@ type PermissionQueryProps = typeof permissionsTable.$inferSelect & {
   permissionMethod: typeof permissionMethodsTable.$inferSelect | null;
 };
 type EmploymentQueryProps = typeof employmentsTable.$inferSelect & {
-  company: CompanyQueryProps | null;
+  branch: BranchQueryProps | null;
 };
 type UserQueryProps = typeof usersTable.$inferSelect & {
   permissions: PermissionQueryProps[];
@@ -127,11 +127,11 @@ function mapUser(query: UserQueryProps): User {
     )];
   });
   const employments = query.employments.flatMap((employment) => {
-    if (!employment.company) return [];
+    if (!employment.branch) return [];
     return [Employment.create(
       employment.userForeignId,
       employment.isEnable,
-      mapCompany(employment.company),
+      mapBranch(employment.branch),
     )];
   });
   return User.create(

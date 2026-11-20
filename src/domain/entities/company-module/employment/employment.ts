@@ -1,23 +1,20 @@
-import { Company } from "@/domain/entities/company-module/company/company";
+import { Branch } from "@/domain/entities/company-module/branch/branch";
 
 export type EmploymentProps = {
   userForeignId: string;
   isEnable: boolean;
-  
-  company: Company | string;
-}
+  branch: Branch;
+};
 
 export class Employment {
-  private constructor(private props: EmploymentProps) { }
+  private constructor(private props: EmploymentProps) {}
 
   public static create(
     userForeignId: string,
-    isEnableOrCompany: boolean | Company | string = true,
-    company?: Company | string,
+    isEnable: boolean,
+    branch: Branch,
   ) {
-    const isEnable = typeof isEnableOrCompany === "boolean" ? isEnableOrCompany : true;
-    const resolvedCompany = typeof isEnableOrCompany === "boolean" ? company! : isEnableOrCompany;
-    return new Employment({ userForeignId, isEnable, company: resolvedCompany });
+    return new Employment({ userForeignId, isEnable, branch });
   }
 
   public get userForeignId() {
@@ -28,13 +25,11 @@ export class Employment {
     return this.props.isEnable;
   }
 
-  public get company() {
-    return this.props.company as Company;
+  public get branch() {
+    return this.props.branch;
   }
 
-  public get companyForeignId() {
-    return typeof this.props.company === "string"
-      ? this.props.company
-      : this.props.company.id;
+  public get branchForeignId() {
+    return this.props.branch.id;
   }
 }

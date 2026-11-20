@@ -8,8 +8,11 @@ export type ListEmploymentInputDto = {
 
 export type ListEmploymentOutputDto = {
   employments: {
-    companyForeignId: string;
     isEnable: boolean;
+    branch: {
+      id: string;
+      name: string;
+    };
   }[];
 };
 
@@ -39,8 +42,11 @@ export class ListEmploymentUsecase implements Usecase<
     return {
       employments: employments.map((employment) => {
         return {
-          companyForeignId: employment.companyForeignId,
           isEnable: employment.isEnable,
+          branch: {
+            id: employment.branch.id,
+            name: employment.branch.name,
+          },
         };
       }),
     };

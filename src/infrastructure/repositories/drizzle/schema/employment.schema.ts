@@ -1,35 +1,35 @@
 import { defineRelationsPart as defineRelations } from "drizzle-orm";
 import { boolean, char, pgTable, primaryKey } from "drizzle-orm/pg-core";
-import { companiesTable } from "./company.schema";
+import { branchesTable } from "./branch.schema";
 import { usersTable } from "./user.schema";
 
 export const employmentsTable = pgTable(
   "employments",
   {
-    userForeignId: char({ length: 32 })
+    userForeignId: char({ length: 36 })
       .notNull()
       .references(() => usersTable.id),
-    companyForeignId: char({ length: 32 })
+    branchForeignId: char({ length: 36 })
       .notNull()
-      .references(() => companiesTable.id),
+      .references(() => branchesTable.id),
     isEnable: boolean().notNull(),
   },
   (table) => [
-    primaryKey({ columns: [table.userForeignId, table.companyForeignId] }),
+    primaryKey({ columns: [table.userForeignId, table.branchForeignId] }),
   ],
 );
 
 export const employmentsRelations = () => defineRelations(
-  { employmentsTable, usersTable, companiesTable },
+  { employmentsTable, usersTable, branchesTable },
   (relation) => ({
     employmentsTable: {
       user: relation.one.usersTable({
         from: relation.employmentsTable.userForeignId,
         to: relation.usersTable.id,
       }),
-      company: relation.one.companiesTable({
-        from: relation.employmentsTable.companyForeignId,
-        to: relation.companiesTable.id,
+      branch: relation.one.branchesTable({
+        from: relation.employmentsTable.branchForeignId,
+        to: relation.branchesTable.id,
       }),
     },
   }),

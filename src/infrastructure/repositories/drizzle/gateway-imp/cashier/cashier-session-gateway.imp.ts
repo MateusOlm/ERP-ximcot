@@ -12,7 +12,7 @@ const cashierSessionWith = {
   user: {
     with: {
       permissions: { with: { module: true, permissionMethod: true } },
-      employments: { with: { company: true } },
+      employments: { with: { branch: { with: { company: true } } } },
     },
   },
   cashierTransactions: { with: { transactionType: true } },

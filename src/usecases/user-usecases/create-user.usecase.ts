@@ -31,10 +31,9 @@ export type CreateUserOutputDto = {
   }[];
   employments: {
     isEnable: boolean;
-    company: {
+    branch: {
       id: string;
       name: string;
-      root: string;
     };
   }[];
 };
@@ -113,10 +112,9 @@ export class CreateUserUsecase implements Usecase<
       employments: user.employments.map((employment) => {
         return {
           isEnable: employment.isEnable,
-          company: {
-            id: employment.company.id,
-            name: employment.company.name,
-            root: employment.company.root,
+          branch: {
+            id: employment.branch.id,
+            name: employment.branch.name,
           },
         };
       }),

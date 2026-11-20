@@ -181,12 +181,18 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
       gateways.depositGateway,
       gateways.branchGateway,
     ),
-    createEmploymentUsecase: CreateEmploymentUsecase.create(gateways.employmentGateway),
+    createEmploymentUsecase: CreateEmploymentUsecase.create(
+      gateways.employmentGateway,
+      gateways.branchGateway,
+    ),
     findEmploymentByUserFkAndCompanyFkUsecase: FindEmploymentByUserFkAndCompanyFkUsecase.create(
       gateways.employmentGateway,
     ),
     listEmploymentUsecase: ListEmploymentUsecase.create(gateways.employmentGateway),
-    updateEmploymentUsecase: UpdateEmploymentUsecase.create(gateways.employmentGateway),
+    updateEmploymentUsecase: UpdateEmploymentUsecase.create(
+      gateways.employmentGateway,
+      gateways.branchGateway,
+    ),
     createInvoiceItemUsecase: CreateInvoiceItemUsecase.create(
       gateways.invoiceItemGateway,
       gateways.productGateway,

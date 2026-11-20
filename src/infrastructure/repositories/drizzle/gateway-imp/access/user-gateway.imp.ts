@@ -3,10 +3,12 @@ import { PermissionMethod } from "@/domain/entities/access-module/permission-met
 import { Permission } from "@/domain/entities/access-module/permission/permission";
 import { User } from "@/domain/entities/access-module/user/user";
 import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
+import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Company } from "@/domain/entities/company-module/company/company";
 import { Employment } from "@/domain/entities/company-module/employment/employment";
 import { eq } from "drizzle-orm";
 import { DrizzleDB } from "../../drizzle";
+import { branchesTable } from "../../schema/branch.schema";
 import { companiesTable } from "../../schema/company.schema";
 import { employmentsTable } from "../../schema/employment.schema";
 import { modulesTable } from "../../schema/module.schema";
@@ -20,7 +22,11 @@ type PermissionQueryProps = typeof permissionsTable.$inferSelect & {
 };
 
 type EmploymentQueryProps = typeof employmentsTable.$inferSelect & {
-  company: typeof companiesTable.$inferSelect | null;
+  branch:
+    | (typeof branchesTable.$inferSelect & {
+        company: typeof companiesTable.$inferSelect | null;
+      })
+    | null;
 };
 
 type QueryProps = typeof usersTable.$inferSelect & {
@@ -65,7 +71,7 @@ export class UserRepositoryDrizzle implements UserGateway {
     const query = await this.drizzle.query.usersTable.findMany({
       with: {
         permissions: { with: { module: true, permissionMethod: true } },
-        employments: { with: { company: true } },
+        employments: { with: { branch: { with: { company: true } } } },
       },
     });
     return query.map((user) => this.presentOutput(user));
@@ -76,7 +82,7 @@ export class UserRepositoryDrizzle implements UserGateway {
       where: { username },
       with: {
         permissions: { with: { module: true, permissionMethod: true } },
-        employments: { with: { company: true } },
+        employments: { with: { branch: { with: { company: true } } } },
       },
     });
     return this.presentOutput(query);
@@ -101,13 +107,19 @@ export class UserRepositoryDrizzle implements UserGateway {
     });
 
     const employments = query.employments.flatMap((employment) => {
-      if (!employment.company) return [];
+      if (!employment.branch?.company) return [];
       const company = Company.create(
-        employment.company.id,
-        employment.company.name,
-        employment.company.root,
+        employment.branch.company.id,
+        employment.branch.company.name,
+        employment.branch.company.root,
       );
-      return [Employment.create(employment.userForeignId, employment.isEnable, company)];
+      const branch = Branch.create(
+        employment.branch.id,
+        employment.branch.name,
+        employment.branch.branchOrder,
+        company,
+      );
+      return [Employment.create(employment.userForeignId, employment.isEnable, branch)];
     });
 
     return User.create(

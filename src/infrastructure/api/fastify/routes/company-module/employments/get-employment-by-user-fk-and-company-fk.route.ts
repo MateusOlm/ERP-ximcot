@@ -18,7 +18,7 @@ export class GetEmploymentByUserFkAndCompanyFkRoute implements Route<GetEmployme
   ) {}
 
   public static create(usecase: FindEmploymentByUserFkAndCompanyFkUsecase) {
-    return new GetEmploymentByUserFkAndCompanyFkRoute("/employments/by-user-fk-and-company-fk", HttpMethod.GET, usecase);
+    return new GetEmploymentByUserFkAndCompanyFkRoute("/employments/by-user-fk-and-branch-fk", HttpMethod.GET, usecase);
   }
 
   getHandler(): TypedRouteHandler<GetEmploymentByUserFkAndCompanyFkRouteProps> {
@@ -58,7 +58,7 @@ export class GetEmploymentByUserFkAndCompanyFkRoute implements Route<GetEmployme
       "tags": [
         "employment"
       ],
-      "summary": "Find Employment By User Fk And Company Fk",
+      "summary": "Find Employment By User Fk And Branch Fk",
       "querystring": {
         "type": "object",
         "additionalProperties": false,
@@ -66,13 +66,13 @@ export class GetEmploymentByUserFkAndCompanyFkRoute implements Route<GetEmployme
           "userForeignId": {
             "type": "string"
           },
-          "companyForeignId": {
+          "branchForeignId": {
             "type": "string"
           }
         },
         "required": [
           "userForeignId",
-          "companyForeignId"
+          "branchForeignId"
         ]
       },
       "response": {

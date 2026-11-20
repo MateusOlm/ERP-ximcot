@@ -2,38 +2,61 @@ import { EmploymentGateway } from "@/domain/entities/company-module/employment/e
 import { Usecase } from "../usecases";
 import { Employment } from "@/domain/entities/company-module/employment/employment";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
+import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
+import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type CreateEmploymentInputDto = {
   userForeignId: string;
-  companyForeignId: string;
+  branchForeignId: string;
 };
 
 export type CreateEmploymentOutputDto = {
-  companyForeignId: string;
   isEnable: boolean;
+  branch: {
+    id: string;
+    name: string;
+  };
 };
 
 export class CreateEmploymentUsecase implements Usecase<
   CreateEmploymentInputDto,
   CreateEmploymentOutputDto
 > {
-  private constructor(private employmentGateway: EmploymentGateway) {}
+  private constructor(
+    private readonly employmentGateway: EmploymentGateway,
+    private readonly branchGateway: BranchGateway,
+  ) {}
 
-  public static create(employmentGateway: EmploymentGateway) {
-    return new CreateEmploymentUsecase(employmentGateway);
+  public static create(
+    employmentGateway: EmploymentGateway,
+    branchGateway: BranchGateway,
+  ) {
+    return new CreateEmploymentUsecase(employmentGateway, branchGateway);
   }
 
   async execute({
     userForeignId,
-    companyForeignId,
+    branchForeignId,
   }: CreateEmploymentInputDto): Promise<CreateEmploymentOutputDto> {
-    const existEmployment = await this.employmentGateway.findByUserForeignIdAndCompanyForeignId(userForeignId, companyForeignId);
+    const [existEmployment, branch] = await Promise.all([
+      this.employmentGateway.findByUserForeignIdAndBranchForeignId(
+        userForeignId,
+        branchForeignId,
+      ),
+      this.branchGateway.findById(branchForeignId),
+    ]);
 
     if (existEmployment) {
-      throw new ResourceAlreadyExistError("Already exist a employment with submitted company");
+      throw new ResourceAlreadyExistError(
+        "Already exist an employment with submitted branch",
+      );
     }
-    
-    const newEmployment = Employment.create(userForeignId, companyForeignId);
+
+    if (!branch) {
+      throw new ResourceNotFoundError("Not found a branch with submitted id");
+    }
+
+    const newEmployment = Employment.create(userForeignId, true, branch);
 
     await this.employmentGateway.save(newEmployment);
 
@@ -44,8 +67,11 @@ export class CreateEmploymentUsecase implements Usecase<
 
   private presentOutput(employment: Employment): CreateEmploymentOutputDto {
     const output: CreateEmploymentOutputDto = {
-      companyForeignId: employment.companyForeignId,
       isEnable: employment.isEnable,
+      branch: {
+        id: employment.branch.id,
+        name: employment.branch.name,
+      },
     };
 
     return output;

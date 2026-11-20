@@ -1,13 +1,19 @@
+import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Company } from "@/domain/entities/company-module/company/company";
 import { Employment } from "@/domain/entities/company-module/employment/employment";
 import { EmploymentGateway } from "@/domain/entities/company-module/employment/employment.gateway";
 import { and, eq } from "drizzle-orm";
 import { DrizzleDB } from "../../drizzle";
+import { branchesTable } from "../../schema/branch.schema";
 import { companiesTable } from "../../schema/company.schema";
 import { employmentsTable } from "../../schema/employment.schema";
 
 type QueryProps = typeof employmentsTable.$inferSelect & {
-  company: typeof companiesTable.$inferSelect | null;
+  branch:
+    | (typeof branchesTable.$inferSelect & {
+        company: typeof companiesTable.$inferSelect | null;
+      })
+    | null;
 };
 
 export class EmploymentRepositoryDrizzle implements EmploymentGateway {
@@ -20,7 +26,7 @@ export class EmploymentRepositoryDrizzle implements EmploymentGateway {
   async save(employment: Employment): Promise<Employment> {
     await this.drizzle.insert(employmentsTable).values({
       userForeignId: employment.userForeignId,
-      companyForeignId: employment.companyForeignId,
+      branchForeignId: employment.branchForeignId,
       isEnable: employment.isEnable,
     });
     return employment;
@@ -33,7 +39,7 @@ export class EmploymentRepositoryDrizzle implements EmploymentGateway {
       .where(
         and(
           eq(employmentsTable.userForeignId, employment.userForeignId),
-          eq(employmentsTable.companyForeignId, employment.companyForeignId),
+          eq(employmentsTable.branchForeignId, employment.branchForeignId),
         ),
       );
     return employment;
@@ -45,25 +51,35 @@ export class EmploymentRepositoryDrizzle implements EmploymentGateway {
 
     const query = await this.drizzle.query.employmentsTable.findMany({
       where: { userForeignId: user.id },
-      with: { company: true },
+      with: { branch: { with: { company: true } } },
     });
     return query.map((employment) => this.presentOutput(employment));
   }
 
-  async findByUserForeignIdAndCompanyForeignId(
+  async findByUserForeignIdAndBranchForeignId(
     userForeignId: string,
-    companyForeignId: string,
+    branchForeignId: string,
   ): Promise<Employment> {
     const query = await this.drizzle.query.employmentsTable.findFirst({
-      where: { userForeignId, companyForeignId },
-      with: { company: true },
+      where: { userForeignId, branchForeignId },
+      with: { branch: { with: { company: true } } },
     });
     return this.presentOutput(query);
   }
 
   private presentOutput(query: QueryProps | undefined): Employment {
-    if (!query || !query.company) return undefined as never;
-    const company = Company.create(query.company.id, query.company.name, query.company.root);
-    return Employment.create(query.userForeignId, query.isEnable, company);
+    if (!query?.branch?.company) return undefined as never;
+    const company = Company.create(
+      query.branch.company.id,
+      query.branch.company.name,
+      query.branch.company.root,
+    );
+    const branch = Branch.create(
+      query.branch.id,
+      query.branch.name,
+      query.branch.branchOrder,
+      company,
+    );
+    return Employment.create(query.userForeignId, query.isEnable, branch);
   }
 }

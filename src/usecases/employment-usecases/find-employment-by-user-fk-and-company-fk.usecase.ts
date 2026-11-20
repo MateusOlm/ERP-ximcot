@@ -5,12 +5,15 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 
 export type FindEmploymentByUserFkAndCompanyFkInputDto = {
   userForeignId: string;
-  companyForeignId: string;
+  branchForeignId: string;
 };
 
 export type FindEmploymentByUserFkAndCompanyFkOutputDto = {
-  companyForeignId: string;
   isEnable: boolean;
+  branch: {
+    id: string;
+    name: string;
+  };
 };
 
 export class FindEmploymentByUserFkAndCompanyFkUsecase implements Usecase<
@@ -25,17 +28,20 @@ export class FindEmploymentByUserFkAndCompanyFkUsecase implements Usecase<
 
   async execute({
     userForeignId,
-    companyForeignId,
+    branchForeignId,
   }: FindEmploymentByUserFkAndCompanyFkInputDto): Promise<FindEmploymentByUserFkAndCompanyFkOutputDto> {
     let employment: Employment;
 
-    employment = await this.employmentGateway.findByUserForeignIdAndCompanyForeignId(
-      userForeignId,
-      companyForeignId,
-    );
+    employment =
+      await this.employmentGateway.findByUserForeignIdAndBranchForeignId(
+        userForeignId,
+        branchForeignId,
+      );
 
     if (!employment) {
-      throw new ResourceNotFoundError("Not found a emplyment with submitted id");
+      throw new ResourceNotFoundError(
+        "Not found a emplyment with submitted id",
+      );
     }
 
     const output = this.presentOutput(employment);
@@ -43,10 +49,15 @@ export class FindEmploymentByUserFkAndCompanyFkUsecase implements Usecase<
     return output;
   }
 
-  private presentOutput(employment: Employment): FindEmploymentByUserFkAndCompanyFkOutputDto {
+  private presentOutput(
+    employment: Employment,
+  ): FindEmploymentByUserFkAndCompanyFkOutputDto {
     const output: FindEmploymentByUserFkAndCompanyFkOutputDto = {
-      companyForeignId: employment.companyForeignId,
       isEnable: employment.isEnable,
+      branch: {
+        id: employment.branch.id,
+        name: employment.branch.name,
+      },
     };
 
     return output;

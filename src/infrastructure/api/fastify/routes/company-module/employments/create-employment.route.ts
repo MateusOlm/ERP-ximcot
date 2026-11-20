@@ -66,13 +66,13 @@ export class CreateEmploymentRoute implements Route<CreateEmploymentRouteProps> 
           "userForeignId": {
             "type": "string"
           },
-          "companyForeignId": {
+          "branchForeignId": {
             "type": "string"
           }
         },
         "required": [
           "userForeignId",
-          "companyForeignId"
+          "branchForeignId"
         ]
       },
       "response": {

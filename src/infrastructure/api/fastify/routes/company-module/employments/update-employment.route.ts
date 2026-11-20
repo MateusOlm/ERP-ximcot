@@ -7,8 +7,8 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type UpdateEmploymentRouteProps = {
-  Params: Pick<UpdateEmploymentInputDto, "userForeignId" | "companyForeignId">;
-  Body: Pick<UpdateEmploymentInputDto, "isEnable">;
+  Params: Pick<UpdateEmploymentInputDto, "branchForeignId">;
+  Body: Pick<UpdateEmploymentInputDto, "userForeignId" | "isEnable">;
 } & RouteGenericInterface;
 
 export class UpdateEmploymentRoute implements Route<UpdateEmploymentRouteProps> {
@@ -19,13 +19,20 @@ export class UpdateEmploymentRoute implements Route<UpdateEmploymentRouteProps> 
   ) {}
 
   public static create(usecase: UpdateEmploymentUsecase) {
-    return new UpdateEmploymentRoute("/employments/:userForeignId/:companyForeignId", HttpMethod.PUT, usecase);
+    return new UpdateEmploymentRoute(
+      "/employments/:branchForeignId",
+      HttpMethod.PUT,
+      usecase,
+    );
   }
 
   getHandler(): TypedRouteHandler<UpdateEmploymentRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.params, isEnable: request.body?.isEnable });
+        const usecaseResponse = await this.usecase.execute({
+          ...request.body,
+          ...request.params,
+        });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -60,21 +67,25 @@ export class UpdateEmploymentRoute implements Route<UpdateEmploymentRouteProps> 
         "employment"
       ],
       "summary": "Update Employment",
-      "body": { type: "object", additionalProperties: false, properties: { isEnable: { type: "boolean" } } },
+      "body": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "userForeignId": { "type": "string" },
+          "isEnable": { "type": "boolean" }
+        },
+        "required": ["userForeignId"]
+      },
       "params": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "userForeignId": {
-            "type": "string"
-          },
-          "companyForeignId": {
+          "branchForeignId": {
             "type": "string"
           }
         },
         "required": [
-          "userForeignId",
-          "companyForeignId"
+          "branchForeignId"
         ]
       },
       "response": {

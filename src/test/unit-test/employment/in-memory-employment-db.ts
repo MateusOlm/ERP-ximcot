@@ -14,7 +14,7 @@ export class InMemoryEmploymentDb implements EmploymentGateway {
   }
 
   async update(entity: Employment): Promise<Employment> {
-    const keys = ["userForeignId","companyForeignId"];
+    const keys = ["userForeignId", "branchForeignId"];
     const index = this.items.findIndex((item) =>
       keys.every((key) => (item as any)[key] === (entity as any)[key]),
     );
@@ -22,20 +22,18 @@ export class InMemoryEmploymentDb implements EmploymentGateway {
     return entity;
   }
 
-  async list(filter?: string): Promise<Employment[]> {
-    return filter === undefined
-      ? [...this.items]
-      : this.items.filter((item) => (item as any)["userForeignId"] === filter);
+  async list(username: string): Promise<Employment[]> {
+    return this.items.filter((item) => item.userForeignId === username);
   }
 
-  async findByUserForeignIdAndCompanyForeignId(
+  async findByUserForeignIdAndBranchForeignId(
     userForeignId: string,
-    companyForeignId: string,
+    branchForeignId: string,
   ): Promise<Employment> {
     return this.items.find(
       (item) =>
         item.userForeignId === userForeignId &&
-        (item as any).companyForeignId === companyForeignId,
+        item.branchForeignId === branchForeignId,
     )!;
   }
 }
