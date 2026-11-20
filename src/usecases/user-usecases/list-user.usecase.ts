@@ -6,6 +6,7 @@ export type ListUserInputDto = void;
 
 export type ListUserOutputDto = {
   users: {
+    id: string;
     username: string;
     document: string;
     email: string;
@@ -56,6 +57,7 @@ export class ListUserUsecase implements Usecase<
     return {
       users: users.map((user) => {
         return {
+          id: user.id,
           username: user.username,
           document: user.document,
           email: user.email,

@@ -10,7 +10,9 @@ export type FindOderByIdInputDTO = {
 
 export type FindOrderByIdOutputDTO = {
   id: string;
+  branchForeignId: string;
   orderNumber: number;
+  invoiceForeignId: string | null;
   operation: {
     id: string;
     name: string;
@@ -37,6 +39,7 @@ export type FindOrderByIdOutputDTO = {
     additionalAddressInfo: string | null;
   };
   orderItems: {
+    id: string;
     orderForeignId: string;
     sellingPrice: number;
     discount: number;
@@ -105,7 +108,9 @@ export class FindOrderByIdUsecase implements Usecase<
   private presentOutput(order: Order): FindOrderByIdOutputDTO {
     const output: FindOrderByIdOutputDTO = {
       id: order.id,
+      branchForeignId: order.branch.id,
       orderNumber: order.orderNumber,
+      invoiceForeignId: order.invoiceForeignId,
       operation: {
         id: order.operation.id,
         name: order.operation.name,
@@ -133,6 +138,7 @@ export class FindOrderByIdUsecase implements Usecase<
       },
       orderItems: order.orderItems.map((orderItem) => {
         return {
+          id: orderItem.id,
           orderForeignId: orderItem.orderForeignId,
           sellingPrice: orderItem.sellingPrice,
           discount: orderItem.discount,

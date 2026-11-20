@@ -8,6 +8,7 @@ export type FindUserByUsernameInputDto = {
 };
 
 export type FindUserByUsernameOutputDto = {
+  id: string;
   username: string;
   document: string;
   email: string;
@@ -60,7 +61,9 @@ export class FindUserByUsernameUsecase implements Usecase<
   }
 
   private presentOutput(user: User): FindUserByUsernameOutputDto {
+
     const output: FindUserByUsernameOutputDto = {
+      id: user.id,
       username: user.username,
       document: user.document,
       email: user.email,
@@ -91,5 +94,11 @@ export class FindUserByUsernameUsecase implements Usecase<
     };
 
     return output;
+  }
+
+  async executeById({ id }: { id: string }): Promise<FindUserByUsernameOutputDto> {
+    const user = (await this.userGateway.list()).find(user => user.id === id);
+    if (!user) throw new ResourceNotFoundError("Not found a user with submitted id");
+    return this.presentOutput(user);
   }
 }

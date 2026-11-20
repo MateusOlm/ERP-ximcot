@@ -17,6 +17,7 @@ export type CreateOrderInputDTO = {
 export type CreateOrderOutputDTO = {
   id: string;
   orderNumber: number;
+  invoiceForeignId: string | null;
   operation: {
     id: string;
     name: string;
@@ -43,6 +44,7 @@ export type CreateOrderOutputDTO = {
     additionalAddressInfo: string | null;
   };
   orderItems: {
+    id: string;
     orderForeignId: string;
     sellingPrice: number;
     discount: number;
@@ -152,6 +154,7 @@ export class CreateOrderUsecase implements Usecase<
     const output: CreateOrderOutputDTO = {
       id: order.id,
       orderNumber: order.orderNumber,
+      invoiceForeignId: order.invoiceForeignId,
       operation: {
         id: order.operation.id,
         name: order.operation.name,
@@ -179,6 +182,7 @@ export class CreateOrderUsecase implements Usecase<
       },
       orderItems: order.orderItems.map((orderItem) => {
         return {
+          id: orderItem.id,
           orderForeignId: orderItem.orderForeignId,
           sellingPrice: orderItem.sellingPrice,
           discount: orderItem.discount,

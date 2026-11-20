@@ -37,6 +37,7 @@ export type UpdatePartnerOutputDTO = {
   addressComplementInfo: string | null;
   additionalAddressInfo: string | null;
   isEnable: boolean;
+  partnerItems: { id: string; partnerForeignId: string; partnerType: { id: string; name: string } }[];
 };
 
 export class UpdatePartnerUsecase implements Usecase<
@@ -89,7 +90,7 @@ export class UpdatePartnerUsecase implements Usecase<
       addressComplementInfo,
       additionalAddressInfo,
       isEnable,
-      []
+      existPartner.partnerItems
     );
 
     await this.partnerGateway.update(updatedPartner);
@@ -116,6 +117,7 @@ export class UpdatePartnerUsecase implements Usecase<
       addressComplementInfo: partner.addressComplementInfo,
       additionalAddressInfo: partner.additionalAddressInfo,
       isEnable: partner.isEnable,
+      partnerItems: partner.partnerItems.map(item => ({ id: item.id, partnerForeignId: partner.id, partnerType: { id: item.partnerType.id, name: item.partnerType.name } })),
     };
 
     return output;

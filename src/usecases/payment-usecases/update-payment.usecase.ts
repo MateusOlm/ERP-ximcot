@@ -21,6 +21,7 @@ export type UpdatePaymentInputDTO = {
 
 export type UpdatePaymentOutputDTO = {
   id: string;
+  bankAccountForeignId: string;
   instant: string;
   totalValue: number;
   cashierSessionForeignId: string | null;
@@ -28,6 +29,7 @@ export type UpdatePaymentOutputDTO = {
 
   paymentItems: {
     id: string;
+    paymentMethodForeignId: string;
     paymentDate: string;
     installmentPrice: number;
     isPaid: string;
@@ -127,6 +129,7 @@ export class UpdatePaymentUsecase implements Usecase<
   private presentOutput(payment: Payment): UpdatePaymentOutputDTO {
     const output: UpdatePaymentOutputDTO = {
       id: payment.id,
+      bankAccountForeignId: payment.bankAccount.id,
       instant: payment.instant,
       totalValue: payment.totalValue,
       cashierSessionForeignId: payment.cashierSessionForeignId,
@@ -134,6 +137,7 @@ export class UpdatePaymentUsecase implements Usecase<
       paymentItems: payment.paymentItems.map((paymentItem) => {
         return {
           id: paymentItem.id,
+        paymentMethodForeignId: paymentItem.paymentMethod.id,
           paymentDate: paymentItem.paymentDate,
           installmentPrice: paymentItem.installmentPrice,
           isPaid: paymentItem.isPaid,

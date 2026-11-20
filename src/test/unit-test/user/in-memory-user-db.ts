@@ -1,6 +1,12 @@
 import { User } from "@/domain/entities/access-module/user/user";
 import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 
+export const fakeEncryptPassword = {
+  encrypt: async (password: string) => `encrypted:${password}`,
+  compare: async (password: string, userPassword: string) =>
+    userPassword === `encrypted:${password}`,
+};
+
 export class InMemoryUserDb implements UserGateway {
   private constructor(public readonly items: User[]) {}
 

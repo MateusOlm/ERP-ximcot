@@ -14,6 +14,7 @@ export type UpdateUserInputDto = {
 };
 
 export type UpdateUserOutputDto = {
+  id: string;
   username: string;
   document: string;
   email: string;
@@ -63,7 +64,7 @@ export class UpdateUserUsecase implements Usecase<
     telephone,
     password,
   }: UpdateUserInputDto): Promise<UpdateUserOutputDto> {
-    const existUser = await this.userGateway.findByUsername(username);
+    const existUser = (await this.userGateway.list()).find(user => user.id === id);
 
     if (!existUser) {
       throw new ResourceNotFoundError(
@@ -71,7 +72,7 @@ export class UpdateUserUsecase implements Usecase<
       );
     }
 
-    const encryptedPassword = await this.encryptPassword.encrypt(password);
+    const encryptedPassword = password ? await this.encryptPassword.encrypt(password) : existUser.password;
 
     const updatedUser = User.create(
       id,
@@ -84,7 +85,7 @@ export class UpdateUserUsecase implements Usecase<
       existUser.employments,
     );
 
-    await this.userGateway.save(updatedUser);
+    await this.userGateway.update(updatedUser);
 
     const output = this.presentOutput(updatedUser);
 
@@ -93,6 +94,7 @@ export class UpdateUserUsecase implements Usecase<
 
   private presentOutput(user: User): UpdateUserOutputDto {
     const output: UpdateUserOutputDto = {
+      id: user.id,
       username: user.username,
       document: user.document,
       email: user.email,

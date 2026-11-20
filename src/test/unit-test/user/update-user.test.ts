@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { CreateUserUsecase as CreateSeedUsecase } from "@/usecases/user-usecases/create-user.usecase";
 import { UpdateUserUsecase as UpdateUsecase } from "@/usecases/user-usecases/update-user.usecase";
-import { InMemoryUserDb } from "./in-memory-user-db";
+import { fakeEncryptPassword, InMemoryUserDb } from "./in-memory-user-db";
 
 describe("update user usecase test", () => {
   it("should update an existing user", async () => {
     const database = InMemoryUserDb.create();
-    await CreateSeedUsecase.create(database).execute({ username: "qa-user", document: "12345678900", email: "qa@ximcot.test", telephone: "81999999999", password: "secret" });
+    await CreateSeedUsecase.create(database, fakeEncryptPassword).execute({ username: "qa-user", document: "12345678900", email: "qa@ximcot.test", telephone: "81999999999", password: "secret" });
 
-    const output = await UpdateUsecase.create(database).execute({ id: database.items[0].id, username: database.items[0].username, document: "12345678900", email: "updated@ximcot.test", telephone: "81999999999", password: "new-secret" });
+    const output = await UpdateUsecase.create(database, fakeEncryptPassword).execute({ id: database.items[0].id, username: database.items[0].username, document: "12345678900", email: "updated@ximcot.test", telephone: "81999999999", password: "new-secret" });
 
     expect(output).toMatchObject({ username: "qa-user", email: "updated@ximcot.test" });
   });

@@ -10,7 +10,7 @@ import { Usecase } from "@/usecases/usecases";
 
 export type UpdateOrderInputDTO = {
   id: string;
-  invoiceForeignId: string;
+  invoiceForeignId: string | null;
   sellerForeignId: string;
   clientForeignId: string;
   operationForeignId: string;
@@ -20,6 +20,7 @@ export type UpdateOrderInputDTO = {
 export type UpdateOrderOutputDTO = {
   id: string;
   orderNumber: number;
+  invoiceForeignId: string | null;
   operation: {
     id: string;
     name: string;
@@ -46,6 +47,7 @@ export type UpdateOrderOutputDTO = {
     additionalAddressInfo: string | null;
   };
   orderItems: {
+    id: string;
     orderForeignId: string;
     sellingPrice: number;
     discount: number;
@@ -160,6 +162,7 @@ export class UpdateOrderUsecase implements Usecase<
     const output: UpdateOrderOutputDTO = {
       id: order.id,
       orderNumber: order.orderNumber,
+      invoiceForeignId: order.invoiceForeignId,
       operation: {
         id: order.operation.id,
         name: order.operation.name,
@@ -187,6 +190,7 @@ export class UpdateOrderUsecase implements Usecase<
       },
       orderItems: order.orderItems.map((orderItem) => {
         return {
+          id: orderItem.id,
           orderForeignId: orderItem.orderForeignId,
           sellingPrice: orderItem.sellingPrice,
           discount: orderItem.discount,

@@ -23,6 +23,7 @@ export type FindPartnerByIdOutputDTO = {
   addressComplementInfo: string | null;
   additionalAddressInfo: string | null;
   isEnable: boolean;
+  partnerItems: { id: string; partnerForeignId: string; partnerType: { id: string; name: string } }[];
 };
 
 export class FindPartnerByIdUsecase implements Usecase<
@@ -68,6 +69,7 @@ export class FindPartnerByIdUsecase implements Usecase<
       addressComplementInfo: partner.addressComplementInfo,
       additionalAddressInfo: partner.additionalAddressInfo,
       isEnable: partner.isEnable,
+      partnerItems: partner.partnerItems.map(item => ({ id: item.id, partnerForeignId: partner.id, partnerType: { id: item.partnerType.id, name: item.partnerType.name } })),
     };
 
     return output;

@@ -10,6 +10,7 @@ export type ListOrderOutputDTO = {
   orders: {
     id: string;
     orderNumber: number;
+  invoiceForeignId: string | null;
     seller: {
       id: string;
       name: string;
@@ -36,6 +37,7 @@ export type ListOrderOutputDTO = {
       additionalAddressInfo: string | null;
     };
     orderItems: {
+      id: string;
       orderForeignId: string;
       sellingPrice: number;
       discount: number;
@@ -103,6 +105,7 @@ export class ListOrderUsecase implements Usecase<
         return {
           id: order.id,
           orderNumber: order.orderNumber,
+      invoiceForeignId: order.invoiceForeignId,
           operation: {
             id: order.operation.id,
             name: order.operation.name,
@@ -130,7 +133,8 @@ export class ListOrderUsecase implements Usecase<
           },
           orderItems: order.orderItems.map((orderItem) => {
             return {
-              orderForeignId: orderItem.orderForeignId,
+              id: orderItem.id,
+          orderForeignId: orderItem.orderForeignId,
               sellingPrice: orderItem.sellingPrice,
               discount: orderItem.discount,
               quantity: orderItem.quantity,

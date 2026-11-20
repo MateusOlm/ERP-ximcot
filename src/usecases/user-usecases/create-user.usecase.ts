@@ -13,6 +13,7 @@ export type CreateUserInputDto = {
 };
 
 export type CreateUserOutputDto = {
+  id: string;
   username: string;
   document: string;
   email: string;
@@ -91,6 +92,7 @@ export class CreateUserUsecase implements Usecase<
 
   private presentOutput(user: User): CreateUserOutputDto {
     const output: CreateUserOutputDto = {
+      id: user.id,
       username: user.username,
       document: user.document,
       email: user.email,
