@@ -15,7 +15,9 @@ export class ApiFastify implements Api {
     if (!secret) {
       throw new Error("API_KEY is required to start the API");
     }
-    this.app = Fastify();
+    this.app = Fastify({
+      logger: true,
+    });
     this.app.register(fastifyCors, {
       origin: "http://localhost:3000",
       credentials: true,
