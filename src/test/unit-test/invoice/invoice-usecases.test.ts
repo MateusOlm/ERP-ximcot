@@ -64,7 +64,6 @@ describe("invoice use cases", () => {
     const output = await CreateInvoiceUsecase.create(
       database,
       operationGateway,
-      {} as any,
       partnerGateway,
       branchGateway,
       {} as any,
@@ -75,10 +74,30 @@ describe("invoice use cases", () => {
       invoiceNumber: 10,
       freight_type: "CIF",
       operation: { id: operation.id },
-      manufactor: { id: partner.id },
+      partner: { id: partner.id },
       transporter: { id: transporter.id },
     });
     expect(database.items).toHaveLength(1);
+    expect(database.items[0].emitter).toBe(partner);
+    expect(database.items[0].addressee).toBe(branch);
+  });
+
+  it("creates an output invoice before its payment exists", async () => {
+    const saleOperation = { id: "sale-operation", name: "Sale", isInput: false } as any;
+    const client = { ...partner, id: "client-1", partnerItems: [{ partnerType: { name: "CLIENT" } }] } as any;
+    const order = { id: "order-1", orderNumber: 7, operation: saleOperation, seller: { id: "seller-1", name: "Seller" }, client } as any;
+    const output = await CreateInvoiceUsecase.create(
+      database,
+      { findById: async () => saleOperation } as any,
+      { findById: async (id: string) => id === client.id ? client : transporter } as any,
+      branchGateway,
+      { findById: async () => order } as any,
+      {} as any,
+    ).execute({ ...input, operationForeignId: saleOperation.id, partnerForeignId: client.id, orderForeignId: order.id });
+    expect(output.order?.id).toBe(order.id);
+    expect(output.payment).toBeNull();
+    expect(database.items[0].emitter).toBe(branch);
+    expect(database.items[0].addressee).toBe(client);
   });
 
   it("rejects creation when a required relation is missing", async () => {
@@ -86,7 +105,6 @@ describe("invoice use cases", () => {
       CreateInvoiceUsecase.create(
         database,
         { findById: async () => undefined } as any,
-        {} as any,
         partnerGateway,
         branchGateway,
         {} as any,
@@ -96,7 +114,7 @@ describe("invoice use cases", () => {
   });
 
   it("finds and lists invoices", async () => {
-    const invoice = Invoice.create("invoice-1", 10, "CIF", operation, null, partner, transporter, [], null, branch);
+    const invoice = Invoice.create("invoice-1", 10, "CIF", operation, null, partner, branch, transporter, [], null, branch);
     database = InMemoryInvoiceDb.create([invoice]);
 
     await expect(
@@ -109,7 +127,7 @@ describe("invoice use cases", () => {
   });
 
   it("updates an existing invoice", async () => {
-    const invoice = Invoice.create("invoice-1", 10, "CIF", operation, null, partner, transporter, [], null, branch);
+    const invoice = Invoice.create("invoice-1", 10, "CIF", operation, null, partner, branch, transporter, [], null, branch);
     database = InMemoryInvoiceDb.create([invoice]);
 
     const output = await UpdateInvoiceUsecase.create(

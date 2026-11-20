@@ -23,10 +23,6 @@ import { bankAccountsRelations, bankAccountsTable } from "./schema/bank-account.
 import { depositsRelations, depositsTable } from "./schema/deposit.schema";
 import { employmentsRelations, employmentsTable } from "./schema/employment.schema";
 import { invoiceItemsRelations, invoiceItemsTable } from "./schema/invoice-item.schema";
-import {
-  invoicePartnersRelations,
-  invoicePartnersTable,
-} from "./schema/invoice-partners.schema";
 import { orderItemsRelations, orderItemsTable } from "./schema/order-item.schema";
 import { modulesTable } from "./schema/module.schema";
 import { operationsTable } from "./schema/operation.schema";
@@ -47,7 +43,6 @@ const tables = defineRelationsPart({
   depositsTable,
   employmentsTable,
   invoiceItemsTable,
-  invoicePartnersTable,
   invoicesTable,
   modulesTable,
   operationsTable,
@@ -88,7 +83,6 @@ const relations = {
   ...depositsRelations(),
   ...employmentsRelations(),
   ...invoiceItemsRelations(),
-  ...invoicePartnersRelations(),
   ...orderItemsRelations(),
 };
 

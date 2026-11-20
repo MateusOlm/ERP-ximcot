@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { CreateTaxUsecase } from "@/usecases/tax-usecases/create-tax.usecase";
-import { InMemoryTaxDb } from "./in-memory-tax-db";
+import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
+import { InMemoryTaxDb, taxInput, taxProductGateway } from "./in-memory-tax-db";
 
 describe("create tax usecase test", () => {
   it("should create a new tax", async () => {
     const database = InMemoryTaxDb.create();
-    const output = await CreateTaxUsecase.create(database).execute({ aliquotaIcms: 18, aliquotaIpi: 5, productOrigin: "national", taxConfiguration: "standard" });
+    const output = await CreateTaxUsecase.create(database, taxProductGateway).execute(taxInput);
 
     expect(output).toMatchObject({ aliquotaIcms: 18, aliquotaIpi: 5 });
     expect(database.items).toHaveLength(1);
@@ -15,12 +16,22 @@ describe("create tax usecase test", () => {
     const database = InMemoryTaxDb.create();
 
     await expect(
-      CreateTaxUsecase.create(database).execute({
+      CreateTaxUsecase.create(database, taxProductGateway).execute({
+        ...taxInput,
         aliquotaIcms: -1,
         aliquotaIpi: -1,
-        productOrigin: "national",
-        taxConfiguration: "standard",
       }),
     ).rejects.toThrow();
+  });
+
+  it("should reject a second tax configuration for the same product", async () => {
+    const database = InMemoryTaxDb.create();
+    const usecase = CreateTaxUsecase.create(database, taxProductGateway);
+
+    await usecase.execute(taxInput);
+
+    await expect(usecase.execute(taxInput)).rejects.toBeInstanceOf(
+      ResourceAlreadyExistError,
+    );
   });
 });

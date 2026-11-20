@@ -17,9 +17,6 @@ export const productsTable = pgTable("products", {
   manufactorForeignId: char({ length: 32 })
     .notNull()
     .references(() => partnersTable.id),
-  taxForeignId: char({ length: 32 })
-    .notNull()
-    .references(() => taxsTable.id),
   productTypeForeignId: char({ length: 32 })
     .notNull()
     .references(() => productTypesTable.id),
@@ -43,8 +40,8 @@ export const productsRelations = () => defineRelations(
         to: relation.partnersTable.id,
       }),
       tax: relation.one.taxsTable({
-        from: relation.productsTable.taxForeignId,
-        to: relation.taxsTable.id,
+        from: relation.productsTable.id,
+        to: relation.taxsTable.productForeignId,
       }),
       productType: relation.one.productTypesTable({
         from: relation.productsTable.productTypeForeignId,

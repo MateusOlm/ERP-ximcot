@@ -33,7 +33,7 @@ describe("API composition", () => {
     const operations = Object.values(response.json().paths).flatMap((path) =>
       Object.keys(path as object),
     );
-    expect(operations).toHaveLength(119);
+    expect(operations).toHaveLength(117);
   });
 
   it("allows login without tokens and verifies the original password with bcrypt", async () => {

@@ -11,6 +11,7 @@ export type ListTaxOutputDto = {
     aliquotaIpi: number;
     productOrigin: string;
     taxConfiguration: string;
+    productForeignId: string;
   }[];
 };
 
@@ -43,6 +44,7 @@ export class ListTaxUsecase implements Usecase<
           aliquotaIpi: tax.aliquotaIpi,
           productOrigin: tax.productOrigin,
           taxConfiguration: tax.taxConfiguration,
+          productForeignId: tax.productForeignId,
         };
       }),
     };

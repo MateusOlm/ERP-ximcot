@@ -3,7 +3,6 @@ import { ManufactorGateway } from "@/domain/entities/partner-module/partner/manu
 import { ProductTypeGateway } from "@/domain/entities/product-module/product-type/product-type.gateway";
 import { Product } from "@/domain/entities/product-module/product/product";
 import { ProductGateway } from "@/domain/entities/product-module/product/product.gateway";
-import { TaxGateway } from "@/domain/entities/product-module/tax/tax.gateway";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
@@ -16,7 +15,6 @@ export type CreateProductInputDto = {
   observation: string | null;
   ncm: string;
   manufactorForeignId: string;
-  taxForeignId: string;
   productTypeForeignId: string;
   companyForeignId: string;
 };
@@ -44,7 +42,7 @@ export type CreateProductOutputDto = {
     aliquotaIpi: number;
     productOrigin: string;
     taxConfiguration: string;
-  };
+  } | null;
   productType: {
     id: string;
     type: string;
@@ -59,7 +57,6 @@ export class CreateProductUsecase implements Usecase<
   private constructor(
     private readonly productGateway: ProductGateway,
     private readonly manufactorGateway: ManufactorGateway,
-    private readonly taxGateway: TaxGateway,
     private readonly productTypeGateway: ProductTypeGateway,
     private readonly companyGateway: CompanyGateway,
   ) {}
@@ -67,14 +64,12 @@ export class CreateProductUsecase implements Usecase<
   public static create(
     productGateway: ProductGateway,
     manufactorGateway: ManufactorGateway,
-    taxGateway: TaxGateway,
     productTypeGateway: ProductTypeGateway,
     companyGateway: CompanyGateway,
   ) {
     return new CreateProductUsecase(
       productGateway,
       manufactorGateway,
-      taxGateway,
       productTypeGateway,
       companyGateway,
     );
@@ -88,21 +83,19 @@ export class CreateProductUsecase implements Usecase<
     observation,
     ncm,
     manufactorForeignId,
-    taxForeignId,
     productTypeForeignId,
     companyForeignId,
   }: CreateProductInputDto): Promise<CreateProductOutputDto> {
-    const [existProduct, manufactor, tax, productType, company] = await Promise.all([
+    const [existProduct, manufactor, productType, company] = await Promise.all([
       this.productGateway.findByCode(code, companyForeignId),
       this.manufactorGateway.findById(manufactorForeignId),
-      this.taxGateway.findById(taxForeignId),
       this.productTypeGateway.findById(productTypeForeignId),
       this.companyGateway.findById(companyForeignId),
     ]);
 
-    if (!tax || !manufactor || !productType || !company) {
+    if (!manufactor || !productType || !company) {
       throw new ResourceNotFoundError(
-        "Not found a tax or a manufactor or a product type or company with submitted id",
+        "Not found a manufactor or a product type or company with submitted id",
       );
     }
 
@@ -122,7 +115,7 @@ export class CreateProductUsecase implements Usecase<
       ncm,
       true,
       manufactor,
-      tax,
+      null,
       productType,
       company,
     );
@@ -151,13 +144,7 @@ export class CreateProductUsecase implements Usecase<
         email: product.manufactor.email,
         telephone: product.manufactor.telephone,
       },
-      tax: {
-        id: product.tax.id,
-        aliquotaIcms: product.tax.aliquotaIcms,
-        aliquotaIpi: product.tax.aliquotaIpi,
-        productOrigin: product.tax.productOrigin,
-        taxConfiguration: product.tax.taxConfiguration,
-      },
+      tax: null,
       productType: {
         id: product.productType.id,
         type: product.productType.type,

@@ -4,6 +4,7 @@ export type TaxProps = {
   aliquotaIpi: number;
   productOrigin: string;
   taxConfiguration: string;
+  productForeignId: string;
 };
 
 export class Tax {
@@ -15,12 +16,13 @@ export class Tax {
     aliquotaIpi: number,
     productOrigin: string,
     taxConfiguration: string,
+    productForeignId: string,
   ) {
     if (aliquotaIcms < 0 || aliquotaIpi < 0) {
       throw new RangeError("Tax rates cannot be negative");
     }
 
-    return new Tax({ id, aliquotaIcms, aliquotaIpi, productOrigin, taxConfiguration });
+    return new Tax({ id, aliquotaIcms, aliquotaIpi, productOrigin, taxConfiguration, productForeignId });
   }
 
   public get id(): string {
@@ -41,5 +43,9 @@ export class Tax {
 
   public get taxConfiguration(): string {
     return this.props.taxConfiguration;
+  }
+
+  public get productForeignId(): string {
+    return this.props.productForeignId;
   }
 }

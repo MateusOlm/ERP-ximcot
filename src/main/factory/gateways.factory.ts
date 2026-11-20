@@ -15,7 +15,6 @@ import { EmploymentRepositoryDrizzle } from "@/infrastructure/repositories/drizz
 import { DepositRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/invoice/deposit-gateway.imp";
 import { InvoiceRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/invoice/invoice-gateway.imp";
 import { InvoiceItemRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/invoice/invoice-item-gateway.imp";
-import { InvoicePartnerRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/invoice/invoice-partners-gateway.imp";
 import { OperationRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/invoice/operation-gateway.imp";
 import { OrderRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/order/order-gateway.imp";
 import { OrderItemRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/order/order-item-gateway.imp";
@@ -50,7 +49,6 @@ export function makeGateways(database: DrizzleDB) {
     depositGateway: DepositRepositoryDrizzle.create(database),
     invoiceGateway: InvoiceRepositoryDrizzle.create(database),
     invoiceItemGateway: InvoiceItemRepositoryDrizzle.create(database),
-    invoicePartnerGateway: InvoicePartnerRepositoryDrizzle.create(database),
     operationGateway: OperationRepositoryDrizzle.create(database),
     orderGateway: OrderRepositoryDrizzle.create(database),
     orderItemsGateway: OrderItemRepositoryDrizzle.create(database),

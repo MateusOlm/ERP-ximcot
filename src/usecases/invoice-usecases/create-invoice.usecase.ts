@@ -3,9 +3,7 @@ import { Usecase } from "../usecases";
 import { Invoice } from "@/domain/entities/invoice-module/invoice/invoice";
 import { OperationGateway } from "@/domain/entities/invoice-module/operation/operation.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
-import { InvoicePartnerGateway } from "@/domain/entities/invoice-module/invoice-partners/invoice-partners.gateway";
 import { PartnerGateway } from "@/domain/entities/partner-module/partner/partner.gateway";
-import { InvoicePartner } from "@/domain/entities/invoice-module/invoice-partners/invoice-partners";
 import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
@@ -27,10 +25,11 @@ export type CreateInvoiceOutputDto = {
   invoiceNumber: number;
   freight_type: string;
   operation: {
+    isInput: boolean;
     id: string;
     name: string;
   };
-  manufactor: {
+  partner: {
     id: string;
     name: string;
     document: string;
@@ -96,8 +95,10 @@ export type CreateInvoiceOutputDto = {
     };
   }[];
   order: {
+    id: string;
     orderNumber: number;
     operation: {
+      isInput: boolean;
       id: string;
       name: string;
     };
@@ -124,6 +125,7 @@ export type CreateInvoiceOutputDto = {
     };
   } | null;
   payment: {
+    id: string;
     instant: string;
     totalValue: number;
     cashierSessionForeignId: string | null;
@@ -144,7 +146,6 @@ export class CreateInvoiceUsecase implements Usecase<
   private constructor(
     private readonly invoiceGateway: InvoiceGateway,
     private readonly operationGateway: OperationGateway,
-    private readonly invoicePartnerGateway: InvoicePartnerGateway,
     private readonly partnerGateway: PartnerGateway,
     private readonly branchGateway: BranchGateway,
     private readonly orderGateway: OrderGateway,
@@ -154,7 +155,6 @@ export class CreateInvoiceUsecase implements Usecase<
   public static create(
     invoiceGateway: InvoiceGateway,
     operationGateway: OperationGateway,
-    InvoicePartnerGateway: InvoicePartnerGateway,
     partnerGateway: PartnerGateway,
     branchGateway: BranchGateway,
     orderGateway: OrderGateway,
@@ -163,7 +163,6 @@ export class CreateInvoiceUsecase implements Usecase<
     return new CreateInvoiceUsecase(
       invoiceGateway,
       operationGateway,
-      InvoicePartnerGateway,
       partnerGateway,
       branchGateway,
       orderGateway,
@@ -232,30 +231,32 @@ export class CreateInvoiceUsecase implements Usecase<
         operation,
         null,
         partner,
+        branch,
         transporter,
         [],
         null,
         branch,
       );
     } else {
-      if (!orderForeignId || !paymentForeignId) {
-        throw new IllegalOperationError(
-          "The order or payment not must be null",
-        );
+      if (!orderForeignId) {
+        throw new IllegalOperationError("The order must not be null");
       }
 
       const [order, payment] = await Promise.all([
         this.orderGateway.findById(orderForeignId, branchForeignId),
-        this.paymentGateway.findById(paymentForeignId),
+        paymentForeignId
+          ? this.paymentGateway.findById(paymentForeignId)
+          : Promise.resolve(null),
       ]);
 
-      if (!order || !payment) {
+      if (!order || (paymentForeignId && !payment)) {
         throw new ResourceNotFoundError(
           "Not found a order or a payment with submitted id",
         );
       }
 
-      const lastInvoiceNumber = await this.invoiceGateway.findLastOrderNumberByBranch(branchForeignId);
+      const lastInvoiceNumber =
+        await this.invoiceGateway.findLastOrderNumberByBranch(branchForeignId);
 
       newInvoice = Invoice.create(
         undefined,
@@ -263,6 +264,7 @@ export class CreateInvoiceUsecase implements Usecase<
         freight_type,
         operation,
         order,
+        branch,
         partner,
         transporter,
         [],
@@ -285,14 +287,15 @@ export class CreateInvoiceUsecase implements Usecase<
       freight_type: invoice.freight_type,
       operation: {
         id: invoice.operation.id,
+        isInput: invoice.operation.isInput,
         name: invoice.operation.name,
       },
-      manufactor: {
-        id: invoice.partner.id,
-        name: invoice.partner.name,
-        document: invoice.partner.document,
-        email: invoice.partner.email,
-        telephone: invoice.partner.telephone,
+      partner: {
+        id: invoice.externalParty.id,
+        name: invoice.externalParty.name,
+        document: invoice.externalParty.document,
+        email: invoice.externalParty.email,
+        telephone: invoice.externalParty.telephone,
       },
       transporter: {
         id: invoice.transporter.id,
@@ -353,18 +356,24 @@ export class CreateInvoiceUsecase implements Usecase<
           },
         };
       }),
-      order: invoice.order ? {
-        orderNumber: invoice.order.orderNumber,
-        operation: invoice.order.operation,
-        seller: invoice.order.seller,
-        client: invoice.order.client
-      } : null,
-      payment: invoice.payment ? {
-        instant: invoice.payment.instant,
-        totalValue: invoice.payment.totalValue,
-        cashierSessionForeignId: invoice.payment.cashierSessionForeignId,
-        paymentItems: invoice.payment.paymentItems
-      } : null,
+      order: invoice.order
+        ? {
+            id: invoice.order.id,
+            orderNumber: invoice.order.orderNumber,
+            operation: invoice.order.operation,
+            seller: invoice.order.seller,
+            client: invoice.order.client,
+          }
+        : null,
+      payment: invoice.payment
+        ? {
+            id: invoice.payment.id,
+            instant: invoice.payment.instant,
+            totalValue: invoice.payment.totalValue,
+            cashierSessionForeignId: invoice.payment.cashierSessionForeignId,
+            paymentItems: invoice.payment.paymentItems,
+          }
+        : null,
     };
 
     return output;

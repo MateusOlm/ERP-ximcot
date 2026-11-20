@@ -2,10 +2,9 @@ import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
 import { Operation } from "@/domain/entities/invoice-module/operation/operation";
 import { Order } from "@/domain/entities/order-module/order/order";
-import { Client } from "@/domain/entities/partner-module/partner/client/client";
-import { Manufactor } from "@/domain/entities/partner-module/partner/manufactor/manufactor";
 import { Transporter } from "@/domain/entities/partner-module/partner/transporter/transporter";
 import { Payment } from "@/domain/entities/cashier-module/payment/payment";
+import { Partner } from "../../partner-module/partner/partner";
 
 export type InvoiceProps = {
   id: string;
@@ -14,7 +13,8 @@ export type InvoiceProps = {
 
   operation: Operation;
   order: Order | null;
-  partner: Manufactor | Client;
+  emitter: Partner | Branch;
+  addressee: Partner | Branch;
   transporter: Transporter;
   invoiceItems: InvoiceItem[];
   payment: Payment | null;
@@ -30,7 +30,8 @@ export class Invoice {
     freight_type: string,
     operation: Operation,
     order: Order | null,
-    partner: Manufactor | Client,
+    emitter: Partner | Branch,
+    addressee: Partner | Branch,
     transporter: Transporter,
     invoiceItems: InvoiceItem[] = [],
     payment: Payment | null,
@@ -42,7 +43,8 @@ export class Invoice {
       freight_type,
       operation,
       order,
-      partner,
+      emitter,
+      addressee,
       transporter,
       invoiceItems,
       payment,
@@ -53,35 +55,45 @@ export class Invoice {
   public get id(): string {
     return this.props.id;
   }
-  
+
   public get invoiceNumber(): number {
     return this.props.invoiceNumber;
   }
-  
+
   public get freight_type(): string {
     return this.props.freight_type;
   }
-  
+
   public get operation(): Operation {
     return this.props.operation;
   }
-  
+
   public get order(): Order | null {
     return this.props.order;
   }
-  
-  public get partner(): Manufactor | Client {
-    return this.props.partner;
+
+  public get emitter(): Partner | Branch {
+    return this.props.emitter;
   }
-  
+
+  public get addressee(): Partner | Branch {
+    return this.props.addressee;
+  }
+
+  public get externalParty(): Partner {
+    return (this.props.operation.isInput
+      ? this.props.emitter
+      : this.props.addressee) as Partner;
+  }
+
   public get transporter(): Transporter {
     return this.props.transporter;
   }
-  
+
   public get invoiceItems(): InvoiceItem[] {
     return this.props.invoiceItems;
   }
-  
+
   public get payment(): Payment | null {
     return this.props.payment;
   }

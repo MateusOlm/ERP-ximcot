@@ -86,9 +86,6 @@ export class CreateProductRoute implements Route<CreateProductRouteProps> {
           "manufactorForeignId": {
             "type": "string"
           },
-          "taxForeignId": {
-            "type": "string"
-          },
           "productTypeForeignId": {
             "type": "string"
           }
@@ -101,7 +98,6 @@ export class CreateProductRoute implements Route<CreateProductRouteProps> {
           "observation",
           "ncm",
           "manufactorForeignId",
-          "taxForeignId",
           "productTypeForeignId"
         ]
       },

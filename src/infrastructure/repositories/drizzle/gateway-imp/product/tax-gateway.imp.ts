@@ -20,6 +20,7 @@ export class TaxRepositoryDrizzle implements TaxGateway {
       aliquotaIpi: tax.aliquotaIpi,
       productOrigin: tax.productOrigin,
       taxConfiguration: tax.taxConfiguration,
+      productForeignId: tax.productForeignId,
     });
 
     return tax;
@@ -33,6 +34,7 @@ export class TaxRepositoryDrizzle implements TaxGateway {
         aliquotaIpi: tax.aliquotaIpi,
         productOrigin: tax.productOrigin,
         taxConfiguration: tax.taxConfiguration,
+        productForeignId: tax.productForeignId,
       })
       .where(eq(taxsTable.id, tax.id));
 
@@ -56,6 +58,14 @@ export class TaxRepositoryDrizzle implements TaxGateway {
     return this.presentOutput(query);
   }
 
+  async findByProductForeignId(productForeignId: string): Promise<Tax> {
+    const query = await this.drizzle.query.taxsTable.findFirst({
+      where: { productForeignId },
+    });
+
+    return this.presentOutput(query);
+  }
+
   private presentOutput(query: QueryProps | undefined): Tax {
     if (!query) return query as never;
     return Tax.create(
@@ -64,6 +74,7 @@ export class TaxRepositoryDrizzle implements TaxGateway {
       query.aliquotaIpi,
       query.productOrigin,
       query.taxConfiguration,
+      query.productForeignId,
     );
   }
 }

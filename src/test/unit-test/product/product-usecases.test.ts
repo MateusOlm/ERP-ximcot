@@ -20,11 +20,10 @@ describe("product use cases", () => {
     email: "acme@test.dev",
     telephone: "81999999999",
   } as any;
-  const tax = Tax.create("tax-1", 18, 5, "national", "standard");
+  const tax = Tax.create("tax-1", 18, 5, "national", "standard", "product-1");
   const productType = ProductType.create("type-1", "finished", true);
   const dependencies = [
     { findById: async () => manufactor },
-    { findById: async () => tax },
     { findById: async () => productType },
   ] as const;
   const input = {
@@ -35,7 +34,6 @@ describe("product use cases", () => {
     observation: null,
     ncm: "12345678",
     manufactorForeignId: manufactor.id,
-    taxForeignId: tax.id,
     productTypeForeignId: productType.id,
     companyForeignId: company.id,
   };
@@ -50,7 +48,6 @@ describe("product use cases", () => {
       database,
       dependencies[0] as any,
       dependencies[1] as any,
-      dependencies[2] as any,
       { findById: async () => company } as any,
     ).execute(input);
 
@@ -58,7 +55,7 @@ describe("product use cases", () => {
       code: "P001",
       isEnable: true,
       manufactor: { id: manufactor.id },
-      tax: { id: tax.id },
+      tax: null,
       productType: { id: productType.id },
     });
     expect(database.items[0].company).toBe(company);
@@ -73,7 +70,6 @@ describe("product use cases", () => {
         database,
         dependencies[0] as any,
         dependencies[1] as any,
-        dependencies[2] as any,
         { findById: async () => company } as any,
       ).execute(input),
     ).rejects.toBeInstanceOf(ResourceAlreadyExistError);
@@ -106,7 +102,6 @@ describe("product use cases", () => {
       database,
       dependencies[0] as any,
       dependencies[1] as any,
-      dependencies[2] as any,
     ).execute({ ...input, id: product.id, description: "Updated", isEnable: false });
 
     expect(output).toMatchObject({ id: product.id, description: "Updated", isEnable: false });

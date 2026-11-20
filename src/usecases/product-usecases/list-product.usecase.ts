@@ -30,7 +30,7 @@ export type ListProductOutputDto = {
       aliquotaIpi: number;
       productOrigin: string;
       taxConfiguration: string;
-    };
+    } | null;
     productType: {
       id: string;
       type: string;
@@ -80,13 +80,15 @@ export class ListProductUsecase implements Usecase<
             email: product.manufactor.email,
             telephone: product.manufactor.telephone,
           },
-          tax: {
-            id: product.tax.id,
-            aliquotaIcms: product.tax.aliquotaIcms,
-            aliquotaIpi: product.tax.aliquotaIpi,
-            productOrigin: product.tax.productOrigin,
-            taxConfiguration: product.tax.taxConfiguration,
-          },
+          tax: product.optionalTax
+            ? {
+                id: product.optionalTax.id,
+                aliquotaIcms: product.optionalTax.aliquotaIcms,
+                aliquotaIpi: product.optionalTax.aliquotaIpi,
+                productOrigin: product.optionalTax.productOrigin,
+                taxConfiguration: product.optionalTax.taxConfiguration,
+              }
+            : null,
           productType: {
             id: product.productType.id,
             type: product.productType.type,

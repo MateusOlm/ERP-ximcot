@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, RequestAuth, Route, TypedRouteHandler } from "../../route";
 import { CreateTaxUsecase, CreateTaxInputDto } from "@/usecases/tax-usecases/create-tax.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -7,7 +7,7 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type CreateTaxRouteProps = {
-  Body: CreateTaxInputDto;
+  Body: { auth: RequestAuth } & Omit<CreateTaxInputDto, "companyForeignId">;
 } & RouteGenericInterface;
 
 export class CreateTaxRoute implements Route<CreateTaxRouteProps> {
@@ -24,7 +24,10 @@ export class CreateTaxRoute implements Route<CreateTaxRouteProps> {
   getHandler(): TypedRouteHandler<CreateTaxRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body });
+        const usecaseResponse = await this.usecase.execute({
+          ...request.body,
+          companyForeignId: request.body.auth.companyId,
+        });
         return reply.status(201).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -74,13 +77,17 @@ export class CreateTaxRoute implements Route<CreateTaxRouteProps> {
           },
           "taxConfiguration": {
             "type": "string"
+          },
+          "productForeignId": {
+            "type": "string"
           }
         },
         "required": [
           "aliquotaIcms",
           "aliquotaIpi",
           "productOrigin",
-          "taxConfiguration"
+          "taxConfiguration",
+          "productForeignId"
         ]
       },
       "response": {

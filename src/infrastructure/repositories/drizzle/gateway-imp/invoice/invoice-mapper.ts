@@ -2,22 +2,17 @@ import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Company } from "@/domain/entities/company-module/company/company";
 import { Deposit } from "@/domain/entities/invoice-module/deposit/deposit";
 import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
-import { InvoicePartner } from "@/domain/entities/invoice-module/invoice-partners/invoice-partners";
 import { Invoice } from "@/domain/entities/invoice-module/invoice/invoice";
 import { Operation } from "@/domain/entities/invoice-module/operation/operation";
 import { branchesTable } from "../../schema/branch.schema";
 import { companiesTable } from "../../schema/company.schema";
 import { depositsTable } from "../../schema/deposit.schema";
 import { invoiceItemsTable } from "../../schema/invoice-item.schema";
-import { invoicePartnersTable } from "../../schema/invoice-partners.schema";
 import { invoicesTable } from "../../schema/invoice.schema";
 import { operationsTable } from "../../schema/operation.schema";
 import { mapPayment, PaymentQueryProps } from "../cashier/cashier-mapper";
 import { mapOrder, OrderQueryProps } from "../order/order-mapper";
 import {
-  hasPartnerType,
-  mapClient,
-  mapManufactor,
   mapPartner,
   mapTransporter,
   PartnerQueryProps,
@@ -33,9 +28,6 @@ export type DepositQueryProps = typeof depositsTable.$inferSelect & {
 export type InvoiceItemQueryProps = typeof invoiceItemsTable.$inferSelect & {
   deposit: DepositQueryProps | null;
   product: ProductQueryProps | null;
-};
-export type InvoicePartnerQueryProps = typeof invoicePartnersTable.$inferSelect & {
-  partner: PartnerQueryProps | null;
 };
 export type InvoiceQueryProps = typeof invoicesTable.$inferSelect & {
   operation: typeof operationsTable.$inferSelect | null;
@@ -76,11 +68,6 @@ export function mapInvoiceItem(query: InvoiceItemQueryProps): InvoiceItem {
   );
 }
 
-export function mapInvoicePartner(query: InvoicePartnerQueryProps): InvoicePartner {
-  if (!query.partner) return undefined as never;
-  return InvoicePartner.create(query.id, query.inoviceForeignId, mapPartner(query.partner));
-}
-
 export function mapInvoice(query: InvoiceQueryProps): Invoice {
   if (!query.operation || !query.partner || !query.transporter || !query.branch) {
     return undefined as never;
@@ -90,9 +77,8 @@ export function mapInvoice(query: InvoiceQueryProps): Invoice {
     query.operation.name,
     query.operation.isInput,
   );
-  const partner = hasPartnerType(query.partner, "MANUFACTOR")
-    ? mapManufactor(query.partner)
-    : mapClient(query.partner);
+  const partner = mapPartner(query.partner);
+  const branch = mapBranch(query.branch);
 
   return Invoice.create(
     query.id,
@@ -100,10 +86,11 @@ export function mapInvoice(query: InvoiceQueryProps): Invoice {
     query.freight_type,
     operation,
     query.order ? mapOrder(query.order, query.id) : null,
-    partner,
+    operation.isInput ? partner : branch,
+    operation.isInput ? branch : partner,
     mapTransporter(query.transporter),
     query.invoiceItems.map(mapInvoiceItem),
     query.payment ? mapPayment(query.payment) : null,
-    mapBranch(query.branch),
+    branch,
   );
 }

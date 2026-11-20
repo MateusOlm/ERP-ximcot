@@ -1,30 +1,31 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
-import { ListInvoicePartners } from "@/usecases/invoice-partners-usecases/list-invoice-partners.usecase";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
+import { FindProductByCodeUsecase } from "@/usecases/product-usecases/find-product-by-code.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
-type GetInvoicePartnersRouteProps = {
-
+type GetProductByIdRouteProps = {
+  Body: { auth: RequestAuth };
+  Params: { id: string };
 } & RouteGenericInterface;
 
-export class GetInvoicePartnersRoute implements Route<GetInvoicePartnersRouteProps> {
+export class GetProductByIdRoute implements Route<GetProductByIdRouteProps> {
   private constructor(
     private readonly path: string,
     private readonly method: HttpMethod,
-    private readonly usecase: ListInvoicePartners,
+    private readonly usecase: FindProductByCodeUsecase,
   ) {}
 
-  public static create(usecase: ListInvoicePartners) {
-    return new GetInvoicePartnersRoute("/invoice-partners", HttpMethod.GET, usecase);
+  public static create(usecase: FindProductByCodeUsecase) {
+    return new GetProductByIdRoute("/products/:id", HttpMethod.GET, usecase);
   }
 
-  getHandler(): TypedRouteHandler<GetInvoicePartnersRouteProps> {
+  getHandler(): TypedRouteHandler<GetProductByIdRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute();
+        const usecaseResponse = await this.usecase.executeById({ id: request.params.id, companyForeignId: request.body.auth.companyId });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -56,9 +57,21 @@ export class GetInvoicePartnersRoute implements Route<GetInvoicePartnersRoutePro
   getDocs(): FastifySchema {
     return {
       "tags": [
-        "invoice-partners"
+        "product"
       ],
-      "summary": "List Invoice Partners",
+      "summary": "Find Product By Code",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "response": {
         400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
         401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },

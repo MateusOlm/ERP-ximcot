@@ -26,10 +26,11 @@ export type UpdateInvoiceOutputDto = {
   invoiceNumber: number;
   freight_type: string;
   operation: {
+    isInput: boolean;
     id: string;
     name: string;
   };
-  manufactor: {
+  partner: {
     id: string;
     name: string;
     document: string;
@@ -95,8 +96,10 @@ export type UpdateInvoiceOutputDto = {
     };
   }[];
   order: {
+    id: string;
     orderNumber: number;
     operation: {
+      isInput: boolean;
       id: string;
       name: string;
     };
@@ -123,6 +126,7 @@ export type UpdateInvoiceOutputDto = {
     };
   } | null;
   payment: {
+    id: string;
     instant: string;
     totalValue: number;
     cashierSessionForeignId: string | null;
@@ -231,24 +235,25 @@ export class UpdateInvoiceUsecase implements Usecase<
         operation,
         null,
         partner,
+        branch,
         transporter,
-        [],
+        existInvoice.invoiceItems,
         null,
         branch,
       );
     } else {
-      if (!orderForeignId || !paymentForeignId) {
-        throw new IllegalOperationError(
-          "The order or payment not must be null",
-        );
+      if (!orderForeignId) {
+        throw new IllegalOperationError("The order must not be null");
       }
 
       const [order, payment] = await Promise.all([
         this.orderGateway.findById(orderForeignId, branchForeignId),
-        this.paymentGateway.findById(paymentForeignId),
+        paymentForeignId
+          ? this.paymentGateway.findById(paymentForeignId)
+          : Promise.resolve(null),
       ]);
 
-      if (!order || !payment) {
+      if (!order || (paymentForeignId && !payment)) {
         throw new ResourceNotFoundError(
           "Not found a order or a payment with submitted id",
         );
@@ -260,9 +265,10 @@ export class UpdateInvoiceUsecase implements Usecase<
         freight_type,
         operation,
         order,
+        branch,
         partner,
         transporter,
-        [],
+        existInvoice.invoiceItems,
         payment,
         branch,
       );
@@ -282,14 +288,15 @@ export class UpdateInvoiceUsecase implements Usecase<
       freight_type: invoice.freight_type,
       operation: {
         id: invoice.operation.id,
+        isInput: invoice.operation.isInput,
         name: invoice.operation.name,
       },
-      manufactor: {
-        id: invoice.partner.id,
-        name: invoice.partner.name,
-        document: invoice.partner.document,
-        email: invoice.partner.email,
-        telephone: invoice.partner.telephone,
+      partner: {
+        id: invoice.externalParty.id,
+        name: invoice.externalParty.name,
+        document: invoice.externalParty.document,
+        email: invoice.externalParty.email,
+        telephone: invoice.externalParty.telephone,
       },
       transporter: {
         id: invoice.transporter.id,
@@ -352,6 +359,7 @@ export class UpdateInvoiceUsecase implements Usecase<
       }),
       order: invoice.order
         ? {
+            id: invoice.order.id,
             orderNumber: invoice.order.orderNumber,
             operation: invoice.order.operation,
             seller: invoice.order.seller,
@@ -360,6 +368,7 @@ export class UpdateInvoiceUsecase implements Usecase<
         : null,
       payment: invoice.payment
         ? {
+            id: invoice.payment.id,
             instant: invoice.payment.instant,
             totalValue: invoice.payment.totalValue,
             cashierSessionForeignId: invoice.payment.cashierSessionForeignId,

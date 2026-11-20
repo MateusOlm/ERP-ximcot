@@ -46,7 +46,9 @@ export class InvoiceRepositoryDrizzle implements InvoiceGateway {
       freight_type: entity.freight_type,
       orderForeignId: entity.order?.id ?? null,
       operationForeignId: entity.operation.id,
-      partnerForeignId: entity.partner.id,
+      partnerForeignId: entity.operation.isInput
+        ? entity.emitter.id
+        : entity.addressee.id,
       transporterForeignId: entity.transporter.id,
       branchForeignId: entity.branch.id,
     });
@@ -58,7 +60,9 @@ export class InvoiceRepositoryDrizzle implements InvoiceGateway {
       freight_type: entity.freight_type,
       orderForeignId: entity.order?.id ?? null,
       operationForeignId: entity.operation.id,
-      partnerForeignId: entity.partner.id,
+      partnerForeignId: entity.operation.isInput
+        ? entity.emitter.id
+        : entity.addressee.id,
       transporterForeignId: entity.transporter.id,
       branchForeignId: entity.branch.id,
     }).where(eq(invoicesTable.id, entity.id));

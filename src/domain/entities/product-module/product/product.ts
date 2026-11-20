@@ -15,7 +15,7 @@ export type ProductProps = {
   isEnable: boolean;
 
   manufactor: Manufactor;
-  tax: Tax;
+  tax: Tax | null;
   productType: ProductType;
   company: Company;
 };
@@ -35,7 +35,7 @@ export class Product {
     ncm: string,
     isEnable: boolean = true,
     manufactor: Manufactor,
-    tax: Tax,
+    tax: Tax | null,
     productType: ProductType,
     company: Company,
   ) {
@@ -92,6 +92,14 @@ export class Product {
   }
 
   public get tax(): Tax {
+    if (!this.props.tax) {
+      throw new Error("Product does not have a tax configuration");
+    }
+
+    return this.props.tax;
+  }
+
+  public get optionalTax(): Tax | null {
     return this.props.tax;
   }
 

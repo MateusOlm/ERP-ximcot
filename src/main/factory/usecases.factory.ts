@@ -34,10 +34,6 @@ import { CreateInvoiceItemUsecase } from "@/usecases/invoice-item-usecases/creat
 import { FindInvoiceItemByIdUsecase } from "@/usecases/invoice-item-usecases/find-invoice-item-by-id.usecase";
 import { ListInvoiceItemUsecase } from "@/usecases/invoice-item-usecases/list-invoice-item.usecase";
 import { UpdateInvoiceItemUsecase } from "@/usecases/invoice-item-usecases/update-invoice-item.usecase";
-import { CreateInvoicePartners } from "@/usecases/invoice-partners-usecases/create-invoice-partners.usecase";
-import { FindInvoicePartnersById } from "@/usecases/invoice-partners-usecases/find-invoice-partners-by-id";
-import { ListInvoicePartners } from "@/usecases/invoice-partners-usecases/list-invoice-partners.usecase";
-import { UpdateInvoicePartners } from "@/usecases/invoice-partners-usecases/update-invoice-partners.usecase";
 import { CreateInvoiceUsecase } from "@/usecases/invoice-usecases/create-invoice.usecase";
 import { FindInvoiceByIdUsecase } from "@/usecases/invoice-usecases/find-invoice-by-id";
 import { ListInvoiceUsecase } from "@/usecases/invoice-usecases/list-invoice.usecase";
@@ -205,22 +201,9 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
       gateways.depositGateway,
       gateways.invoiceGateway,
     ),
-    createInvoicePartners: CreateInvoicePartners.create(
-      gateways.invoicePartnerGateway,
-      gateways.invoiceGateway,
-      gateways.partnerGateway,
-    ),
-    findInvoicePartnersById: FindInvoicePartnersById.create(gateways.invoicePartnerGateway),
-    listInvoicePartners: ListInvoicePartners.create(gateways.invoicePartnerGateway),
-    updateInvoicePartners: UpdateInvoicePartners.create(
-      gateways.invoicePartnerGateway,
-      gateways.invoiceGateway,
-      gateways.partnerGateway,
-    ),
     createInvoiceUsecase: CreateInvoiceUsecase.create(
       gateways.invoiceGateway,
       gateways.operationGateway,
-      gateways.invoicePartnerGateway,
       gateways.partnerGateway,
       gateways.branchGateway,
       gateways.orderGateway,
@@ -364,7 +347,6 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
     createProductUsecase: CreateProductUsecase.create(
       gateways.productGateway,
       gateways.manufactorGateway,
-      gateways.taxGateway,
       gateways.productTypeGateway,
       gateways.companyGateway,
     ),
@@ -373,7 +355,6 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
     updateProductUsecase: UpdateProductUsecase.create(
       gateways.productGateway,
       gateways.manufactorGateway,
-      gateways.taxGateway,
       gateways.productTypeGateway,
     ),
     createSellerUsecase: CreateSellerUsecase.create(gateways.sellerGateway),
@@ -381,7 +362,10 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
     findSellerByIdUsecase: FindSellerByIdUsecase.create(gateways.sellerGateway),
     listSellerUsecase: ListSellerUsecase.create(gateways.sellerGateway),
     updateSellerUsecase: UpdateSellerUsecase.create(gateways.sellerGateway),
-    createTaxUsecase: CreateTaxUsecase.create(gateways.taxGateway),
+    createTaxUsecase: CreateTaxUsecase.create(
+      gateways.taxGateway,
+      gateways.productGateway,
+    ),
     findTaxByIdUsecase: FindTaxByIdUsecase.create(gateways.taxGateway),
     listTaxUsecase: ListTaxUsecase.create(gateways.taxGateway),
     updateTaxUsecase: UpdateTaxUsecase.create(gateways.taxGateway),

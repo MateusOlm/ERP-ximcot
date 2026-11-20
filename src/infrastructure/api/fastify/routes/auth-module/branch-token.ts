@@ -34,7 +34,7 @@ export class BranchTokenRoute implements Route<BranchTokenRouteProps> {
         const { id } = request.body;
         const branch = await this.findBranchByIdUsecase.execute({ id });
         const token = await reply.jwtSign(
-          { id: branch.id, name: branch.name, compay: branch.companyForeignId },
+          { id: branch.id, name: branch.name, company: branch.companyForeignId },
           { expiresIn: "8h" },
         );
         return reply.status(200).send({ token });

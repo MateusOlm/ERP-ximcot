@@ -31,7 +31,7 @@ export type FindProductByCodeOutputDTO = {
     aliquotaIpi: number;
     productOrigin: string;
     taxConfiguration: string;
-  };
+  } | null;
   productType: {
     id: string;
     type: string;
@@ -85,13 +85,15 @@ export class FindProductByCodeUsecase implements Usecase<
         email: product.manufactor.email,
         telephone: product.manufactor.telephone,
       },
-      tax: {
-        id: product.tax.id,
-        aliquotaIcms: product.tax.aliquotaIcms,
-        aliquotaIpi: product.tax.aliquotaIpi,
-        productOrigin: product.tax.productOrigin,
-        taxConfiguration: product.tax.taxConfiguration,
-      },
+      tax: product.optionalTax
+        ? {
+            id: product.optionalTax.id,
+            aliquotaIcms: product.optionalTax.aliquotaIcms,
+            aliquotaIpi: product.optionalTax.aliquotaIpi,
+            productOrigin: product.optionalTax.productOrigin,
+            taxConfiguration: product.optionalTax.taxConfiguration,
+          }
+        : null,
       productType: {
         id: product.productType.id,
         type: product.productType.type,
@@ -100,5 +102,11 @@ export class FindProductByCodeUsecase implements Usecase<
     };
 
     return output;
+  }
+
+  async executeById({ id, companyForeignId }: { id: string; companyForeignId: string }): Promise<FindProductByCodeOutputDTO> {
+    const product = await this.productGateway.findById(id, companyForeignId);
+    if (!product) throw new ResourceNotFoundError("Not found a product with submitted id");
+    return this.presentOutput(product);
   }
 }

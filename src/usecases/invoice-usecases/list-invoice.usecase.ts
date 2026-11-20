@@ -10,10 +10,11 @@ export type ListInvoiceOutputDto = {
     invoiceNumber: number;
     freight_type: string;
     operation: {
+      isInput: boolean;
       id: string;
       name: string;
     };
-    manufactor: {
+    partner: {
       id: string;
       name: string;
       document: string;
@@ -79,8 +80,10 @@ export type ListInvoiceOutputDto = {
       };
     }[];
     order: {
+      id: string;
       orderNumber: number;
       operation: {
+        isInput: boolean;
         id: string;
         name: string;
       };
@@ -107,6 +110,7 @@ export type ListInvoiceOutputDto = {
       };
     } | null;
     payment: {
+      id: string;
       instant: string;
       totalValue: number;
       cashierSessionForeignId: string | null;
@@ -150,14 +154,15 @@ export class ListInvoiceUsecase implements Usecase<
           freight_type: invoice.freight_type,
           operation: {
             id: invoice.operation.id,
+            isInput: invoice.operation.isInput,
             name: invoice.operation.name,
           },
-          manufactor: {
-            id: invoice.partner.id,
-            name: invoice.partner.name,
-            document: invoice.partner.document,
-            email: invoice.partner.email,
-            telephone: invoice.partner.telephone,
+          partner: {
+            id: invoice.externalParty.id,
+            name: invoice.externalParty.name,
+            document: invoice.externalParty.document,
+            email: invoice.externalParty.email,
+            telephone: invoice.externalParty.telephone,
           },
           transporter: {
             id: invoice.transporter.id,
@@ -220,6 +225,7 @@ export class ListInvoiceUsecase implements Usecase<
           }),
           order: invoice.order
             ? {
+                id: invoice.order.id,
                 orderNumber: invoice.order.orderNumber,
                 operation: invoice.order.operation,
                 seller: invoice.order.seller,
@@ -228,6 +234,7 @@ export class ListInvoiceUsecase implements Usecase<
             : null,
           payment: invoice.payment
             ? {
+                id: invoice.payment.id,
                 instant: invoice.payment.instant,
                 totalValue: invoice.payment.totalValue,
                 cashierSessionForeignId:

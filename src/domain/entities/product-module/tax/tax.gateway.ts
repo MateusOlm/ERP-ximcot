@@ -5,4 +5,5 @@ export interface TaxGateway {
   update(tax: Tax): Promise<Tax>;
   list(): Promise<Tax[]>;
   findById(id: string): Promise<Tax>;
+  findByProductForeignId(productForeignId: string): Promise<Tax>;
 }

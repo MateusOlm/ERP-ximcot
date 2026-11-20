@@ -9,13 +9,15 @@ export type FindInvoiceByIdInputDto = {
 
 export type FindInvoiceByIdOutputDto = {
   id: string;
+  branchForeignId: string;
   invoiceNumber: number;
   freight_type: string;
   operation: {
+    isInput: boolean;
     id: string;
     name: string;
   };
-  manufactor: {
+  partner: {
     id: string;
     name: string;
     document: string;
@@ -81,8 +83,10 @@ export type FindInvoiceByIdOutputDto = {
     };
   }[];
   order: {
+    id: string;
     orderNumber: number;
     operation: {
+      isInput: boolean;
       id: string;
       name: string;
     };
@@ -109,6 +113,7 @@ export type FindInvoiceByIdOutputDto = {
     };
   } | null;
   payment: {
+    id: string;
     instant: string;
     totalValue: number;
     cashierSessionForeignId: string | null;
@@ -151,18 +156,20 @@ export class FindInvoiceByIdUsecase implements Usecase<
   private presentOutput(invoice: Invoice): FindInvoiceByIdOutputDto {
     const output: FindInvoiceByIdOutputDto = {
       id: invoice.id,
+      branchForeignId: invoice.branch.id,
       invoiceNumber: invoice.invoiceNumber,
       freight_type: invoice.freight_type,
       operation: {
         id: invoice.operation.id,
+        isInput: invoice.operation.isInput,
         name: invoice.operation.name,
       },
-      manufactor: {
-        id: invoice.partner.id,
-        name: invoice.partner.name,
-        document: invoice.partner.document,
-        email: invoice.partner.email,
-        telephone: invoice.partner.telephone,
+      partner: {
+        id: invoice.externalParty.id,
+        name: invoice.externalParty.name,
+        document: invoice.externalParty.document,
+        email: invoice.externalParty.email,
+        telephone: invoice.externalParty.telephone,
       },
       transporter: {
         id: invoice.transporter.id,
@@ -225,6 +232,7 @@ export class FindInvoiceByIdUsecase implements Usecase<
       }),
       order: invoice.order
         ? {
+            id: invoice.order.id,
             orderNumber: invoice.order.orderNumber,
             operation: invoice.order.operation,
             seller: invoice.order.seller,
@@ -233,6 +241,7 @@ export class FindInvoiceByIdUsecase implements Usecase<
         : null,
       payment: invoice.payment
         ? {
+            id: invoice.payment.id,
             instant: invoice.payment.instant,
             totalValue: invoice.payment.totalValue,
             cashierSessionForeignId: invoice.payment.cashierSessionForeignId,

@@ -17,6 +17,7 @@ export type UpdateTaxOutputDto = {
   aliquotaIpi: number;
   productOrigin: string;
   taxConfiguration: string;
+  productForeignId: string;
 };
 
 export class UpdateTaxUsecase implements Usecase<
@@ -43,7 +44,7 @@ export class UpdateTaxUsecase implements Usecase<
       throw new ResourceNotFoundError("Not found a Tax with submitted id");
     }
 
-    const tax = Tax.create(id, aliquotaIcms, aliquotaIpi, productOrigin, taxConfiguration);
+    const tax = Tax.create(id, aliquotaIcms, aliquotaIpi, productOrigin, taxConfiguration, existTax.productForeignId);
 
     await this.taxGateway.update(tax);
 
@@ -59,6 +60,7 @@ export class UpdateTaxUsecase implements Usecase<
       aliquotaIpi: tax.aliquotaIpi,
       productOrigin: tax.productOrigin,
       taxConfiguration: tax.taxConfiguration,
+      productForeignId: tax.productForeignId,
     };
 
     return output;

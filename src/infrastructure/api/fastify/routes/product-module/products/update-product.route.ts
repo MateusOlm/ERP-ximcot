@@ -102,9 +102,6 @@ export class UpdateProductRoute implements Route<UpdateProductRouteProps> {
           "manufactorForeignId": {
             "type": "string"
           },
-          "taxForeignId": {
-            "type": "string"
-          },
           "productTypeForeignId": {
             "type": "string"
           }
@@ -118,7 +115,6 @@ export class UpdateProductRoute implements Route<UpdateProductRouteProps> {
           "ncm",
           "isEnable",
           "manufactorForeignId",
-          "taxForeignId",
           "productTypeForeignId"
         ]
       },

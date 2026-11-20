@@ -1,3 +1,5 @@
+import { GetProductByIdRoute } from "@/infrastructure/api/fastify/routes/product-module/products/get-product-by-id.route";
+import { GetUserByIdRoute } from "@/infrastructure/api/fastify/routes/access-module/users/get-user-by-id.route";
 import { CreateModuleRoute } from "@/infrastructure/api/fastify/routes/access-module/modules/create-module.route";
 import { GetModuleByIdRoute } from "@/infrastructure/api/fastify/routes/access-module/modules/get-module-by-id.route";
 import { GetModulesRoute } from "@/infrastructure/api/fastify/routes/access-module/modules/get-modules.route";
@@ -67,10 +69,6 @@ import { CreateInvoiceItemRoute } from "@/infrastructure/api/fastify/routes/invo
 import { GetInvoiceItemByIdRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoice-items/get-invoice-item-by-id.route";
 import { GetInvoiceItemsRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoice-items/get-invoice-items.route";
 import { UpdateInvoiceItemRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoice-items/update-invoice-item.route";
-import { CreateInvoicePartnersRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoice-partners/create-invoice-partners.route";
-import { GetInvoicePartnersByIdRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoice-partners/get-invoice-partners-by-id.route";
-import { GetInvoicePartnersRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoice-partners/get-invoice-partners.route";
-import { UpdateInvoicePartnersRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoice-partners/update-invoice-partners.route";
 import { CreateInvoiceRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoices/create-invoice.route";
 import { GetInvoiceByIdRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoices/get-invoice-by-id.route";
 import { GetInvoicesRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoices/get-invoices.route";
@@ -140,6 +138,7 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
       GetPermissionsRoute.create(usecases.listPermissionUsecase),
       UpdatePermissionRoute.create(usecases.updatePermissionUsecase),
       CreateUserRoute.create(usecases.createUserUsecase),
+      GetUserByIdRoute.create(usecases.findUserByUsernameUsecase),
       GetUserByUsernameRoute.create(usecases.findUserByUsernameUsecase),
       GetUsersRoute.create(usecases.listUserUsecase),
       UpdateUserRoute.create(usecases.updateUserUsecase),
@@ -197,10 +196,6 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
       GetInvoiceItemByIdRoute.create(usecases.findInvoiceItemByIdUsecase),
       GetInvoiceItemsRoute.create(usecases.listInvoiceItemUsecase),
       UpdateInvoiceItemRoute.create(usecases.updateInvoiceItemUsecase),
-      CreateInvoicePartnersRoute.create(usecases.createInvoicePartners),
-      GetInvoicePartnersByIdRoute.create(usecases.findInvoicePartnersById),
-      GetInvoicePartnersRoute.create(usecases.listInvoicePartners),
-      UpdateInvoicePartnersRoute.create(usecases.updateInvoicePartners),
       CreateInvoiceRoute.create(usecases.createInvoiceUsecase),
       GetInvoiceByIdRoute.create(usecases.findInvoiceByIdUsecase),
       GetInvoicesRoute.create(usecases.listInvoiceUsecase),
@@ -240,6 +235,7 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
       GetProductTypesRoute.create(usecases.listProductTypeUsecase),
       UpdateProductTypeRoute.create(usecases.updateProductTypeUsecase),
       CreateProductRoute.create(usecases.createProductUsecase),
+      GetProductByIdRoute.create(usecases.findProductByCodeUsecase),
       GetProductByCodeRoute.create(usecases.findProductByCodeUsecase),
       GetProductsRoute.create(usecases.listProductUsecase),
       UpdateProductRoute.create(usecases.updateProductUsecase),

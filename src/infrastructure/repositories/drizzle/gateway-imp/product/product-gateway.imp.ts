@@ -25,7 +25,6 @@ export class ProductRepositoryDrizzle implements ProductGateway {
       ncm: product.ncm,
       isEnable: product.isEnable,
       manufactorForeignId: product.manufactor.id,
-      taxForeignId: product.tax.id,
       productTypeForeignId: product.productType.id,
       companyForeignId: product.company.id,
     });
@@ -45,7 +44,6 @@ export class ProductRepositoryDrizzle implements ProductGateway {
         ncm: product.ncm,
         isEnable: product.isEnable,
         manufactorForeignId: product.manufactor.id,
-        taxForeignId: product.tax.id,
         productTypeForeignId: product.productType.id,
         companyForeignId: product.company.id,
       })
