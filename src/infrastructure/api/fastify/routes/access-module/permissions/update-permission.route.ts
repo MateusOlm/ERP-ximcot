@@ -7,8 +7,11 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type UpdatePermissionRouteProps = {
-  Params: Pick<UpdatePermissionInputDTO, "userForeignId" | "moduleForeignId" | "permissionMethodForeignId">;
-  Body: Omit<UpdatePermissionInputDTO, "userForeignId" | "moduleForeignId" | "permissionMethodForeignId">;
+  Params: Pick<
+    UpdatePermissionInputDTO,
+    "moduleForeignId" | "permissionMethodForeignId"
+  >;
+  Body: Pick<UpdatePermissionInputDTO, "userForeignId" | "isEnable">;
 } & RouteGenericInterface;
 
 export class UpdatePermissionRoute implements Route<UpdatePermissionRouteProps> {
@@ -19,7 +22,11 @@ export class UpdatePermissionRoute implements Route<UpdatePermissionRouteProps> 
   ) {}
 
   public static create(usecase: UpdatePermissionUsecase) {
-    return new UpdatePermissionRoute("/permissions/:userForeignId/:moduleForeignId/:permissionMethodForeignId", HttpMethod.PUT, usecase);
+    return new UpdatePermissionRoute(
+      "/permissions/:moduleForeignId/:permissionMethodForeignId",
+      HttpMethod.PUT,
+      usecase,
+    );
   }
 
   getHandler(): TypedRouteHandler<UpdatePermissionRouteProps> {
@@ -64,9 +71,6 @@ export class UpdatePermissionRoute implements Route<UpdatePermissionRouteProps> 
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "userForeignId": {
-            "type": "string"
-          },
           "moduleForeignId": {
             "type": "string"
           },
@@ -75,7 +79,6 @@ export class UpdatePermissionRoute implements Route<UpdatePermissionRouteProps> 
           }
         },
         "required": [
-          "userForeignId",
           "moduleForeignId",
           "permissionMethodForeignId"
         ]
@@ -84,11 +87,15 @@ export class UpdatePermissionRoute implements Route<UpdatePermissionRouteProps> 
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "userForeignId": {
+            "type": "string"
+          },
           "isEnable": {
             "type": "boolean"
           }
         },
         "required": [
+          "userForeignId",
           "isEnable"
         ]
       },

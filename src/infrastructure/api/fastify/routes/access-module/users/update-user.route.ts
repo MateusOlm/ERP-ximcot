@@ -7,8 +7,7 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type UpdateUserRouteProps = {
-  Params: Pick<UpdateUserInputDto, "id">;
-  Body: Omit<UpdateUserInputDto, "id">;
+  Body: UpdateUserInputDto;
 } & RouteGenericInterface;
 
 export class UpdateUserRoute implements Route<UpdateUserRouteProps> {
@@ -19,13 +18,13 @@ export class UpdateUserRoute implements Route<UpdateUserRouteProps> {
   ) {}
 
   public static create(usecase: UpdateUserUsecase) {
-    return new UpdateUserRoute("/users/:id", HttpMethod.PUT, usecase);
+    return new UpdateUserRoute("/users", HttpMethod.PUT, usecase);
   }
 
   getHandler(): TypedRouteHandler<UpdateUserRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params });
+        const usecaseResponse = await this.usecase.execute(request.body);
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -60,22 +59,13 @@ export class UpdateUserRoute implements Route<UpdateUserRouteProps> {
         "user"
       ],
       "summary": "Update User",
-      "params": {
+      "body": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "id": {
             "type": "string"
-          }
-        },
-        "required": [
-          "id"
-        ]
-      },
-      "body": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
+          },
           "username": {
             "type": "string"
           },
@@ -93,6 +83,7 @@ export class UpdateUserRoute implements Route<UpdateUserRouteProps> {
           }
         },
         "required": [
+          "id",
           "username",
           "document",
           "email",
