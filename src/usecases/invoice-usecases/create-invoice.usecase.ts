@@ -29,6 +29,8 @@ export type CreateInvoiceOutputDto = {
     id: string;
     name: string;
   };
+  emitter: { id: string; name: string };
+  addressee: { id: string; name: string };
   partner: {
     id: string;
     name: string;
@@ -290,6 +292,8 @@ export class CreateInvoiceUsecase implements Usecase<
         isInput: invoice.operation.isInput,
         name: invoice.operation.name,
       },
+      emitter: { id: invoice.emitter.id, name: invoice.emitter.name },
+      addressee: { id: invoice.addressee.id, name: invoice.addressee.name },
       partner: {
         id: invoice.externalParty.id,
         name: invoice.externalParty.name,

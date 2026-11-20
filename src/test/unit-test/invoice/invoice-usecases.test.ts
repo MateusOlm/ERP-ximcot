@@ -74,6 +74,8 @@ describe("invoice use cases", () => {
       invoiceNumber: 10,
       freight_type: "CIF",
       operation: { id: operation.id },
+      emitter: { id: partner.id },
+      addressee: { id: branch.id },
       partner: { id: partner.id },
       transporter: { id: transporter.id },
     });
@@ -95,6 +97,8 @@ describe("invoice use cases", () => {
       {} as any,
     ).execute({ ...input, operationForeignId: saleOperation.id, partnerForeignId: client.id, orderForeignId: order.id });
     expect(output.order?.id).toBe(order.id);
+    expect(output.emitter.id).toBe(branch.id);
+    expect(output.addressee.id).toBe(client.id);
     expect(output.payment).toBeNull();
     expect(database.items[0].emitter).toBe(branch);
     expect(database.items[0].addressee).toBe(client);
