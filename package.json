@@ -9,7 +9,8 @@
     "start": "tsx --env-file=.env src/main/server.ts",
     "db:generate": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs migrate",
-    "db:push": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs push"
+    "db:push": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs push",
+    "db:seed": "node --env-file=.env scripts/seed.mjs"
   },
   "repository": {
     "type": "git",
