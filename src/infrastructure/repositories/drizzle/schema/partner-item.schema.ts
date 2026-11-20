@@ -4,11 +4,11 @@ import { partnerTypesTable } from "./partner-type.schema";
 import { partnersTable } from "./partner.schema";
 
 export const partnerItemsTable = pgTable("partner_items", {
-  id: char({ length: 32 }).primaryKey(),
-  partnerForeignId: char({ length: 32 })
+  id: char({ length: 36 }).primaryKey(),
+  partnerForeignId: char({ length: 36 })
     .notNull()
     .references(() => partnersTable.id),
-  partnerTypeForeignId: char({ length: 32 })
+  partnerTypeForeignId: char({ length: 36 })
     .notNull()
     .references(() => partnerTypesTable.id),
 });

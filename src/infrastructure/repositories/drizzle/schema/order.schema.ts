@@ -8,18 +8,18 @@ import { sellersTable } from "./seller.schema";
 import { orderItemsTable } from "./order-item.schema";
 
 export const ordersTable = pgTable("orders", {
-  id: char({ length: 32 }).primaryKey(),
+  id: char({ length: 36 }).primaryKey(),
   orderNumber: integer().notNull(),
-  sellerForeignId: char({ length: 32 })
+  sellerForeignId: char({ length: 36 })
     .notNull()
     .references(() => sellersTable.id),
-  clientForeignId: char({ length: 32 })
+  clientForeignId: char({ length: 36 })
     .notNull()
     .references(() => partnersTable.id),
-  operationForeignId: char({ length: 32 })
+  operationForeignId: char({ length: 36 })
     .notNull()
     .references(() => operationsTable.id),
-  branchForeignId: char({ length: 32 })
+  branchForeignId: char({ length: 36 })
     .notNull()
     .references(() => branchesTable.id),
 });

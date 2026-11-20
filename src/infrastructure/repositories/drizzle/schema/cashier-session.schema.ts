@@ -6,14 +6,14 @@ import { cashierTransactionsTable } from "./cashier-transaction.schema";
 import { paymentsTable } from "./payment.schema";
 
 export const cashierSessionsTable = pgTable("cashier_sessions", {
-  id: char({ length: 32 }).primaryKey(),
+  id: char({ length: 36 }).primaryKey(),
   openInstant: varchar({ length: 30 }).notNull(),
   closeInstant: varchar({ length: 30 }),
   money: real().notNull(),
-  branchForeignId: char({ length: 32 })
+  branchForeignId: char({ length: 36 })
     .notNull()
     .references(() => branchesTable.id),
-  userForeignId: char({ length: 32 })
+  userForeignId: char({ length: 36 })
     .notNull()
     .references(() => usersTable.id),
 });

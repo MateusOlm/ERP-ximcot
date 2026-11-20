@@ -4,14 +4,14 @@ import { ordersTable } from "./order.schema";
 import { productsTable } from "./product.schema";
 
 export const orderItemsTable = pgTable("order_items", {
-  id: char({ length: 32 }).primaryKey(),
-  orderForeignId: char({ length: 32 })
+  id: char({ length: 36 }).primaryKey(),
+  orderForeignId: char({ length: 36 })
     .notNull()
     .references(() => ordersTable.id),
   sellingPrice: real().notNull(),
   discount: real().notNull(),
   quantity: integer().notNull(),
-  productForeignId: char({ length: 32 })
+  productForeignId: char({ length: 36 })
     .notNull()
     .references(() => productsTable.id),
 });

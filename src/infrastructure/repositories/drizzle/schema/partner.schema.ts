@@ -3,7 +3,7 @@ import { boolean, char, pgTable, varchar } from "drizzle-orm/pg-core";
 import { partnerItemsTable } from "./partner-item.schema";
 
 export const partnersTable = pgTable("partners", {
-  id: char({ length: 32 }).primaryKey(),
+  id: char({ length: 36 }).primaryKey(),
   name: varchar({ length: 150 }).notNull(),
   companyName: varchar({ length: 150 }).notNull(),
   document: varchar({ length: 14 }).notNull(),

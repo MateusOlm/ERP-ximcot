@@ -4,7 +4,7 @@ import { permissionsTable } from "./permission.schema";
 import { employmentsTable } from "./employment.schema";
 
 export const usersTable = pgTable("users", {
-  id: char({ length: 32 }).primaryKey(),
+  id: char({ length: 36 }).primaryKey(),
   username: varchar({ length: 80 }).notNull(),
   document: varchar({ length: 14 }).notNull(),
   email: varchar({ length: 255 }).notNull(),

@@ -3,7 +3,7 @@ import { char, pgTable, varchar } from "drizzle-orm/pg-core";
 import { branchesTable } from "./branch.schema";
 
 export const companiesTable = pgTable("companies", {
-  id: char({ length: 32 }).primaryKey(),
+  id: char({ length: 36 }).primaryKey(),
   name: varchar({ length: 150 }).notNull(),
   root: varchar({ length: 14 }).notNull(),
 });

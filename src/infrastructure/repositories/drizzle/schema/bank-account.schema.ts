@@ -3,9 +3,9 @@ import { char, pgTable, varchar } from "drizzle-orm/pg-core";
 import { branchesTable } from "./branch.schema";
 
 export const bankAccountsTable = pgTable("bank_accounts", {
-  id: char({ length: 32 }).primaryKey(),
+  id: char({ length: 36 }).primaryKey(),
   bank: varchar({ length: 100 }).notNull(),
-  branchForeignId: char({ length: 32 })
+  branchForeignId: char({ length: 36 })
     .notNull()
     .references(() => branchesTable.id),
 });

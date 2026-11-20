@@ -3,10 +3,10 @@ import { char, pgTable, varchar } from "drizzle-orm/pg-core";
 import { companiesTable } from "./company.schema";
 
 export const branchesTable = pgTable("branches", {
-  id: char({ length: 32 }).primaryKey(),
+  id: char({ length: 36 }).primaryKey(),
   name: varchar({ length: 150 }).notNull(),
   branchOrder: varchar({ length: 20 }).notNull(),
-  companyForeignId: char({ length: 32 })
+  companyForeignId: char({ length: 36 })
     .notNull()
     .references(() => companiesTable.id),
 });

@@ -4,13 +4,13 @@ import { transactionMethodsTable } from "./transaction-method.schema";
 import { cashierSessionsTable } from "./cashier-session.schema";
 
 export const cashierTransactionsTable = pgTable("cashier_transactions", {
-  id: char({ length: 32 }).primaryKey(),
+  id: char({ length: 36 }).primaryKey(),
   instant: varchar({ length: 30 }).notNull(),
   value: real().notNull(),
-  cashierSessionForeignId: char({ length: 32 }).references(
+  cashierSessionForeignId: char({ length: 36 }).references(
     () => cashierSessionsTable.id,
   ),
-  transactionTypeForeignId: char({ length: 32 })
+  transactionTypeForeignId: char({ length: 36 })
     .notNull()
     .references(() => transactionMethodsTable.id),
 });

@@ -7,13 +7,13 @@ import { usersTable } from "./user.schema";
 export const permissionsTable = pgTable(
   "permissions",
   {
-    userForeignId: char({ length: 32 })
+    userForeignId: char({ length: 36 })
       .notNull()
       .references(() => usersTable.id),
-    moduleForeignId: char({ length: 32 })
+    moduleForeignId: char({ length: 36 })
       .notNull()
       .references(() => modulesTable.id),
-    permissionMethodForeignId: char({ length: 32 })
+    permissionMethodForeignId: char({ length: 36 })
       .notNull()
       .references(() => permissionMethodsTable.id),
     isEnable: boolean().notNull(),

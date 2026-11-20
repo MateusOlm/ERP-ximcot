@@ -7,19 +7,19 @@ import { invoicesTable } from "./invoice.schema";
 import { paymentItemsTable } from "./payment-item.schema";
 
 export const paymentsTable = pgTable("payments", {
-  id: char({ length: 32 }).primaryKey(),
+  id: char({ length: 36 }).primaryKey(),
   instant: varchar({ length: 30 }).notNull(),
   totalValue: real().notNull(),
-  cashierSessionForeignId: char({ length: 32 }).references(
+  cashierSessionForeignId: char({ length: 36 }).references(
     () => cashierSessionsTable.id,
   ),
-  invoiceForeignId: char({ length: 32 })
+  invoiceForeignId: char({ length: 36 })
     .notNull()
     .references(() => invoicesTable.id),
-  bankAccountForeignId: char({ length: 32 })
+  bankAccountForeignId: char({ length: 36 })
     .notNull()
     .references(() => bankAccountsTable.id),
-  branchForeignId: char({ length: 32 })
+  branchForeignId: char({ length: 36 })
     .notNull()
     .references(() => branchesTable.id),
 });
