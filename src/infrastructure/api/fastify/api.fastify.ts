@@ -5,6 +5,7 @@ import fastifyJwt from "@fastify/jwt";
 import fastifySwagger from "@fastify/swagger";
 import fastifySwaggerUi from "@fastify/swagger-ui";
 import fastifyCookie from "@fastify/cookie";
+import fastifyCors from "@fastify/cors";
 
 export class ApiFastify implements Api {
   private app: FastifyInstance;
@@ -15,6 +16,12 @@ export class ApiFastify implements Api {
       throw new Error("API_KEY is required to start the API");
     }
     this.app = Fastify();
+    this.app.register(fastifyCors, {
+      origin: "http://localhost:3000",
+      credentials: true,
+      methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization", "Company"],
+    });
     this.app.register(fastifyJwt, { secret });
     this.app.register(fastifyCookie);
     this.app.register(fastifySwagger, {
