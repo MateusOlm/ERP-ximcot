@@ -8,6 +8,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 
 type UpdateEmploymentRouteProps = {
   Params: Pick<UpdateEmploymentInputDto, "userForeignId" | "companyForeignId">;
+  Body: Pick<UpdateEmploymentInputDto, "isEnable">;
 } & RouteGenericInterface;
 
 export class UpdateEmploymentRoute implements Route<UpdateEmploymentRouteProps> {
@@ -24,7 +25,7 @@ export class UpdateEmploymentRoute implements Route<UpdateEmploymentRouteProps> 
   getHandler(): TypedRouteHandler<UpdateEmploymentRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.params });
+        const usecaseResponse = await this.usecase.execute({ ...request.params, isEnable: request.body?.isEnable });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -59,6 +60,7 @@ export class UpdateEmploymentRoute implements Route<UpdateEmploymentRouteProps> 
         "employment"
       ],
       "summary": "Update Employment",
+      "body": { type: "object", additionalProperties: false, properties: { isEnable: { type: "boolean" } } },
       "params": {
         "type": "object",
         "additionalProperties": false,

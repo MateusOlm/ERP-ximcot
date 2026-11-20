@@ -6,6 +6,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 export type UpdateEmploymentInputDto = {
   userForeignId: string;
   companyForeignId: string;
+  isEnable?: boolean;
 };
 
 export type UpdateEmploymentOutputDto = {
@@ -26,6 +27,7 @@ export class UpdateEmploymentUsecase implements Usecase<
   async execute({
     userForeignId,
     companyForeignId,
+    isEnable = true,
   }: UpdateEmploymentInputDto): Promise<UpdateEmploymentOutputDto> {
     const existEmployment = await this.employmentGateway.findByUserForeignIdAndCompanyForeignId(userForeignId, companyForeignId);
 
@@ -33,7 +35,7 @@ export class UpdateEmploymentUsecase implements Usecase<
       throw new ResourceNotFoundError("Not found a employment with submitted id");
     }
     
-    const updatedEmployment = Employment.create(userForeignId, companyForeignId);
+    const updatedEmployment = Employment.create(userForeignId, isEnable, companyForeignId);
 
     await this.employmentGateway.update(updatedEmployment);
 
