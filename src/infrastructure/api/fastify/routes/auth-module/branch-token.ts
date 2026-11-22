@@ -7,26 +7,26 @@ import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-ope
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import {
-  FindBranchByIdInputDto,
-  FindBranchByIdUsecase,
-} from "@/usecases/branch-usecases/find-branch-by-id.usecase";
+  BranchTokenInputDto,
+  BranchTokenUsecase,
+} from "@/usecases/auth-usecases/branch-token.usecase";
 
 type BranchTokenRouteProps = {
-  Body: FindBranchByIdInputDto;
+  Body: Pick<BranchTokenInputDto, "id">;
 } & RouteGenericInterface;
 
 export class BranchTokenRoute implements Route<BranchTokenRouteProps> {
   private constructor(
     private readonly path: string,
     private readonly method: HttpMethod,
-    private readonly findBranchByIdUsecase: FindBranchByIdUsecase,
+    private readonly branchTokenUsecase: BranchTokenUsecase,
   ) {}
 
-  public static create(findBranchByIdUsecase: FindBranchByIdUsecase) {
+  public static create(branchTokenUsecase: BranchTokenUsecase) {
     return new BranchTokenRoute(
       "/branch-token",
       HttpMethod.POST,
-      findBranchByIdUsecase,
+      branchTokenUsecase,
     );
   }
 
@@ -34,15 +34,16 @@ export class BranchTokenRoute implements Route<BranchTokenRouteProps> {
     return async (request, reply) => {
       try {
         const { id } = request.body;
-        const branch = await this.findBranchByIdUsecase.execute(
-          { id },
-          getAuthenticatedUsername(request.body),
-        );
+        const branch = await this.branchTokenUsecase.execute({
+          id,
+          username: getAuthenticatedUsername(request.body),
+        });
         const token = await reply.jwtSign(
           {
             id: branch.id,
             name: branch.name,
             company: branch.companyForeignId,
+            companyName: branch.companyName,
           },
           { expiresIn: "8h" },
         );

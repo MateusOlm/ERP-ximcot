@@ -14,6 +14,7 @@ export type FindBranchByIdOutputDto = {
   name: string;
   branchOrder: string;
   companyForeignId: string;
+  companyName: string;
 };
 
 export class FindBranchByIdUsecase
@@ -68,6 +69,7 @@ export class FindBranchByIdUsecase
       name: branch.name,
       branchOrder: branch.branchOrder,
       companyForeignId: branch.companyForeignId,
+      companyName: branch.company.name,
     };
 
     return output;

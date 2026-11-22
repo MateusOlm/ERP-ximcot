@@ -1,4 +1,6 @@
+import { BranchTokenUsecase } from "@/usecases/auth-usecases/branch-token.usecase";
 import { UserLoginUsecase } from "@/usecases/auth-usecases/user-login.usecase";
+import { UserSessionInfoUsecase } from "@/usecases/auth-usecases/user-session-info.usecase";
 import { CreateBankAccountUsecase } from "@/usecases/bank-account-usecases/create-bank-account.usecase";
 import { FindBankAccountByIdUsecase } from "@/usecases/bank-account-usecases/find-bank-account-by-id.usecase";
 import { ListBankAccountUsecase } from "@/usecases/bank-account-usecases/list-bank-account.usecase";
@@ -120,10 +122,15 @@ export function makeUsecases(
   encryptPassword: EncryptPassword,
 ) {
   return {
+    branchTokenUsecase: BranchTokenUsecase.create(
+      gateways.branchGateway,
+      gateways.userGateway,
+    ),
     userLoginUsecase: UserLoginUsecase.create(
       gateways.userGateway,
       encryptPassword,
     ),
+    userSessionInfoUsecase: UserSessionInfoUsecase.create(gateways.userGateway),
     createBankAccountUsecase: CreateBankAccountUsecase.create(
       gateways.bankAccountGateway,
       gateways.branchGateway,

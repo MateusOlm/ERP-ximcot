@@ -4,10 +4,10 @@ import { BranchGateway } from "@/domain/entities/company-module/branch/branch.ga
 import { OperationGateway } from "@/domain/entities/invoice-module/operation/operation.gateway";
 import { Order } from "@/domain/entities/order-module/order/order";
 import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
-import { ClientGateway } from "@/domain/errors/partner-module/partner/client/client.gateway";
 import { SellerGateway } from "@/domain/entities/order-module/seller/seller.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
+import { ClientGateway } from "@/domain/entities/partner-module/partner/client/client.gateway";
 
 export type CreateOrderInputDTO = {
   sellerForeignId: string;

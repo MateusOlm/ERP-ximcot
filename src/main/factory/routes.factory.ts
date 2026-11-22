@@ -18,6 +18,7 @@ import { GetUsersRoute } from "@/infrastructure/api/fastify/routes/access-module
 import { UpdateUserRoute } from "@/infrastructure/api/fastify/routes/access-module/users/update-user.route";
 import { BranchTokenRoute } from "@/infrastructure/api/fastify/routes/auth-module/branch-token";
 import { SignInRoute } from "@/infrastructure/api/fastify/routes/auth-module/sign-in.route";
+import { UserSessionInfoRoute } from "@/infrastructure/api/fastify/routes/auth-module/user-session-info.route";
 import { CreateCashierSessionRoute } from "@/infrastructure/api/fastify/routes/cashier-module/cashier-sessions/create-cashier-session.route";
 import { GetCashierSessionByIdRoute } from "@/infrastructure/api/fastify/routes/cashier-module/cashier-sessions/get-cashier-session-by-id.route";
 import { GetCashierSessionsRoute } from "@/infrastructure/api/fastify/routes/cashier-module/cashier-sessions/get-cashier-sessions.route";
@@ -125,6 +126,7 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
       SignInRoute.create(usecases.userLoginUsecase),
     ],
     USERAUTHENTICATED: [
+      UserSessionInfoRoute.create(usecases.userSessionInfoUsecase),
       CreateModuleRoute.create(usecases.createModuleUsecase),
       GetModuleByIdRoute.create(usecases.findModuleByIdUsecase),
       GetModulesRoute.create(usecases.listModuleUsecase),
@@ -142,7 +144,7 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
       GetUserByUsernameRoute.create(usecases.findUserByUsernameUsecase),
       GetUsersRoute.create(usecases.listUserUsecase),
       UpdateUserRoute.create(usecases.updateUserUsecase),
-      BranchTokenRoute.create(usecases.findBranchByIdUsecase),
+      BranchTokenRoute.create(usecases.branchTokenUsecase),
       CreateBranchRoute.create(usecases.createBranchUsecase),
       GetBranchByCompanyFkAndBranchOrderRoute.create(usecases.findBranchByCompanyFkAndBranchOrderUsecase),
       GetBranchByIdRoute.create(usecases.findBranchByIdUsecase),
