@@ -10,6 +10,7 @@ export type findPartnerItemByIdInputDto = {
 export type findPartnerItemByIdOutputDto = {
   id: string;
   partnerForeignId: string;
+  isEnable: boolean;
 
   partnerType: {
     id: string;
@@ -51,6 +52,7 @@ export class findPartnerItemByIdUsecase implements Usecase<
     const output: findPartnerItemByIdOutputDto = {
       id: partnerItem.id,
       partnerForeignId: partnerItem.partnerForeignId,
+      isEnable: partnerItem.isEnable,
       partnerType: {
         id: partnerItem.partnerType.id,
         name: partnerItem.partnerType.name

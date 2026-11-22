@@ -1,5 +1,5 @@
 import { defineRelationsPart as defineRelations } from "drizzle-orm";
-import { char, pgTable } from "drizzle-orm/pg-core";
+import { boolean, char, pgTable } from "drizzle-orm/pg-core";
 import { partnerTypesTable } from "./partner-type.schema";
 import { partnersTable } from "./partner.schema";
 
@@ -11,6 +11,7 @@ export const partnerItemsTable = pgTable("partner_items", {
   partnerTypeForeignId: char({ length: 36 })
     .notNull()
     .references(() => partnerTypesTable.id),
+  isEnable: boolean().notNull().default(true),
 });
 
 export const partnerItemsRelations = () => defineRelations(

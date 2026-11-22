@@ -21,7 +21,7 @@ export type ListPartnerOutputDTO = {
     addressComplementInfo: string | null;
     additionalAddressInfo: string | null;
     isEnable: boolean;
-  partnerItems: { id: string; partnerForeignId: string; partnerType: { id: string; name: string } }[];
+  partnerItems: { id: string; partnerForeignId: string; isEnable: boolean; partnerType: { id: string; name: string } }[];
   }[];
 };
 
@@ -64,7 +64,7 @@ export class ListPartnerUsecase implements Usecase<
                 addressComplementInfo: partner.addressComplementInfo,
                 additionalAddressInfo: partner.additionalAddressInfo,
                 isEnable: partner.isEnable,
-      partnerItems: partner.partnerItems.map(item => ({ id: item.id, partnerForeignId: partner.id, partnerType: { id: item.partnerType.id, name: item.partnerType.name } })),
+      partnerItems: partner.partnerItems.map(item => ({ id: item.id, partnerForeignId: partner.id, isEnable: item.isEnable, partnerType: { id: item.partnerType.id, name: item.partnerType.name } })),
             };
         }),
     };

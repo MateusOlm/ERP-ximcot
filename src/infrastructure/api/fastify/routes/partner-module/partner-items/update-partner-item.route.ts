@@ -81,6 +81,9 @@ export class UpdatePartnerItemRoute implements Route<UpdatePartnerItemRouteProps
           },
           "partnerTypeForeignId": {
             "type": "string"
+          },
+          "isEnable": {
+            "type": "boolean"
           }
         },
         "required": [

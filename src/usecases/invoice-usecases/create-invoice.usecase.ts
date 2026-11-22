@@ -197,11 +197,11 @@ export class CreateInvoiceUsecase implements Usecase<
 
     let isInputOperation: boolean = operation.isInput;
 
-    let transporterTypes = transporter.partnerItems.map(
+    let transporterTypes = transporter.partnerItems.filter((partnerItem) => partnerItem.isEnable).map(
       (partnerItem) => partnerItem.partnerType.name,
     );
 
-    let partnerTypes = partner.partnerItems.map(
+    let partnerTypes = partner.partnerItems.filter((partnerItem) => partnerItem.isEnable).map(
       (partnerItem) => partnerItem.partnerType.name,
     );
 

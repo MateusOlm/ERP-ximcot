@@ -13,6 +13,7 @@ export type CreatePartnerItemInputDto = {
 export type CreatePartnerItemOutputDto = {
   id: string;
   partnerForeignId: string;
+  isEnable: boolean;
 
   partnerType: {
     id: string;
@@ -74,6 +75,7 @@ export class CreatePartnerItemUsecase implements Usecase<
     const output: CreatePartnerItemOutputDto = {
       id: partnerItem.id,
       partnerForeignId: partnerItem.partnerForeignId,
+      isEnable: partnerItem.isEnable,
       partnerType: {
         id: partnerItem.partnerType.id,
         name: partnerItem.partnerType.name

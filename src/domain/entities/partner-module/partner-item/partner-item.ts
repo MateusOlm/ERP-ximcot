@@ -3,6 +3,7 @@ import { PartnerType } from "@/domain/entities/partner-module/partner-type/partn
 export type PartnerItemProps = {
   id: string;
   partnerForeignId: string;
+  isEnable: boolean;
 
   partnerType: PartnerType;
 }
@@ -15,8 +16,9 @@ export class PartnerItem {
     id: string = crypto.randomUUID().toString(),
     partnerForeignId: string,
     partnerType: PartnerType,
+    isEnable: boolean = true,
   ) {
-    return new PartnerItem({ id, partnerForeignId, partnerType });
+    return new PartnerItem({ id, partnerForeignId, partnerType, isEnable });
   }
 
   public get id() {
@@ -31,5 +33,9 @@ export class PartnerItem {
   
   public get partnerType() {
     return this.props.partnerType;
+  }
+
+  public get isEnable() {
+    return this.props.isEnable;
   }
 }

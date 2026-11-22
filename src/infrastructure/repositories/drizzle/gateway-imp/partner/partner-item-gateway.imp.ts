@@ -19,6 +19,7 @@ export class PartnerItemRepositoryDrizzle implements PartnerItemGateway {
       id: partnerItem.id,
       partnerForeignId: partnerItem.partnerForeignId,
       partnerTypeForeignId: partnerItem.partnerType.id,
+      isEnable: partnerItem.isEnable,
     });
     return partnerItem;
   }
@@ -27,6 +28,7 @@ export class PartnerItemRepositoryDrizzle implements PartnerItemGateway {
     await this.drizzle.update(partnerItemsTable).set({
       partnerForeignId: partnerItem.partnerForeignId,
       partnerTypeForeignId: partnerItem.partnerType.id,
+      isEnable: partnerItem.isEnable,
     }).where(eq(partnerItemsTable.id, partnerItem.id));
     return partnerItem;
   }
@@ -47,6 +49,7 @@ export class PartnerItemRepositoryDrizzle implements PartnerItemGateway {
       query.id,
       query.partnerForeignId,
       PartnerType.create(query.partnerType.id, query.partnerType.name),
+      query.isEnable,
     );
   }
 }

@@ -9,11 +9,13 @@ export type UpdatePartnerItemInputDto = {
   id: string;
   partnerForeignId: string;
   partnerTypeForeignId: string;
+  isEnable?: boolean;
 };
 
 export type UpdatePartnerItemOutputDto = {
   id: string;
   partnerForeignId: string;
+  isEnable: boolean;
 
   partnerType: {
     id: string;
@@ -47,6 +49,7 @@ export class UpdatePartnerItemUsecase implements Usecase<
     id,
     partnerForeignId,
     partnerTypeForeignId,
+    isEnable,
   }: UpdatePartnerItemInputDto): Promise<UpdatePartnerItemOutputDto> {
     const [partnerItem, partnerType, partner] = await Promise.all([
       this.partnerItemGateway.findById(id),
@@ -64,6 +67,7 @@ export class UpdatePartnerItemUsecase implements Usecase<
       id,
       partnerForeignId,
       partnerType,
+      isEnable ?? partnerItem.isEnable,
     );
 
     await this.partnerItemGateway.update(newPartnerType);
@@ -77,6 +81,7 @@ export class UpdatePartnerItemUsecase implements Usecase<
     const output: UpdatePartnerItemOutputDto = {
       id: partnerItem.id,
       partnerForeignId: partnerItem.partnerForeignId,
+      isEnable: partnerItem.isEnable,
       partnerType: {
         id: partnerItem.partnerType.id,
         name: partnerItem.partnerType.name,

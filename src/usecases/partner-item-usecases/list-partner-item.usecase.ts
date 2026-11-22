@@ -9,6 +9,7 @@ export type ListPartnerItemOutputDto = {
   partnerItems: {
     id: string;
     partnerForeignId: string;
+    isEnable: boolean;
 
     partnerType: {
       id: string;
@@ -53,6 +54,7 @@ export class ListPartnerItemUsecase implements Usecase<
         return {
           id: partnerItem.id,
           partnerForeignId: partnerItem.partnerForeignId,
+          isEnable: partnerItem.isEnable,
           partnerType: {
             id: partnerItem.partnerType.id,
             name: partnerItem.partnerType.name,

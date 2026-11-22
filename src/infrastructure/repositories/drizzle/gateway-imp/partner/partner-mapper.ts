@@ -15,7 +15,7 @@ export type PartnerQueryProps = typeof partnersTable.$inferSelect & {
 };
 
 export function hasPartnerType(query: PartnerQueryProps, type: string): boolean {
-  return query.partnerItems.some((item) => item.partnerType?.name === type);
+  return query.partnerItems.some((item) => item.isEnable && item.partnerType?.name === type);
 }
 
 function createPartnerItems(query: PartnerQueryProps): PartnerItem[] {
@@ -26,6 +26,7 @@ function createPartnerItems(query: PartnerQueryProps): PartnerItem[] {
         item.id,
         item.partnerForeignId,
         PartnerType.create(item.partnerType.id, item.partnerType.name),
+				item.isEnable,
       ),
     ];
   });
