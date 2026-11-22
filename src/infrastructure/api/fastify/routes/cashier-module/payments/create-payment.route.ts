@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, RequestAuth, TypedRouteHandler } from "../../route";
 import { CreatePaymentUsecase, CreatePaymentInputDTO } from "@/usecases/payment-usecases/create-payment.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -7,7 +7,7 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type CreatePaymentRouteProps = {
-  Body: CreatePaymentInputDTO;
+  Body: { auth: RequestAuth } & Omit<CreatePaymentInputDTO, "branchForeignId" | "username">;
 } & RouteGenericInterface;
 
 export class CreatePaymentRoute implements Route<CreatePaymentRouteProps> {
@@ -24,7 +24,7 @@ export class CreatePaymentRoute implements Route<CreatePaymentRouteProps> {
   getHandler(): TypedRouteHandler<CreatePaymentRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body });
+        const usecaseResponse = await this.usecase.execute({ ...request.body, branchForeignId: request.body.auth.branchId, username: request.body.auth.username });
         return reply.status(201).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -63,9 +63,6 @@ export class CreatePaymentRoute implements Route<CreatePaymentRouteProps> {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "instant": {
-            "type": "string"
-          },
           "totalValue": {
             "type": "number"
           },
@@ -79,21 +76,12 @@ export class CreatePaymentRoute implements Route<CreatePaymentRouteProps> {
           "invoiceForeignId": {
             "type": "string"
           },
-          "branchForeignId": {
-            "type": "string"
-          },
-          "userForeignId": {
-            "type": "string"
-          }
         },
         "required": [
-          "instant",
           "totalValue",
           "bankAccountForeignId",
           "cashierSessionForeignId",
-          "invoiceForeignId",
-          "branchForeignId",
-          "userForeignId"
+          "invoiceForeignId"
         ]
       },
       "response": {

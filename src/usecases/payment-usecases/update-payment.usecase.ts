@@ -1,3 +1,4 @@
+import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 import { BankAccountGateway } from "@/domain/entities/company-module/bank-account/bank-account.gateway";
 import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
@@ -10,19 +11,17 @@ import { Usecase } from "@/usecases/usecases";
 
 export type UpdatePaymentInputDTO = {
   id: string;
-  instant: string;
   totalValue: number;
   bankAccountForeignId: string;
   cashierSessionForeignId: string | null;
   invoiceForeignId: string;
   branchForeignId: string;
-  userForeignId: string;
+  username: string;
 };
 
 export type UpdatePaymentOutputDTO = {
   id: string;
   bankAccountForeignId: string;
-  instant: string;
   totalValue: number;
   cashierSessionForeignId: string | null;
   invoiceForeignId: string;
@@ -46,6 +45,7 @@ export class UpdatePaymentUsecase implements Usecase<
     private readonly cashierSessionGateway: CashierSessionGateway,
     private readonly invoiceGateway: InvoiceGateway,
     private readonly branchGateway: BranchGateway,
+    private readonly userGateway: UserGateway,
   ) {}
 
   public static create(
@@ -54,6 +54,7 @@ export class UpdatePaymentUsecase implements Usecase<
     cashierSessionGateway: CashierSessionGateway,
     invoiceGateway: InvoiceGateway,
     branchGateway: BranchGateway,
+    userGateway: UserGateway,
   ) {
     return new UpdatePaymentUsecase(
       paymentGateway,
@@ -61,18 +62,18 @@ export class UpdatePaymentUsecase implements Usecase<
       cashierSessionGateway,
       invoiceGateway,
       branchGateway,
+      userGateway,
     );
   }
 
   public async execute({
     id,
-    instant,
     totalValue,
     bankAccountForeignId,
     cashierSessionForeignId,
     invoiceForeignId,
     branchForeignId,
-    userForeignId,
+    username,
   }: UpdatePaymentInputDTO): Promise<UpdatePaymentOutputDTO> {
     const existPayment = await this.paymentGateway.findById(id);
 
@@ -93,12 +94,14 @@ export class UpdatePaymentUsecase implements Usecase<
     }
 
     let cashierSession: CashierSession;
+    const user = await this.userGateway.findByUsername(username);
+    if (!user) throw new ResourceNotFoundError("User not found");
 
     if (cashierSessionForeignId) {
       cashierSession = await this.cashierSessionGateway.findById(
         cashierSessionForeignId,
         branchForeignId,
-        userForeignId,
+        user.id,
       );
 
       if (!cashierSession) {
@@ -110,8 +113,7 @@ export class UpdatePaymentUsecase implements Usecase<
 
     const updatePayment = Payment.create(
       id,
-      instant,
-      totalValue,
+        totalValue,
       cashierSessionForeignId,
       invoiceForeignId,
       [],
@@ -130,7 +132,6 @@ export class UpdatePaymentUsecase implements Usecase<
     const output: UpdatePaymentOutputDTO = {
       id: payment.id,
       bankAccountForeignId: payment.bankAccount.id,
-      instant: payment.instant,
       totalValue: payment.totalValue,
       cashierSessionForeignId: payment.cashierSessionForeignId,
       invoiceForeignId: payment.invoiceForeignId,

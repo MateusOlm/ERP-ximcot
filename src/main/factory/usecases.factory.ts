@@ -321,6 +321,7 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
       gateways.cashierSessionGateway,
       gateways.invoiceGateway,
       gateways.branchGateway,
+      gateways.userGateway,
     ),
     createPermissionMethodUsecase: CreatePermissionMethodUsecase.create(
       gateways.permissionMethodGateway,

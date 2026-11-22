@@ -19,7 +19,6 @@ export class PaymentRepositoryDrizzle implements PaymentGateway {
   async save(entity: Payment): Promise<Payment> {
     await this.drizzle.insert(paymentsTable).values({
       id: entity.id,
-      instant: entity.instant,
       totalValue: entity.totalValue,
       cashierSessionForeignId: entity.cashierSessionForeignId,
       invoiceForeignId: entity.invoiceForeignId,
@@ -30,7 +29,6 @@ export class PaymentRepositoryDrizzle implements PaymentGateway {
   }
   async update(entity: Payment): Promise<Payment> {
     await this.drizzle.update(paymentsTable).set({
-      instant: entity.instant,
       totalValue: entity.totalValue,
       cashierSessionForeignId: entity.cashierSessionForeignId,
       invoiceForeignId: entity.invoiceForeignId,

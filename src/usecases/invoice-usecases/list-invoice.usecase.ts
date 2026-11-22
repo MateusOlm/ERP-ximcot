@@ -113,8 +113,7 @@ export type ListInvoiceOutputDto = {
     } | null;
     payment: {
       id: string;
-      instant: string;
-      totalValue: number;
+        totalValue: number;
       cashierSessionForeignId: string | null;
 
       paymentItems: {
@@ -239,8 +238,7 @@ export class ListInvoiceUsecase implements Usecase<
           payment: invoice.payment
             ? {
                 id: invoice.payment.id,
-                instant: invoice.payment.instant,
-                totalValue: invoice.payment.totalValue,
+                    totalValue: invoice.payment.totalValue,
                 cashierSessionForeignId:
                   invoice.payment.cashierSessionForeignId,
                 paymentItems: invoice.payment.paymentItems,

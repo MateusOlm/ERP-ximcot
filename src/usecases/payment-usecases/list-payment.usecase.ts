@@ -10,7 +10,6 @@ export type ListPaymentOutputDTO = {
   payments: {
     id: string;
     bankAccountForeignId: string;
-    instant: string;
     totalValue: number;
     cashierSessionForeignId: string | null;
     invoiceForeignId: string;
@@ -57,8 +56,7 @@ export class ListPaymentUsecase implements Usecase<
         return {
           id: payment.id,
       bankAccountForeignId: payment.bankAccount.id,
-          instant: payment.instant,
-          totalValue: payment.totalValue,
+              totalValue: payment.totalValue,
           cashierSessionForeignId: payment.cashierSessionForeignId,
           invoiceForeignId: payment.invoiceForeignId,
           paymentItems: payment.paymentItems.map((paymentItem) => {

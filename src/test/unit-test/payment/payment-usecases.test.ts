@@ -19,16 +19,15 @@ describe("payment use cases", () => {
     cashierSession: { findById: async () => ({ id: "session-1" }) },
     invoice: { findById: async () => ({ id: "invoice-1" }) },
     branch: { findById: async () => branch },
-    user: {},
+    user: { findByUsername: async () => ({ id: "user-1" }) },
   } as any;
   const input = {
-    instant: "2026-09-19T10:00:00Z",
     totalValue: 100,
     bankAccountForeignId: bankAccount.id,
     cashierSessionForeignId: null,
     invoiceForeignId: "invoice-1",
     branchForeignId: branch.id,
-    userForeignId: "user-1",
+    username: "tester",
   };
   let database: InMemoryPaymentDb;
 
@@ -64,8 +63,8 @@ describe("payment use cases", () => {
   });
 
   it("finds and lists payments by branch", async () => {
-    const payment = Payment.create("payment-1", input.instant, 100, null, "invoice-1", [], bankAccount, branch);
-    const ignored = Payment.create("payment-2", input.instant, 50, null, "invoice-2", [], bankAccount, otherBranch);
+    const payment = Payment.create("payment-1", 100, null, "invoice-1", [], bankAccount, branch);
+    const ignored = Payment.create("payment-2", 50, null, "invoice-2", [], bankAccount, otherBranch);
     database = InMemoryPaymentDb.create([payment, ignored]);
 
     await expect(
@@ -78,7 +77,7 @@ describe("payment use cases", () => {
   });
 
   it("updates an existing payment without changing its id", async () => {
-    const payment = Payment.create("payment-1", input.instant, 100, null, "invoice-1", [], bankAccount, branch);
+    const payment = Payment.create("payment-1", 100, null, "invoice-1", [], bankAccount, branch);
     database = InMemoryPaymentDb.create([payment]);
 
     const output = await UpdatePaymentUsecase.create(
@@ -87,6 +86,7 @@ describe("payment use cases", () => {
       gateways.cashierSession,
       gateways.invoice,
       gateways.branch,
+      gateways.user,
     ).execute({ ...input, id: payment.id, totalValue: 150 });
 
     expect(output).toMatchObject({ id: payment.id, totalValue: 150 });

@@ -1,5 +1,5 @@
 import { defineRelationsPart as defineRelations } from "drizzle-orm";
-import { char, pgTable, real, varchar } from "drizzle-orm/pg-core";
+import { char, pgTable, real } from "drizzle-orm/pg-core";
 import { bankAccountsTable } from "./bank-account.schema";
 import { branchesTable } from "./branch.schema";
 import { cashierSessionsTable } from "./cashier-session.schema";
@@ -8,7 +8,6 @@ import { paymentItemsTable } from "./payment-item.schema";
 
 export const paymentsTable = pgTable("payments", {
   id: char({ length: 36 }).primaryKey(),
-  instant: varchar({ length: 30 }).notNull(),
   totalValue: real().notNull(),
   cashierSessionForeignId: char({ length: 36 }).references(
     () => cashierSessionsTable.id,

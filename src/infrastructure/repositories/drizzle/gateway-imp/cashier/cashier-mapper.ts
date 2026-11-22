@@ -106,7 +106,6 @@ export function mapPayment(query: PaymentQueryProps): Payment {
   );
   return Payment.create(
     query.id,
-    query.instant,
     query.totalValue,
     query.cashierSessionForeignId,
     query.invoiceForeignId,

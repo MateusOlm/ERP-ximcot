@@ -1,13 +1,13 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
-import { ListPaymentUsecase, ListPaymentInputDTO } from "@/usecases/payment-usecases/list-payment.usecase";
+import { HttpMethod, Route, RequestAuth, TypedRouteHandler } from "../../route";
+import { ListPaymentUsecase } from "@/usecases/payment-usecases/list-payment.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type GetPaymentsRouteProps = {
-  Querystring: ListPaymentInputDTO;
+  Body: { auth: RequestAuth };
 } & RouteGenericInterface;
 
 export class GetPaymentsRoute implements Route<GetPaymentsRouteProps> {
@@ -24,7 +24,7 @@ export class GetPaymentsRoute implements Route<GetPaymentsRouteProps> {
   getHandler(): TypedRouteHandler<GetPaymentsRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.query });
+        const usecaseResponse = await this.usecase.execute({ branchForeignId: request.body.auth.branchId });
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -59,18 +59,6 @@ export class GetPaymentsRoute implements Route<GetPaymentsRouteProps> {
         "payment"
       ],
       "summary": "List Payment",
-      "querystring": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "branchForeignId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "branchForeignId"
-        ]
-      },
       "response": {
         400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
         401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },

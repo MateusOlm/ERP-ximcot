@@ -10,19 +10,17 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 import { Usecase } from "@/usecases/usecases";
 
 export type CreatePaymentInputDTO = {
-  instant: string;
   totalValue: number;
   bankAccountForeignId: string;
   cashierSessionForeignId: string | null;
   invoiceForeignId: string;
   branchForeignId: string;
-  userForeignId: string;
+  username: string;
 };
 
 export type CreatePaymentOutputDTO = {
   id: string;
   bankAccountForeignId: string;
-  instant: string;
   totalValue: number;
   cashierSessionForeignId: string | null;
   invoiceForeignId: string;
@@ -68,13 +66,12 @@ export class CreatePaymentUsecase implements Usecase<
   }
 
   public async execute({
-    instant,
     totalValue,
     bankAccountForeignId,
     cashierSessionForeignId,
     invoiceForeignId,
     branchForeignId,
-    userForeignId,
+    username,
   }: CreatePaymentInputDTO): Promise<CreatePaymentOutputDTO> {
     const [bankAccount, invoice, branch] = await Promise.all([
       this.bankAccountGateway.findById(bankAccountForeignId, branchForeignId),
@@ -89,9 +86,11 @@ export class CreatePaymentUsecase implements Usecase<
     }
 
     let cashierSession: CashierSession;
+    const user = await this.userGateway.findByUsername(username);
+    if (!user) throw new ResourceNotFoundError("User not found");
 
     if (cashierSessionForeignId) {
-      cashierSession = await this.cashierSessionGateway.findById(cashierSessionForeignId, branchForeignId, userForeignId);
+      cashierSession = await this.cashierSessionGateway.findById(cashierSessionForeignId, branchForeignId, user.id);
 
       if (!cashierSession) {
         throw new ResourceNotFoundError("Not found a cashier session with submitted id");
@@ -100,8 +99,7 @@ export class CreatePaymentUsecase implements Usecase<
 
     const newPayment = Payment.create(
       undefined,
-      instant,
-      totalValue,
+        totalValue,
       cashierSessionForeignId,
       invoiceForeignId,
       [],
@@ -120,7 +118,6 @@ export class CreatePaymentUsecase implements Usecase<
     const output: CreatePaymentOutputDTO = {
       id: payment.id,
       bankAccountForeignId: payment.bankAccount.id,
-      instant: payment.instant,
       totalValue: payment.totalValue,
       cashierSessionForeignId: payment.cashierSessionForeignId,
       invoiceForeignId: payment.invoiceForeignId,

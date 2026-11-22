@@ -116,7 +116,6 @@ export type FindInvoiceByIdOutputDto = {
   } | null;
   payment: {
     id: string;
-    instant: string;
     totalValue: number;
     cashierSessionForeignId: string | null;
 
@@ -246,7 +245,6 @@ export class FindInvoiceByIdUsecase implements Usecase<
       payment: invoice.payment
         ? {
             id: invoice.payment.id,
-            instant: invoice.payment.instant,
             totalValue: invoice.payment.totalValue,
             cashierSessionForeignId: invoice.payment.cashierSessionForeignId,
             paymentItems: invoice.payment.paymentItems,

@@ -4,7 +4,6 @@ import PaymentItem from "@/domain/entities/cashier-module/payment-item/payment-i
 
 export type PaymentProps = {
   id: string;
-  instant: string;
   totalValue: number;
   cashierSessionForeignId: string | null;
   invoiceForeignId: string;
@@ -19,7 +18,6 @@ export class Payment {
 
   public static create(
     id: string = crypto.randomUUID().toString(),
-    instant: string,
     totalValue: number,
     cashierSessionForeignId: string | null,
     invoiceForeignId: string,
@@ -29,7 +27,6 @@ export class Payment {
   ) {
     return new Payment({
       id, 
-      instant,
       totalValue,
       cashierSessionForeignId,
       invoiceForeignId,
@@ -41,10 +38,6 @@ export class Payment {
 
   public get id(): string {
     return this.props.id;
-  }
-
-  public get instant(): string {
-    return this.props.instant;
   }
 
   public get totalValue(): number {
