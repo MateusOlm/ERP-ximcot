@@ -6,6 +6,7 @@ import { UserRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gat
 import { BranchRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/company/branch-gateway.imp";
 import { ProductRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/product/product-gateway.imp";
 import { BcryptEncryptPassword } from "@/infrastructure/security/bcrypt/bcrypt-encrypt-pass-imp";
+import { CreateOrderItemUsecase } from "@/usecases/order-item-usescases/create-order-item.usecase";
 
 vi.hoisted(() => {
   vi.stubEnv("DATABASE_URL", "postgresql://test:test@localhost:5432/test");
@@ -74,5 +75,33 @@ describe("API composition", () => {
     });
     expect(products.statusCode).toBe(200);
     expect(listProducts).toHaveBeenCalledWith("company-id");
+  });
+
+  it("uses the branch token when creating an order item", async () => {
+    const execute = vi
+      .spyOn(CreateOrderItemUsecase.prototype, "execute")
+      .mockResolvedValue({ id: "order-item-id" } as never);
+    const payload = {
+      orderForeignId: "order-id",
+      sellingPrice: 100,
+      discount: 10,
+      quantity: 2,
+      productCode: "product-code",
+    };
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/order-items",
+      cookies: { token: app.jwt.sign({ username: "qa-user" }) },
+      headers: {
+        company: app.jwt.sign({ id: "branch-id", company: "company-id" }),
+      },
+      payload,
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({ ...payload, branchForeignId: "branch-id" }),
+    );
   });
 });

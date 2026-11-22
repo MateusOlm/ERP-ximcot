@@ -1,5 +1,5 @@
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, RequestAuth, Route, TypedRouteHandler } from "../../route";
 import { CreateOrderItemUsecase, CreateOrderItemInputDTO } from "@/usecases/order-item-usescases/create-order-item.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
@@ -7,7 +7,7 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type CreateOrderItemRouteProps = {
-  Body: CreateOrderItemInputDTO;
+  Body: { auth: RequestAuth } & Omit<CreateOrderItemInputDTO, "branchForeignId">;
 } & RouteGenericInterface;
 
 export class CreateOrderItemRoute implements Route<CreateOrderItemRouteProps> {
@@ -24,7 +24,10 @@ export class CreateOrderItemRoute implements Route<CreateOrderItemRouteProps> {
   getHandler(): TypedRouteHandler<CreateOrderItemRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body });
+        const usecaseResponse = await this.usecase.execute({
+          ...request.body,
+          branchForeignId: request.body.auth.branchId,
+        });
         return reply.status(201).send(usecaseResponse);
       } catch (error) {
         if (error instanceof CredentialInvalidError) {
@@ -77,9 +80,6 @@ export class CreateOrderItemRoute implements Route<CreateOrderItemRouteProps> {
           },
           "productCode": {
             "type": "string"
-          },
-          "branchForeignId": {
-            "type": "string"
           }
         },
         "required": [
@@ -87,8 +87,7 @@ export class CreateOrderItemRoute implements Route<CreateOrderItemRouteProps> {
           "sellingPrice",
           "discount",
           "quantity",
-          "productCode",
-          "branchForeignId"
+          "productCode"
         ]
       },
       "response": {
