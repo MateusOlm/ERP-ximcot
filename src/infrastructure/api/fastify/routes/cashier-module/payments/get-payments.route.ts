@@ -1,3 +1,5 @@
+import { getAuthenticatedUsername } from "../../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, RequestAuth, TypedRouteHandler } from "../../route";
 import { ListPaymentUsecase } from "@/usecases/payment-usecases/list-payment.usecase";
@@ -24,9 +26,15 @@ export class GetPaymentsRoute implements Route<GetPaymentsRouteProps> {
   getHandler(): TypedRouteHandler<GetPaymentsRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ branchForeignId: request.body.auth.branchId });
+        const usecaseResponse = await this.usecase.execute(
+          { branchForeignId: request.body.auth.branchId },
+          getAuthenticatedUsername(request.body),
+        );
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -36,7 +44,10 @@ export class GetPaymentsRoute implements Route<GetPaymentsRouteProps> {
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -55,21 +66,44 @@ export class GetPaymentsRoute implements Route<GetPaymentsRouteProps> {
 
   getDocs(): FastifySchema {
     return {
-      "tags": [
-        "payment"
-      ],
-      "summary": "List Payment",
-      "response": {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+      tags: ["payment"],
+      summary: "List Payment",
+      response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         "200": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      }
+          type: "object",
+          additionalProperties: true,
+        },
+      },
     };
   }
 }

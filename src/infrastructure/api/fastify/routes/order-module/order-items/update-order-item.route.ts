@@ -1,6 +1,11 @@
+import { getAuthenticatedUsername } from "../../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, TypedRouteHandler } from "../../route";
-import { UpdateOrderItemUsecase, UpdateOrderItemInputDTO } from "@/usecases/order-item-usescases/update-order-item.usecase";
+import {
+  UpdateOrderItemUsecase,
+  UpdateOrderItemInputDTO,
+} from "@/usecases/order-item-usescases/update-order-item.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
@@ -19,15 +24,25 @@ export class UpdateOrderItemRoute implements Route<UpdateOrderItemRouteProps> {
   ) {}
 
   public static create(usecase: UpdateOrderItemUsecase) {
-    return new UpdateOrderItemRoute("/order-items/:id", HttpMethod.PUT, usecase);
+    return new UpdateOrderItemRoute(
+      "/order-items/:id",
+      HttpMethod.PUT,
+      usecase,
+    );
   }
 
   getHandler(): TypedRouteHandler<UpdateOrderItemRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params });
+        const usecaseResponse = await this.usecase.execute(
+          { ...request.body, ...request.params },
+          getAuthenticatedUsername(request.body),
+        );
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -37,7 +52,10 @@ export class UpdateOrderItemRoute implements Route<UpdateOrderItemRouteProps> {
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -56,65 +74,86 @@ export class UpdateOrderItemRoute implements Route<UpdateOrderItemRouteProps> {
 
   getDocs(): FastifySchema {
     return {
-      "tags": [
-        "order-item"
-      ],
-      "summary": "Update Order Item",
-      "params": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string"
-          }
+      tags: ["order-item"],
+      summary: "Update Order Item",
+      params: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: {
+            type: "string",
+          },
         },
-        "required": [
-          "id"
-        ]
+        required: ["id"],
       },
-      "body": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderForeignId": {
-            "type": "string"
+      body: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          orderForeignId: {
+            type: "string",
           },
-          "sellingPrice": {
-            "type": "number"
+          sellingPrice: {
+            type: "number",
           },
-          "discount": {
-            "type": "number"
+          discount: {
+            type: "number",
           },
-          "quantity": {
-            "type": "number"
+          quantity: {
+            type: "number",
           },
-          "productCode": {
-            "type": "string"
+          productCode: {
+            type: "string",
           },
-          "branchForeignId": {
-            "type": "string"
-          }
+          branchForeignId: {
+            type: "string",
+          },
         },
-        "required": [
+        required: [
           "orderForeignId",
           "sellingPrice",
           "discount",
           "quantity",
           "productCode",
-          "branchForeignId"
-        ]
+          "branchForeignId",
+        ],
       },
-      "response": {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+      response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         "200": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      }
+          type: "object",
+          additionalProperties: true,
+        },
+      },
     };
   }
 }

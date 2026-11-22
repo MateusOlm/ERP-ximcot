@@ -1,6 +1,11 @@
+import { getAuthenticatedUsername } from "../../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
-import { FindBankAccountByIdUsecase, FindBankAccountByIdInputDTO } from "@/usecases/bank-account-usecases/find-bank-account-by-id.usecase";
+import {
+  FindBankAccountByIdUsecase,
+  FindBankAccountByIdInputDTO,
+} from "@/usecases/bank-account-usecases/find-bank-account-by-id.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
@@ -12,7 +17,9 @@ type GetBankAccountByIdRouteProps = {
   Querystring: Omit<FindBankAccountByIdInputDTO, "id" | "branchForeignId">;
 } & RouteGenericInterface;
 
-export class GetBankAccountByIdRoute implements Route<GetBankAccountByIdRouteProps> {
+export class GetBankAccountByIdRoute
+  implements Route<GetBankAccountByIdRouteProps>
+{
   private constructor(
     private readonly path: string,
     private readonly method: HttpMethod,
@@ -20,15 +27,29 @@ export class GetBankAccountByIdRoute implements Route<GetBankAccountByIdRoutePro
   ) {}
 
   public static create(usecase: FindBankAccountByIdUsecase) {
-    return new GetBankAccountByIdRoute("/bank-accounts/:id", HttpMethod.GET, usecase);
+    return new GetBankAccountByIdRoute(
+      "/bank-accounts/:id",
+      HttpMethod.GET,
+      usecase,
+    );
   }
 
   getHandler(): TypedRouteHandler<GetBankAccountByIdRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...(request.query as object), ...request.params, branchForeignId: request.body.auth.branchId });
+        const usecaseResponse = await this.usecase.execute(
+          {
+            ...(request.query as object),
+            ...request.params,
+            branchForeignId: request.body.auth.branchId,
+          },
+          getAuthenticatedUsername(request.body),
+        );
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -38,7 +59,10 @@ export class GetBankAccountByIdRoute implements Route<GetBankAccountByIdRoutePro
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -57,41 +81,60 @@ export class GetBankAccountByIdRoute implements Route<GetBankAccountByIdRoutePro
 
   getDocs(): FastifySchema {
     return {
-      "tags": [
-        "bank-account"
-      ],
-      "summary": "Find Bank Account By Id",
-      "params": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string"
-          }
+      tags: ["bank-account"],
+      summary: "Find Bank Account By Id",
+      params: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: {
+            type: "string",
+          },
         },
-        "required": [
-          "id"
-        ]
+        required: ["id"],
       },
-      "querystring": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
+      querystring: {
+        type: "object",
+        additionalProperties: false,
+        properties: {},
+        required: [],
+      },
+      response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
         },
-        "required": [
-        ]
-      },
-      "response": {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         "200": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      }
+          type: "object",
+          additionalProperties: true,
+        },
+      },
     };
   }
 }

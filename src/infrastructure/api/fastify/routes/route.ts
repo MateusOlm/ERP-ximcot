@@ -15,6 +15,24 @@ export type RequestAuth = {
   companyId: string;
 };
 
+export function getAuthenticatedUsername(body: unknown): string {
+  if (!body || typeof body !== "object" || !("auth" in body)) {
+    throw new Error("Authenticated request context was not provided");
+  }
+
+  const auth = body.auth;
+  if (
+    !auth ||
+    typeof auth !== "object" ||
+    !("username" in auth) ||
+    typeof auth.username !== "string"
+  ) {
+    throw new Error("Authenticated username was not provided");
+  }
+
+  return auth.username;
+}
+
 export const HttpMethod = {
   GET: "get" as HttpMethod,
   POST: "post" as HttpMethod,

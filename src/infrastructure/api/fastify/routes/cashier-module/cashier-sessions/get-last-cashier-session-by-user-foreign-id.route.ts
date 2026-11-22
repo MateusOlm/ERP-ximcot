@@ -1,6 +1,11 @@
+import { getAuthenticatedUsername } from "../../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
-import { FindLastCashierSessionByUserForeignIdUsecase, FindLastCashierSessionByUserForeignIdInputDto } from "@/usecases/cashier-session-usecases/find-last-cashier-session-by-user-fk.usecase";
+import {
+  FindLastCashierSessionByUserForeignIdUsecase,
+  FindLastCashierSessionByUserForeignIdInputDto,
+} from "@/usecases/cashier-session-usecases/find-last-cashier-session-by-user-fk.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
@@ -8,10 +13,15 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 
 type GetLastCashierSessionByUserForeignIdRouteProps = {
   Body: { auth: RequestAuth };
-  Querystring: Omit<FindLastCashierSessionByUserForeignIdInputDto, "branchForeignId" | "username">;
+  Querystring: Omit<
+    FindLastCashierSessionByUserForeignIdInputDto,
+    "branchForeignId" | "username"
+  >;
 } & RouteGenericInterface;
 
-export class GetLastCashierSessionByUserForeignIdRoute implements Route<GetLastCashierSessionByUserForeignIdRouteProps> {
+export class GetLastCashierSessionByUserForeignIdRoute
+  implements Route<GetLastCashierSessionByUserForeignIdRouteProps>
+{
   private constructor(
     private readonly path: string,
     private readonly method: HttpMethod,
@@ -19,15 +29,29 @@ export class GetLastCashierSessionByUserForeignIdRoute implements Route<GetLastC
   ) {}
 
   public static create(usecase: FindLastCashierSessionByUserForeignIdUsecase) {
-    return new GetLastCashierSessionByUserForeignIdRoute("/cashier-sessions/by-user-fk", HttpMethod.GET, usecase);
+    return new GetLastCashierSessionByUserForeignIdRoute(
+      "/cashier-sessions/by-user-fk",
+      HttpMethod.GET,
+      usecase,
+    );
   }
 
   getHandler(): TypedRouteHandler<GetLastCashierSessionByUserForeignIdRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...(request.query as object), branchForeignId: request.body.auth.branchId, username: request.body.auth.username });
+        const usecaseResponse = await this.usecase.execute(
+          {
+            ...(request.query as object),
+            branchForeignId: request.body.auth.branchId,
+            username: request.body.auth.username,
+          },
+          getAuthenticatedUsername(request.body),
+        );
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -37,7 +61,10 @@ export class GetLastCashierSessionByUserForeignIdRoute implements Route<GetLastC
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -56,29 +83,50 @@ export class GetLastCashierSessionByUserForeignIdRoute implements Route<GetLastC
 
   getDocs(): FastifySchema {
     return {
-      "tags": [
-        "cashier-session"
-      ],
-      "summary": "Find Last Cashier Session By User Foreign Id",
-      "querystring": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-        },
-        "required": [
-        ]
+      tags: ["cashier-session"],
+      summary: "Find Last Cashier Session By User Foreign Id",
+      querystring: {
+        type: "object",
+        additionalProperties: false,
+        properties: {},
+        required: [],
       },
-      "response": {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+      response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         "200": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      }
+          type: "object",
+          additionalProperties: true,
+        },
+      },
     };
   }
 }

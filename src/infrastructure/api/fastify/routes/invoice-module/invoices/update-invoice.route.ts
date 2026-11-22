@@ -1,6 +1,11 @@
+import { getAuthenticatedUsername } from "../../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
-import { UpdateInvoiceUsecase, UpdateInvoiceInputDto } from "@/usecases/invoice-usecases/update-invoice.usecase";
+import {
+  UpdateInvoiceUsecase,
+  UpdateInvoiceInputDto,
+} from "@/usecases/invoice-usecases/update-invoice.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
@@ -8,7 +13,10 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 
 type UpdateInvoiceRouteProps = {
   Params: Pick<UpdateInvoiceInputDto, "id">;
-  Body: { auth: RequestAuth } & Omit<UpdateInvoiceInputDto, "id" | "branchForeignId">;
+  Body: { auth: RequestAuth } & Omit<
+    UpdateInvoiceInputDto,
+    "id" | "branchForeignId"
+  >;
 } & RouteGenericInterface;
 
 export class UpdateInvoiceRoute implements Route<UpdateInvoiceRouteProps> {
@@ -25,9 +33,19 @@ export class UpdateInvoiceRoute implements Route<UpdateInvoiceRouteProps> {
   getHandler(): TypedRouteHandler<UpdateInvoiceRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params, branchForeignId: request.body.auth.branchId });
+        const usecaseResponse = await this.usecase.execute(
+          {
+            ...request.body,
+            ...request.params,
+            branchForeignId: request.body.auth.branchId,
+          },
+          getAuthenticatedUsername(request.body),
+        );
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -37,7 +55,10 @@ export class UpdateInvoiceRoute implements Route<UpdateInvoiceRouteProps> {
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -56,71 +77,92 @@ export class UpdateInvoiceRoute implements Route<UpdateInvoiceRouteProps> {
 
   getDocs(): FastifySchema {
     return {
-      "tags": [
-        "invoice"
-      ],
-      "summary": "Update Invoice",
-      "params": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string"
-          }
+      tags: ["invoice"],
+      summary: "Update Invoice",
+      params: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: {
+            type: "string",
+          },
         },
-        "required": [
-          "id"
-        ]
+        required: ["id"],
       },
-      "body": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "invoiceNumber": {
-            "type": "number"
+      body: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          invoiceNumber: {
+            type: "number",
           },
-          "freight_type": {
-            "type": "string"
+          freight_type: {
+            type: "string",
           },
-          "operationForeignId": {
-            "type": "string"
+          operationForeignId: {
+            type: "string",
           },
-          "partnerForeignId": {
-            "type": "string"
+          partnerForeignId: {
+            type: "string",
           },
-          "transporterForeignId": {
-            "type": "string"
+          transporterForeignId: {
+            type: "string",
           },
-          "orderForeignId": {
-            "type": "string",
-            "nullable": true
+          orderForeignId: {
+            type: "string",
+            nullable: true,
           },
-          "paymentForeignId": {
-            "type": "string",
-            "nullable": true
-          }
+          paymentForeignId: {
+            type: "string",
+            nullable: true,
+          },
         },
-        "required": [
+        required: [
           "invoiceNumber",
           "freight_type",
           "operationForeignId",
           "partnerForeignId",
           "transporterForeignId",
           "orderForeignId",
-          "paymentForeignId"
-        ]
+          "paymentForeignId",
+        ],
       },
-      "response": {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+      response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         "200": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      }
+          type: "object",
+          additionalProperties: true,
+        },
+      },
     };
   }
 }

@@ -1,13 +1,21 @@
+import { getAuthenticatedUsername } from "../../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, RequestAuth, TypedRouteHandler } from "../../route";
-import { CreatePaymentUsecase, CreatePaymentInputDTO } from "@/usecases/payment-usecases/create-payment.usecase";
+import {
+  CreatePaymentUsecase,
+  CreatePaymentInputDTO,
+} from "@/usecases/payment-usecases/create-payment.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type CreatePaymentRouteProps = {
-  Body: { auth: RequestAuth } & Omit<CreatePaymentInputDTO, "branchForeignId" | "username">;
+  Body: { auth: RequestAuth } & Omit<
+    CreatePaymentInputDTO,
+    "branchForeignId" | "username"
+  >;
 } & RouteGenericInterface;
 
 export class CreatePaymentRoute implements Route<CreatePaymentRouteProps> {
@@ -24,9 +32,19 @@ export class CreatePaymentRoute implements Route<CreatePaymentRouteProps> {
   getHandler(): TypedRouteHandler<CreatePaymentRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body, branchForeignId: request.body.auth.branchId, username: request.body.auth.username });
+        const usecaseResponse = await this.usecase.execute(
+          {
+            ...request.body,
+            branchForeignId: request.body.auth.branchId,
+            username: request.body.auth.username,
+          },
+          getAuthenticatedUsername(request.body),
+        );
         return reply.status(201).send(usecaseResponse);
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -36,7 +54,10 @@ export class CreatePaymentRoute implements Route<CreatePaymentRouteProps> {
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -55,46 +76,69 @@ export class CreatePaymentRoute implements Route<CreatePaymentRouteProps> {
 
   getDocs(): FastifySchema {
     return {
-      "tags": [
-        "payment"
-      ],
-      "summary": "Create Payment",
-      "body": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "totalValue": {
-            "type": "number"
+      tags: ["payment"],
+      summary: "Create Payment",
+      body: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          totalValue: {
+            type: "number",
           },
-          "bankAccountForeignId": {
-            "type": "string"
+          bankAccountForeignId: {
+            type: "string",
           },
-          "cashierSessionForeignId": {
-            "type": "string",
-            "nullable": true
+          cashierSessionForeignId: {
+            type: "string",
+            nullable: true,
           },
-          "invoiceForeignId": {
-            "type": "string"
+          invoiceForeignId: {
+            type: "string",
           },
         },
-        "required": [
+        required: [
           "totalValue",
           "bankAccountForeignId",
           "cashierSessionForeignId",
-          "invoiceForeignId"
-        ]
+          "invoiceForeignId",
+        ],
       },
-      "response": {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+      response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         "201": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      }
+          type: "object",
+          additionalProperties: true,
+        },
+      },
     };
   }
 }

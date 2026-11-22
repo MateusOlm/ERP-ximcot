@@ -1,6 +1,11 @@
+import { getAuthenticatedUsername } from "../../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, TypedRouteHandler } from "../../route";
-import { FindPermissionUsecase, FindPermissionByIdInputDTO } from "@/usecases/permission-usecases/find-permission-by-id.usecase";
+import {
+  FindPermissionUsecase,
+  FindPermissionByIdInputDTO,
+} from "@/usecases/permission-usecases/find-permission-by-id.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
@@ -10,7 +15,9 @@ type GetPermissionByIdRouteProps = {
   Querystring: FindPermissionByIdInputDTO;
 } & RouteGenericInterface;
 
-export class GetPermissionByIdRoute implements Route<GetPermissionByIdRouteProps> {
+export class GetPermissionByIdRoute
+  implements Route<GetPermissionByIdRouteProps>
+{
   private constructor(
     private readonly path: string,
     private readonly method: HttpMethod,
@@ -18,15 +25,25 @@ export class GetPermissionByIdRoute implements Route<GetPermissionByIdRouteProps
   ) {}
 
   public static create(usecase: FindPermissionUsecase) {
-    return new GetPermissionByIdRoute("/permissions/by-id", HttpMethod.GET, usecase);
+    return new GetPermissionByIdRoute(
+      "/permissions/by-id",
+      HttpMethod.GET,
+      usecase,
+    );
   }
 
   getHandler(): TypedRouteHandler<GetPermissionByIdRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.query });
+        const usecaseResponse = await this.usecase.execute(
+          { ...request.query },
+          getAuthenticatedUsername(request.body),
+        );
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -36,7 +53,10 @@ export class GetPermissionByIdRoute implements Route<GetPermissionByIdRouteProps
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -55,41 +75,64 @@ export class GetPermissionByIdRoute implements Route<GetPermissionByIdRouteProps
 
   getDocs(): FastifySchema {
     return {
-      "tags": [
-        "permission"
-      ],
-      "summary": "Find Permission",
-      "querystring": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "userForeignId": {
-            "type": "string"
+      tags: ["permission"],
+      summary: "Find Permission",
+      querystring: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          userForeignId: {
+            type: "string",
           },
-          "moduleForeignId": {
-            "type": "string"
+          moduleForeignId: {
+            type: "string",
           },
-          "permissionMethodForeignId": {
-            "type": "string"
-          }
+          permissionMethodForeignId: {
+            type: "string",
+          },
         },
-        "required": [
+        required: [
           "userForeignId",
           "moduleForeignId",
-          "permissionMethodForeignId"
-        ]
+          "permissionMethodForeignId",
+        ],
       },
-      "response": {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+      response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         "200": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      }
+          type: "object",
+          additionalProperties: true,
+        },
+      },
     };
   }
 }

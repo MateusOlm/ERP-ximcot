@@ -1,3 +1,5 @@
+import { getAuthenticatedUsername } from "../../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, TypedRouteHandler } from "../../route";
 import { ListPartnerTypeUsecase } from "@/usecases/partner-type-usecases/list-partner-type.usecase";
@@ -6,9 +8,7 @@ import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-ope
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
-type GetPartnerTypesRouteProps = {
-
-} & RouteGenericInterface;
+type GetPartnerTypesRouteProps = {} & RouteGenericInterface;
 
 export class GetPartnerTypesRoute implements Route<GetPartnerTypesRouteProps> {
   private constructor(
@@ -24,9 +24,15 @@ export class GetPartnerTypesRoute implements Route<GetPartnerTypesRouteProps> {
   getHandler(): TypedRouteHandler<GetPartnerTypesRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute();
+        const usecaseResponse = await this.usecase.execute(
+          undefined,
+          getAuthenticatedUsername(request.body),
+        );
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -36,7 +42,10 @@ export class GetPartnerTypesRoute implements Route<GetPartnerTypesRouteProps> {
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -55,21 +64,44 @@ export class GetPartnerTypesRoute implements Route<GetPartnerTypesRouteProps> {
 
   getDocs(): FastifySchema {
     return {
-      "tags": [
-        "partner-type"
-      ],
-      "summary": "List Partner Type",
-      "response": {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+      tags: ["partner-type"],
+      summary: "List Partner Type",
+      response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         "200": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      }
+          type: "object",
+          additionalProperties: true,
+        },
+      },
     };
   }
 }

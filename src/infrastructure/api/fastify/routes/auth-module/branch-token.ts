@@ -1,3 +1,5 @@
+import { getAuthenticatedUsername } from "../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, TypedRouteHandler } from "../route";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
@@ -32,13 +34,23 @@ export class BranchTokenRoute implements Route<BranchTokenRouteProps> {
     return async (request, reply) => {
       try {
         const { id } = request.body;
-        const branch = await this.findBranchByIdUsecase.execute({ id });
+        const branch = await this.findBranchByIdUsecase.execute(
+          { id },
+          getAuthenticatedUsername(request.body),
+        );
         const token = await reply.jwtSign(
-          { id: branch.id, name: branch.name, company: branch.companyForeignId },
+          {
+            id: branch.id,
+            name: branch.name,
+            company: branch.companyForeignId,
+          },
           { expiresIn: "8h" },
         );
         return reply.status(200).send({ token });
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -77,6 +89,11 @@ export class BranchTokenRoute implements Route<BranchTokenRouteProps> {
         properties: { id: { type: "string", minLength: 1 } },
       },
       response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         400: {
           type: "object",
           properties: { message: { type: "string" } },

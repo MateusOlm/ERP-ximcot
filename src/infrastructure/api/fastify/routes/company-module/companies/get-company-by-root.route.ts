@@ -1,6 +1,11 @@
+import { getAuthenticatedUsername } from "../../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, TypedRouteHandler } from "../../route";
-import { FindCompanyByRootUsecase, FindCompanyByRootInputDto } from "@/usecases/company-usecases/find-company-by-root.usecase";
+import {
+  FindCompanyByRootUsecase,
+  FindCompanyByRootInputDto,
+} from "@/usecases/company-usecases/find-company-by-root.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
@@ -10,7 +15,9 @@ type GetCompanyByRootRouteProps = {
   Querystring: FindCompanyByRootInputDto;
 } & RouteGenericInterface;
 
-export class GetCompanyByRootRoute implements Route<GetCompanyByRootRouteProps> {
+export class GetCompanyByRootRoute
+  implements Route<GetCompanyByRootRouteProps>
+{
   private constructor(
     private readonly path: string,
     private readonly method: HttpMethod,
@@ -18,15 +25,25 @@ export class GetCompanyByRootRoute implements Route<GetCompanyByRootRouteProps> 
   ) {}
 
   public static create(usecase: FindCompanyByRootUsecase) {
-    return new GetCompanyByRootRoute("/companies/by-root", HttpMethod.GET, usecase);
+    return new GetCompanyByRootRoute(
+      "/companies/by-root",
+      HttpMethod.GET,
+      usecase,
+    );
   }
 
   getHandler(): TypedRouteHandler<GetCompanyByRootRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.query });
+        const usecaseResponse = await this.usecase.execute(
+          { ...request.query },
+          getAuthenticatedUsername(request.body),
+        );
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -36,7 +53,10 @@ export class GetCompanyByRootRoute implements Route<GetCompanyByRootRouteProps> 
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -55,33 +75,54 @@ export class GetCompanyByRootRoute implements Route<GetCompanyByRootRouteProps> 
 
   getDocs(): FastifySchema {
     return {
-      "tags": [
-        "company"
-      ],
-      "summary": "Find Company By Root",
-      "querystring": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "root": {
-            "type": "string"
-          }
+      tags: ["company"],
+      summary: "Find Company By Root",
+      querystring: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          root: {
+            type: "string",
+          },
         },
-        "required": [
-          "root"
-        ]
+        required: ["root"],
       },
-      "response": {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+      response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         "200": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      }
+          type: "object",
+          additionalProperties: true,
+        },
+      },
     };
   }
 }

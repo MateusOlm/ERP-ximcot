@@ -1,6 +1,11 @@
+import { getAuthenticatedUsername } from "../../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, TypedRouteHandler } from "../../route";
-import { FindPaymentMethodByIdUsecase, FindPaymentMethodByIdInputDTO } from "@/usecases/payment-method-usecases/find-payment-method-by-id.usecase";
+import {
+  FindPaymentMethodByIdUsecase,
+  FindPaymentMethodByIdInputDTO,
+} from "@/usecases/payment-method-usecases/find-payment-method-by-id.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
@@ -10,7 +15,9 @@ type GetPaymentMethodByIdRouteProps = {
   Params: Pick<FindPaymentMethodByIdInputDTO, "id">;
 } & RouteGenericInterface;
 
-export class GetPaymentMethodByIdRoute implements Route<GetPaymentMethodByIdRouteProps> {
+export class GetPaymentMethodByIdRoute
+  implements Route<GetPaymentMethodByIdRouteProps>
+{
   private constructor(
     private readonly path: string,
     private readonly method: HttpMethod,
@@ -18,15 +25,25 @@ export class GetPaymentMethodByIdRoute implements Route<GetPaymentMethodByIdRout
   ) {}
 
   public static create(usecase: FindPaymentMethodByIdUsecase) {
-    return new GetPaymentMethodByIdRoute("/payment-methods/:id", HttpMethod.GET, usecase);
+    return new GetPaymentMethodByIdRoute(
+      "/payment-methods/:id",
+      HttpMethod.GET,
+      usecase,
+    );
   }
 
   getHandler(): TypedRouteHandler<GetPaymentMethodByIdRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.params });
+        const usecaseResponse = await this.usecase.execute(
+          { ...request.params },
+          getAuthenticatedUsername(request.body),
+        );
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -36,7 +53,10 @@ export class GetPaymentMethodByIdRoute implements Route<GetPaymentMethodByIdRout
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -55,33 +75,54 @@ export class GetPaymentMethodByIdRoute implements Route<GetPaymentMethodByIdRout
 
   getDocs(): FastifySchema {
     return {
-      "tags": [
-        "payment-method"
-      ],
-      "summary": "Find Payment Method By Id",
-      "params": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string"
-          }
+      tags: ["payment-method"],
+      summary: "Find Payment Method By Id",
+      params: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: {
+            type: "string",
+          },
         },
-        "required": [
-          "id"
-        ]
+        required: ["id"],
       },
-      "response": {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+      response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         "200": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      }
+          type: "object",
+          additionalProperties: true,
+        },
+      },
     };
   }
 }

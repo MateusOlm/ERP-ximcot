@@ -1,6 +1,11 @@
+import { getAuthenticatedUsername } from "../../route";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
 import { HttpMethod, Route, TypedRouteHandler } from "../../route";
-import { UpdatePartnerTypeUsecase, UpdatePartnerTypeInputDto } from "@/usecases/partner-type-usecases/update-partner-type.usecase";
+import {
+  UpdatePartnerTypeUsecase,
+  UpdatePartnerTypeInputDto,
+} from "@/usecases/partner-type-usecases/update-partner-type.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
@@ -11,7 +16,9 @@ type UpdatePartnerTypeRouteProps = {
   Body: Omit<UpdatePartnerTypeInputDto, "id">;
 } & RouteGenericInterface;
 
-export class UpdatePartnerTypeRoute implements Route<UpdatePartnerTypeRouteProps> {
+export class UpdatePartnerTypeRoute
+  implements Route<UpdatePartnerTypeRouteProps>
+{
   private constructor(
     private readonly path: string,
     private readonly method: HttpMethod,
@@ -19,15 +26,25 @@ export class UpdatePartnerTypeRoute implements Route<UpdatePartnerTypeRouteProps
   ) {}
 
   public static create(usecase: UpdatePartnerTypeUsecase) {
-    return new UpdatePartnerTypeRoute("/partner-types/:id", HttpMethod.PUT, usecase);
+    return new UpdatePartnerTypeRoute(
+      "/partner-types/:id",
+      HttpMethod.PUT,
+      usecase,
+    );
   }
 
   getHandler(): TypedRouteHandler<UpdatePartnerTypeRouteProps> {
     return async (request, reply) => {
       try {
-        const usecaseResponse = await this.usecase.execute({ ...request.body, ...request.params });
+        const usecaseResponse = await this.usecase.execute(
+          { ...request.body, ...request.params },
+          getAuthenticatedUsername(request.body),
+        );
         return reply.status(200).send(usecaseResponse);
       } catch (error) {
+        if (error instanceof PermissionDenied) {
+          return reply.status(403).send({ message: error.message });
+        }
         if (error instanceof CredentialInvalidError) {
           return reply.status(401).send({ message: error.message });
         }
@@ -37,7 +54,10 @@ export class UpdatePartnerTypeRoute implements Route<UpdatePartnerTypeRouteProps
         if (error instanceof ResourceAlreadyExistError) {
           return reply.status(409).send({ message: error.message });
         }
-        if (error instanceof IllegalOperationError || error instanceof RangeError) {
+        if (
+          error instanceof IllegalOperationError ||
+          error instanceof RangeError
+        ) {
           return reply.status(400).send({ message: error.message });
         }
         request.log.error({ err: error }, "Route execution failed");
@@ -56,45 +76,64 @@ export class UpdatePartnerTypeRoute implements Route<UpdatePartnerTypeRouteProps
 
   getDocs(): FastifySchema {
     return {
-      "tags": [
-        "partner-type"
-      ],
-      "summary": "Update Partner Type",
-      "params": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string"
-          }
+      tags: ["partner-type"],
+      summary: "Update Partner Type",
+      params: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: {
+            type: "string",
+          },
         },
-        "required": [
-          "id"
-        ]
+        required: ["id"],
       },
-      "body": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "name": {
-            "type": "string"
-          }
+      body: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          name: {
+            type: "string",
+          },
         },
-        "required": [
-          "name"
-        ]
+        required: ["name"],
       },
-      "response": {
-        400: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        401: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        404: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        409: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
-        500: { type: "object", properties: { message: { type: "string" } }, required: ["message"] },
+      response: {
+        403: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        400: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        401: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        404: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        409: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
+        500: {
+          type: "object",
+          properties: { message: { type: "string" } },
+          required: ["message"],
+        },
         "200": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      }
+          type: "object",
+          additionalProperties: true,
+        },
+      },
     };
   }
 }
