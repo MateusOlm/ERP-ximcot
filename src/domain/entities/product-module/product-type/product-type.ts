@@ -1,3 +1,4 @@
+import { productModuleName } from "@/domain/entities/product-module/module-name";
 export type ProductTypeProps = {
   id: string;
   type: string;
@@ -5,6 +6,7 @@ export type ProductTypeProps = {
 };
 
 export class ProductType {
+  private static readonly applicationModuleName = productModuleName;
   private constructor(private props: ProductTypeProps) {}
 
   public static create(
@@ -15,7 +17,7 @@ export class ProductType {
     return new ProductType({
       id,
       type,
-      isSalable
+      isSalable,
     });
   }
 
@@ -29,5 +31,9 @@ export class ProductType {
 
   public get isSalable(): boolean {
     return this.props.isSalable;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

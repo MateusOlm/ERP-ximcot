@@ -1,3 +1,4 @@
+import { companyModuleName } from "@/domain/entities/company-module/module-name";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 
 export type EmploymentProps = {
@@ -7,6 +8,7 @@ export type EmploymentProps = {
 };
 
 export class Employment {
+  private static readonly applicationModuleName = companyModuleName;
   private constructor(private props: EmploymentProps) {}
 
   public static create(
@@ -31,5 +33,9 @@ export class Employment {
 
   public get branchForeignId() {
     return this.props.branch.id;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

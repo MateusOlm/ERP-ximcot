@@ -1,3 +1,4 @@
+import { orderModuleName } from "@/domain/entities/order-module/module-name";
 import { Product } from "@/domain/entities/product-module/product/product";
 
 export type OrderItemProps = {
@@ -11,6 +12,7 @@ export type OrderItemProps = {
 };
 
 export class OrderItem {
+  private static readonly applicationModuleName = orderModuleName;
   private constructor(private props: OrderItemProps) {}
 
   public static create(
@@ -19,7 +21,7 @@ export class OrderItem {
     sellingPrice: number,
     discount: number,
     quantity: number,
-    product: Product
+    product: Product,
   ) {
     return new OrderItem({
       id,
@@ -27,7 +29,7 @@ export class OrderItem {
       sellingPrice,
       discount,
       quantity,
-      product
+      product,
     });
   }
 
@@ -53,5 +55,9 @@ export class OrderItem {
 
   public get quantity(): number {
     return this.props.quantity;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

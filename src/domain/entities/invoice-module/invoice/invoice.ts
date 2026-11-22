@@ -1,3 +1,4 @@
+import { invoiceModuleName } from "@/domain/entities/invoice-module/module-name";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
 import { Operation } from "@/domain/entities/invoice-module/operation/operation";
@@ -22,6 +23,7 @@ export type InvoiceProps = {
 };
 
 export class Invoice {
+  private static readonly applicationModuleName = invoiceModuleName;
   private constructor(private props: InvoiceProps) {}
 
   public static create(
@@ -81,9 +83,9 @@ export class Invoice {
   }
 
   public get externalParty(): Partner {
-    return (this.props.operation.isInput
-      ? this.props.emitter
-      : this.props.addressee) as Partner;
+    return (
+      this.props.operation.isInput ? this.props.emitter : this.props.addressee
+    ) as Partner;
   }
 
   public get transporter(): Transporter {
@@ -97,8 +99,12 @@ export class Invoice {
   public get payment(): Payment | null {
     return this.props.payment;
   }
-  
+
   public get branch(): Branch {
     return this.props.branch;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

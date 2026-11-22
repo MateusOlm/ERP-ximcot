@@ -1,3 +1,4 @@
+import { accessModuleName } from "@/domain/entities/access-module/module-name";
 import { Employment } from "@/domain/entities/company-module/employment/employment";
 import { Permission } from "@/domain/entities/access-module/permission/permission";
 
@@ -14,6 +15,7 @@ export type UserProps = {
 };
 
 export class User {
+  private static readonly applicationModuleName = accessModuleName;
   private constructor(private props: UserProps) {}
 
   public static create(
@@ -68,5 +70,9 @@ export class User {
 
   public get employments() {
     return this.props.employments;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

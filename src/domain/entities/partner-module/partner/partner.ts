@@ -1,3 +1,4 @@
+import { partnerModuleName } from "@/domain/entities/partner-module/module-name";
 import { PartnerItem } from "@/domain/entities/partner-module/partner-item/partner-item";
 
 export type PartnerProps = {
@@ -21,6 +22,8 @@ export type PartnerProps = {
 };
 
 export class Partner {
+  private static readonly applicationModuleName = partnerModuleName;
+
   protected constructor(private props: PartnerProps) {}
 
   public static create(
@@ -57,7 +60,7 @@ export class Partner {
       addressComplementInfo,
       additionalAddressInfo,
       isEnable,
-      partnerItem
+      partnerItem,
     });
   }
 
@@ -123,5 +126,9 @@ export class Partner {
 
   public get partnerItems(): PartnerItem[] {
     return this.props.partnerItem;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

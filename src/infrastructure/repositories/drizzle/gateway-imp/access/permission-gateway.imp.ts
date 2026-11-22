@@ -7,6 +7,7 @@ import { DrizzleDB } from "../../drizzle";
 import { modulesTable } from "../../schema/module.schema";
 import { permissionMethodsTable } from "../../schema/permission-method.schema";
 import { permissionsTable } from "../../schema/permission.schema";
+import { usersTable } from "../../schema/user.schema";
 
 type QueryProps = typeof permissionsTable.$inferSelect & {
   module: typeof modulesTable.$inferSelect | null;
@@ -64,6 +65,39 @@ export class PermissionRepositoryDrizzle implements PermissionGateway {
       with: { module: true, permissionMethod: true },
     });
     return this.presentOutput(query);
+  }
+
+  async canAccessModule(
+    username: string,
+    moduleName: string,
+    permissionMethodName: string,
+  ): Promise<boolean> {
+    const query = await this.drizzle
+      .select({ isEnable: permissionsTable.isEnable })
+      .from(permissionsTable)
+      .innerJoin(usersTable, eq(permissionsTable.userForeignId, usersTable.id))
+      .innerJoin(
+        modulesTable,
+        eq(permissionsTable.moduleForeignId, modulesTable.id),
+      )
+      .innerJoin(
+        permissionMethodsTable,
+        eq(
+          permissionsTable.permissionMethodForeignId,
+          permissionMethodsTable.id,
+        ),
+      )
+      .where(
+        and(
+          eq(usersTable.username, username),
+          eq(modulesTable.applicationModule, moduleName),
+          eq(permissionMethodsTable.method, permissionMethodName),
+          eq(permissionsTable.isEnable, true),
+        ),
+      )
+      .limit(1);
+
+    return query.length > 0;
   }
 
   private presentOutput(query: QueryProps | undefined): Permission {

@@ -1,11 +1,13 @@
+import { companyModuleName } from "@/domain/entities/company-module/module-name";
 export type CompanyProps = {
   id: string;
   name: string;
   root: string;
-}
+};
 
 export class Company {
-  private constructor(private props: CompanyProps) { }
+  private static readonly applicationModuleName = companyModuleName;
+  private constructor(private props: CompanyProps) {}
 
   public static create(
     id: string = crypto.randomUUID().toString(),
@@ -25,5 +27,9 @@ export class Company {
 
   public get root() {
     return this.props.root;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

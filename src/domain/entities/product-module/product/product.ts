@@ -1,8 +1,8 @@
+import { productModuleName } from "@/domain/entities/product-module/module-name";
 import { Company } from "@/domain/entities/company-module/company/company";
 import { Manufactor } from "@/domain/entities/partner-module/partner/manufactor/manufactor";
 import { ProductType } from "@/domain/entities/product-module/product-type/product-type";
 import { Tax } from "@/domain/entities/product-module/tax/tax";
-import { productModuleName } from "../module-name";
 
 export type ProductProps = {
   id: string;
@@ -21,8 +21,8 @@ export type ProductProps = {
 };
 
 export class Product {
-  private moduleName: string = productModuleName;
-  
+  private static readonly applicationModuleName = productModuleName;
+
   private constructor(private props: ProductProps) {}
 
   public static create(
@@ -113,5 +113,9 @@ export class Product {
 
   public static get modeuleName(): string {
     return this.modeuleName;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

@@ -1,3 +1,4 @@
+import { cashierModuleName } from "@/domain/entities/cashier-module/module-name";
 import { BankAccount } from "@/domain/entities/company-module/bank-account/bank-account";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import PaymentItem from "@/domain/entities/cashier-module/payment-item/payment-item";
@@ -14,6 +15,7 @@ export type PaymentProps = {
 };
 
 export class Payment {
+  private static readonly applicationModuleName = cashierModuleName;
   private constructor(private props: PaymentProps) {}
 
   public static create(
@@ -26,7 +28,7 @@ export class Payment {
     branch: Branch,
   ) {
     return new Payment({
-      id, 
+      id,
       totalValue,
       cashierSessionForeignId,
       invoiceForeignId,
@@ -51,7 +53,7 @@ export class Payment {
   public get invoiceForeignId(): string {
     return this.props.invoiceForeignId;
   }
-  
+
   public get paymentItems(): PaymentItem[] {
     return this.props.paymentItems;
   }
@@ -62,5 +64,9 @@ export class Payment {
 
   public get branch(): Branch {
     return this.props.branch;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

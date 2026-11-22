@@ -1,3 +1,4 @@
+import { cashierModuleName } from "@/domain/entities/cashier-module/module-name";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { CashierTransaction } from "@/domain/entities/cashier-module/cashier-transaction/cashier-transaction";
 import { Payment } from "@/domain/entities/cashier-module/payment/payment";
@@ -16,6 +17,7 @@ export type CashierSessionProps = {
 };
 
 export class CashierSession {
+  private static readonly applicationModuleName = cashierModuleName;
   private constructor(private props: CashierSessionProps) {}
 
   public static create(
@@ -70,5 +72,9 @@ export class CashierSession {
 
   public get user() {
     return this.props.user;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

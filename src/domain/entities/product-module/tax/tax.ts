@@ -1,3 +1,4 @@
+import { productModuleName } from "@/domain/entities/product-module/module-name";
 export type TaxProps = {
   id: string;
   aliquotaIcms: number;
@@ -8,6 +9,7 @@ export type TaxProps = {
 };
 
 export class Tax {
+  private static readonly applicationModuleName = productModuleName;
   private constructor(private props: TaxProps) {}
 
   public static create(
@@ -22,7 +24,14 @@ export class Tax {
       throw new RangeError("Tax rates cannot be negative");
     }
 
-    return new Tax({ id, aliquotaIcms, aliquotaIpi, productOrigin, taxConfiguration, productForeignId });
+    return new Tax({
+      id,
+      aliquotaIcms,
+      aliquotaIpi,
+      productOrigin,
+      taxConfiguration,
+      productForeignId,
+    });
   }
 
   public get id(): string {
@@ -47,5 +56,9 @@ export class Tax {
 
   public get productForeignId(): string {
     return this.props.productForeignId;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

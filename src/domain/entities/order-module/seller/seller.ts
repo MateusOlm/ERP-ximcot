@@ -1,3 +1,4 @@
+import { orderModuleName } from "@/domain/entities/order-module/module-name";
 export type SellerProps = {
   id: string;
   name: string;
@@ -8,6 +9,7 @@ export type SellerProps = {
 };
 
 export class Seller {
+  private static readonly applicationModuleName = orderModuleName;
   private constructor(private props: SellerProps) {}
 
   public static create(
@@ -16,7 +18,7 @@ export class Seller {
     document: string,
     email: string | null,
     telephone: string | null,
-    isEnable: boolean = true
+    isEnable: boolean = true,
   ) {
     return new Seller({
       id,
@@ -24,7 +26,7 @@ export class Seller {
       document,
       email,
       telephone,
-      isEnable
+      isEnable,
     });
   }
 
@@ -36,7 +38,7 @@ export class Seller {
     return this.props.name;
   }
 
-  public get document(): string { 
+  public get document(): string {
     return this.props.document;
   }
 
@@ -50,5 +52,9 @@ export class Seller {
 
   public get isEnable(): boolean {
     return this.props.isEnable;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

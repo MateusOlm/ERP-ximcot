@@ -1,3 +1,4 @@
+import { invoiceModuleName } from "@/domain/entities/invoice-module/module-name";
 export type OperationProps = {
   id: string;
   name: string;
@@ -5,6 +6,7 @@ export type OperationProps = {
 };
 
 export class Operation {
+  private static readonly applicationModuleName = invoiceModuleName;
   private constructor(private props: OperationProps) {}
 
   public static create(
@@ -25,5 +27,9 @@ export class Operation {
 
   public get isInput() {
     return this.props.isInput;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

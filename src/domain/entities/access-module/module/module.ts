@@ -1,9 +1,11 @@
+import { accessModuleName } from "@/domain/entities/access-module/module-name";
 export type ModuleProps = {
   id: string;
   applicationModule: string;
 };
 
 export class Module {
+  private static readonly applicationModuleName = accessModuleName;
   private constructor(private props: ModuleProps) {}
 
   public static create(
@@ -19,5 +21,9 @@ export class Module {
 
   public get applicationModule(): string {
     return this.props.applicationModule;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

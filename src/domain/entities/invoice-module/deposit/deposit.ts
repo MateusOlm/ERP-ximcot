@@ -1,3 +1,4 @@
+import { invoiceModuleName } from "@/domain/entities/invoice-module/module-name";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 
 export type DepositProps = {
@@ -7,6 +8,7 @@ export type DepositProps = {
 };
 
 export class Deposit {
+  private static readonly applicationModuleName = invoiceModuleName;
   private constructor(private props: DepositProps) {}
 
   public static create(
@@ -27,5 +29,9 @@ export class Deposit {
 
   public get branch() {
     return this.props.branch;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

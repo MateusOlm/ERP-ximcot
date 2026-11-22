@@ -1,3 +1,4 @@
+import { cashierModuleName } from "@/domain/entities/cashier-module/module-name";
 import { PaymentMethod } from "@/domain/entities/cashier-module/payment-method/payment-method";
 
 export type PaymentItemProps = {
@@ -6,11 +7,12 @@ export type PaymentItemProps = {
   paymentDate: string;
   installmentPrice: number;
   isPaid: string;
-  
+
   paymentMethod: PaymentMethod;
 };
 
 export default class PaymentItem {
+  private static readonly applicationModuleName = cashierModuleName;
   private constructor(private props: PaymentItemProps) {}
 
   public static create(
@@ -35,7 +37,7 @@ export default class PaymentItem {
     return this.props.id;
   }
 
-   public get paymentForeignId(): string {
+  public get paymentForeignId(): string {
     return this.props.paymentForeignId;
   }
 
@@ -53,5 +55,9 @@ export default class PaymentItem {
 
   public get isPaid(): string {
     return this.props.isPaid;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

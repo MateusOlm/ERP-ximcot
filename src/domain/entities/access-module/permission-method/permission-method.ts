@@ -1,9 +1,11 @@
+import { accessModuleName } from "@/domain/entities/access-module/module-name";
 export type PermissionMethodProps = {
   id: string;
   method: string;
 };
 
 export class PermissionMethod {
+  private static readonly applicationModuleName = accessModuleName;
   private constructor(private props: PermissionMethodProps) {}
 
   public static create(
@@ -22,5 +24,9 @@ export class PermissionMethod {
 
   public get method(): string {
     return this.props.method;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }

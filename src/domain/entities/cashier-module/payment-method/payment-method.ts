@@ -1,9 +1,11 @@
+import { cashierModuleName } from "@/domain/entities/cashier-module/module-name";
 export type PaymentMethodProps = {
   id: string;
   method: string;
 };
 
 export class PaymentMethod {
+  private static readonly applicationModuleName = cashierModuleName;
   private constructor(private props: PaymentMethodProps) {}
 
   public static create(
@@ -12,7 +14,7 @@ export class PaymentMethod {
   ) {
     return new PaymentMethod({
       id,
-      method
+      method,
     });
   }
 
@@ -24,4 +26,7 @@ export class PaymentMethod {
     return this.props.method;
   }
 
+  public static get moduleName(): string {
+    return this.applicationModuleName;
+  }
 }

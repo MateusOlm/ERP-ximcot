@@ -1,9 +1,15 @@
-import { Partner, PartnerProps } from "@/domain/entities/partner-module/partner/partner";
+import { partnerModuleName } from "@/domain/entities/partner-module/module-name";
+import {
+  Partner,
+  PartnerProps,
+} from "@/domain/entities/partner-module/partner/partner";
 import { PartnerItem } from "@/domain/entities/partner-module/partner-item/partner-item";
 
 export type ManufactorProps = PartnerProps;
 
 export class Manufactor extends Partner {
+  private static readonly manufactorModuleName = partnerModuleName;
+
   private constructor(props: ManufactorProps) {
     super(props);
   }
@@ -44,5 +50,9 @@ export class Manufactor extends Partner {
       isEnable,
       partnerItem,
     });
+  }
+
+  public static get moduleName(): string {
+    return this.manufactorModuleName;
   }
 }

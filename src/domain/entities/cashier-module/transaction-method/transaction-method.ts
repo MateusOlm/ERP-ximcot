@@ -1,3 +1,4 @@
+import { cashierModuleName } from "@/domain/entities/cashier-module/module-name";
 export type TransactionMethodProps = {
   id: string;
   name: string;
@@ -6,6 +7,7 @@ export type TransactionMethodProps = {
 };
 
 export class TransactionMethod {
+  private static readonly applicationModuleName = cashierModuleName;
   private constructor(private props: TransactionMethodProps) {}
 
   public static create(
@@ -31,5 +33,9 @@ export class TransactionMethod {
 
   public get isNegative() {
     return this.props.isNegative;
+  }
+
+  public static get moduleName(): string {
+    return this.applicationModuleName;
   }
 }
