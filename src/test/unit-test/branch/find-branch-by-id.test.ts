@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { describe, expect, it } from "vitest";
 import { CreateBranchUsecase } from "@/usecases/branch-usecases/create-branch.usecase";
 import { FindBranchByIdUsecase } from "@/usecases/branch-usecases/find-branch-by-id.usecase";
@@ -6,9 +7,19 @@ import { InMemoryBranchDb } from "./in-memory-branch-db";
 describe("find branch usecase test", () => {
   it("should find a branch", async () => {
     const database = InMemoryBranchDb.create();
-    await CreateBranchUsecase.create(database).execute({ name: "Matriz", branchOrder: "1", companyForeignId: "company-1" });
+    await CreateBranchUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute({
+      name: "Matriz",
+      branchOrder: "1",
+      companyForeignId: "company-1",
+    });
 
-    const output = await FindBranchByIdUsecase.create(database).execute({ id: database.items[0].id });
+    const output = await FindBranchByIdUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute({ id: database.items[0].id });
 
     expect(output).toMatchObject({ name: "Matriz", branchOrder: "1" });
   });

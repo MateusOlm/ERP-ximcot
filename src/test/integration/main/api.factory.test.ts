@@ -7,6 +7,7 @@ import { BranchRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/g
 import { ProductRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/product/product-gateway.imp";
 import { BcryptEncryptPassword } from "@/infrastructure/security/bcrypt/bcrypt-encrypt-pass-imp";
 import { CreateOrderItemUsecase } from "@/usecases/order-item-usescases/create-order-item.usecase";
+import { PermissionRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/access/permission-gateway.imp";
 
 vi.hoisted(() => {
   vi.stubEnv("DATABASE_URL", "postgresql://test:test@localhost:5432/test");
@@ -17,6 +18,10 @@ describe("API composition", () => {
 
   beforeEach(async () => {
     vi.stubEnv("API_KEY", "factory-test-secret");
+    vi.spyOn(
+      PermissionRepositoryDrizzle.prototype,
+      "canAccessModule",
+    ).mockResolvedValue(true);
     const api = makeApi();
     app = (api as unknown as { app: FastifyInstance }).app;
     await app.ready();
@@ -39,39 +44,73 @@ describe("API composition", () => {
 
   it("allows login without tokens and verifies the original password with bcrypt", async () => {
     const password = await BcryptEncryptPassword.create().encrypt("secret");
-    const user = User.create(undefined, "qa-user", "12345678900", "qa@ximcot.test", "81999999999", password, [], []);
-    vi.spyOn(UserRepositoryDrizzle.prototype, "findByUsername").mockResolvedValue(user);
+    const user = User.create(
+      undefined,
+      "qa-user",
+      "12345678900",
+      "qa@ximcot.test",
+      "81999999999",
+      password,
+      [],
+      [],
+    );
+    vi.spyOn(
+      UserRepositoryDrizzle.prototype,
+      "findByUsername",
+    ).mockResolvedValue(user);
 
     const response = await app.inject({
-      method: "POST", url: "/sign-in",
+      method: "POST",
+      url: "/sign-in",
       payload: { username: "qa-user", password: "secret" },
     });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ username: "qa-user" });
-    expect(response.cookies[0]).toMatchObject({ name: "token", httpOnly: true });
+    expect(response.cookies[0]).toMatchObject({
+      name: "token",
+      httpOnly: true,
+    });
 
     const invalid = await app.inject({
-      method: "POST", url: "/sign-in",
+      method: "POST",
+      url: "/sign-in",
       payload: { username: "qa-user", password: "wrong" },
     });
     expect(invalid.statusCode).toBe(401);
   });
 
   it("allows branch selection with a user token and requires a branch for products", async () => {
-    const listBranches = vi.spyOn(BranchRepositoryDrizzle.prototype, "list").mockResolvedValue([]);
-    const listProducts = vi.spyOn(ProductRepositoryDrizzle.prototype, "list").mockResolvedValue([]);
+    const listBranches = vi
+      .spyOn(BranchRepositoryDrizzle.prototype, "list")
+      .mockResolvedValue([]);
+    const listProducts = vi
+      .spyOn(ProductRepositoryDrizzle.prototype, "list")
+      .mockResolvedValue([]);
     const cookies = { token: app.jwt.sign({ username: "qa-user" }) };
 
-    expect((await app.inject({ method: "GET", url: "/branches" })).statusCode).toBe(401);
-    const branches = await app.inject({ method: "GET", url: "/branches", cookies });
+    expect(
+      (await app.inject({ method: "GET", url: "/branches" })).statusCode,
+    ).toBe(401);
+    const branches = await app.inject({
+      method: "GET",
+      url: "/branches",
+      cookies,
+    });
     expect(branches.statusCode).toBe(200);
     expect(listBranches).toHaveBeenCalledOnce();
 
-    expect((await app.inject({ method: "GET", url: "/products", cookies })).statusCode).toBe(401);
+    expect(
+      (await app.inject({ method: "GET", url: "/products", cookies }))
+        .statusCode,
+    ).toBe(401);
     expect(listProducts).not.toHaveBeenCalled();
     const products = await app.inject({
-      method: "GET", url: "/products", cookies,
-      headers: { company: app.jwt.sign({ id: "branch-id", company: "company-id" }) },
+      method: "GET",
+      url: "/products",
+      cookies,
+      headers: {
+        company: app.jwt.sign({ id: "branch-id", company: "company-id" }),
+      },
     });
     expect(products.statusCode).toBe(200);
     expect(listProducts).toHaveBeenCalledWith("company-id");
@@ -102,6 +141,7 @@ describe("API composition", () => {
     expect(response.statusCode).toBe(201);
     expect(execute).toHaveBeenCalledWith(
       expect.objectContaining({ ...payload, branchForeignId: "branch-id" }),
+      "qa-user",
     );
   });
 });

@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Company } from "@/domain/entities/company-module/company/company";
@@ -22,7 +23,11 @@ describe("deposit use cases", () => {
   });
 
   it("creates a deposit for an existing branch", async () => {
-    const output = await CreateDepositUsecase.create(database, branchGateway).execute({
+    const output = await CreateDepositUsecase.create(
+      database,
+      branchGateway,
+      allowAllPermissionGateway,
+    ).execute({
       name: "Estoque principal",
       branchForeignId: branch.id,
     });
@@ -35,7 +40,11 @@ describe("deposit use cases", () => {
     branchGateway.findById.mockResolvedValue(undefined);
 
     await expect(
-      CreateDepositUsecase.create(database, branchGateway).execute({
+      CreateDepositUsecase.create(
+        database,
+        branchGateway,
+        allowAllPermissionGateway,
+      ).execute({
         name: "Estoque principal",
         branchForeignId: "missing",
       }),
@@ -48,20 +57,30 @@ describe("deposit use cases", () => {
     database = InMemoryDepositDb.create([deposit, ignored]);
 
     await expect(
-      FindDepositByIdUsecase.create(database).execute({
+      FindDepositByIdUsecase.create(
+        database,
+        allowAllPermissionGateway,
+      ).execute({
         id: deposit.id,
         branchForeignId: branch.id,
       }),
     ).resolves.toEqual({ id: deposit.id, name: "Estoque principal" });
 
-    const listed = await ListDepositUsecase.create(database).execute({
+    const listed = await ListDepositUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute({
       branchForeignId: branch.id,
     });
     expect(listed.deposits).toEqual([
       { id: deposit.id, name: "Estoque principal" },
     ]);
 
-    const updated = await UpdateDepositUsecase.create(database, branchGateway).execute({
+    const updated = await UpdateDepositUsecase.create(
+      database,
+      branchGateway,
+      allowAllPermissionGateway,
+    ).execute({
       id: deposit.id,
       name: "Estoque central",
       branchForeignId: branch.id,

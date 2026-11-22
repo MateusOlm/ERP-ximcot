@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Company } from "@/domain/entities/company-module/company/company";
@@ -12,7 +13,11 @@ import { InMemoryInvoiceDb } from "./in-memory-invoice-db";
 describe("invoice use cases", () => {
   const company = Company.create("company-1", "Ximcot", "123");
   const branch = Branch.create("branch-1", "Main", "1", company);
-  const operation = { id: "operation-1", name: "Purchase", isInput: true } as any;
+  const operation = {
+    id: "operation-1",
+    name: "Purchase",
+    isInput: true,
+  } as any;
   const address = {
     companyName: "Company Ltd",
     document: "123",
@@ -31,17 +36,17 @@ describe("invoice use cases", () => {
     id: "partner-1",
     name: "Supplier",
     ...address,
-    partnerItems: [{ partnerType: { name: "MANUFACTOR" } }],
+    partnerItems: [{ isEnable: true, partnerType: { name: "MANUFACTOR" } }],
   } as any;
   const transporter = {
     id: "transporter-1",
     name: "Carrier",
     ...address,
-    partnerItems: [{ partnerType: { name: "TRANSPORTER" } }],
+    partnerItems: [{ isEnable: true, partnerType: { name: "TRANSPORTER" } }],
   } as any;
   const operationGateway = { findById: async () => operation } as any;
   const partnerGateway = {
-    findById: async (id: string) => id === partner.id ? partner : transporter,
+    findById: async (id: string) => (id === partner.id ? partner : transporter),
   } as any;
   const branchGateway = { findById: async () => branch } as any;
   const input = {
@@ -68,6 +73,7 @@ describe("invoice use cases", () => {
       branchGateway,
       {} as any,
       {} as any,
+      allowAllPermissionGateway,
     ).execute(input);
 
     expect(output).toMatchObject({
@@ -85,17 +91,40 @@ describe("invoice use cases", () => {
   });
 
   it("creates an output invoice before its payment exists", async () => {
-    const saleOperation = { id: "sale-operation", name: "Sale", isInput: false } as any;
-    const client = { ...partner, id: "client-1", partnerItems: [{ partnerType: { name: "CLIENT" } }] } as any;
-    const order = { id: "order-1", orderNumber: 7, operation: saleOperation, seller: { id: "seller-1", name: "Seller" }, client } as any;
+    const saleOperation = {
+      id: "sale-operation",
+      name: "Sale",
+      isInput: false,
+    } as any;
+    const client = {
+      ...partner,
+      id: "client-1",
+      partnerItems: [{ isEnable: true, partnerType: { name: "CLIENT" } }],
+    } as any;
+    const order = {
+      id: "order-1",
+      orderNumber: 7,
+      operation: saleOperation,
+      seller: { id: "seller-1", name: "Seller" },
+      client,
+    } as any;
     const output = await CreateInvoiceUsecase.create(
       database,
       { findById: async () => saleOperation } as any,
-      { findById: async (id: string) => id === client.id ? client : transporter } as any,
+      {
+        findById: async (id: string) =>
+          id === client.id ? client : transporter,
+      } as any,
       branchGateway,
       { findById: async () => order } as any,
       {} as any,
-    ).execute({ ...input, operationForeignId: saleOperation.id, partnerForeignId: client.id, orderForeignId: order.id });
+      allowAllPermissionGateway,
+    ).execute({
+      ...input,
+      operationForeignId: saleOperation.id,
+      partnerForeignId: client.id,
+      orderForeignId: order.id,
+    });
     expect(output.order?.id).toBe(order.id);
     expect(output.emitter.id).toBe(branch.id);
     expect(output.addressee.id).toBe(client.id);
@@ -113,25 +142,56 @@ describe("invoice use cases", () => {
         branchGateway,
         {} as any,
         {} as any,
+        allowAllPermissionGateway,
       ).execute(input),
     ).rejects.toBeInstanceOf(ResourceNotFoundError);
   });
 
   it("finds and lists invoices", async () => {
-    const invoice = Invoice.create("invoice-1", 10, "CIF", operation, null, partner, branch, transporter, [], null, branch);
+    const invoice = Invoice.create(
+      "invoice-1",
+      10,
+      "CIF",
+      operation,
+      null,
+      partner,
+      branch,
+      transporter,
+      [],
+      null,
+      branch,
+    );
     database = InMemoryInvoiceDb.create([invoice]);
 
     await expect(
-      FindInvoiceByIdUsecase.create(database).execute({ id: invoice.id }),
+      FindInvoiceByIdUsecase.create(
+        database,
+        allowAllPermissionGateway,
+      ).execute({ id: invoice.id }),
     ).resolves.toMatchObject({ id: invoice.id, invoiceNumber: 10 });
 
-    const listed = await ListInvoiceUsecase.create(database).execute();
+    const listed = await ListInvoiceUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute();
     expect(listed.invoices).toHaveLength(1);
     expect(listed.invoices[0].id).toBe(invoice.id);
   });
 
   it("updates an existing invoice", async () => {
-    const invoice = Invoice.create("invoice-1", 10, "CIF", operation, null, partner, branch, transporter, [], null, branch);
+    const invoice = Invoice.create(
+      "invoice-1",
+      10,
+      "CIF",
+      operation,
+      null,
+      partner,
+      branch,
+      transporter,
+      [],
+      null,
+      branch,
+    );
     database = InMemoryInvoiceDb.create([invoice]);
 
     const output = await UpdateInvoiceUsecase.create(
@@ -141,6 +201,7 @@ describe("invoice use cases", () => {
       branchGateway,
       {} as any,
       {} as any,
+      allowAllPermissionGateway,
     ).execute({ ...input, id: invoice.id, freight_type: "FOB" });
 
     expect(output).toMatchObject({ id: invoice.id, freight_type: "FOB" });

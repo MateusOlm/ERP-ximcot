@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it } from "vitest";
 import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -17,8 +18,20 @@ describe("order item use cases", () => {
     observation: null,
     ncm: "12345678",
     isEnable: true,
-    manufactor: { id: "manufactor-1", name: "ACME", document: "123", email: null, telephone: null },
-    tax: { id: "tax-1", aliquotaIcms: 18, aliquotaIpi: 5, productOrigin: "national", taxConfiguration: "standard" },
+    manufactor: {
+      id: "manufactor-1",
+      name: "ACME",
+      document: "123",
+      email: null,
+      telephone: null,
+    },
+    tax: {
+      id: "tax-1",
+      aliquotaIcms: 18,
+      aliquotaIpi: 5,
+      productOrigin: "national",
+      taxConfiguration: "standard",
+    },
     productType: { id: "type-1", type: "finished", isSalable: true },
   } as any;
   const productGateway = { findByCode: async () => product } as any;
@@ -42,6 +55,7 @@ describe("order item use cases", () => {
       database,
       productGateway,
       orderGateway,
+      allowAllPermissionGateway,
     ).execute(input);
 
     expect(output).toMatchObject({
@@ -59,6 +73,7 @@ describe("order item use cases", () => {
         database,
         { findByCode: async () => undefined } as any,
         orderGateway,
+        allowAllPermissionGateway,
       ).execute(input),
     ).rejects.toBeInstanceOf(ResourceNotFoundError);
   });
@@ -68,10 +83,17 @@ describe("order item use cases", () => {
     database = InMemoryOrderItemDb.create([item]);
 
     await expect(
-      FindOrderItemByIdUsecase.create(database, productGateway).execute({ id: item.id }),
+      FindOrderItemByIdUsecase.create(
+        database,
+        productGateway,
+        allowAllPermissionGateway,
+      ).execute({ id: item.id }),
     ).resolves.toMatchObject({ id: item.id, product: { code: "P001" } });
 
-    const listed = await ListOrderItemUsecase.create(database).execute();
+    const listed = await ListOrderItemUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute();
     expect(listed.orderItems).toHaveLength(1);
     expect(listed.orderItems[0].id).toBe(item.id);
   });
@@ -84,9 +106,14 @@ describe("order item use cases", () => {
       database,
       productGateway,
       orderGateway,
+      allowAllPermissionGateway,
     ).execute({ ...input, id: item.id, sellingPrice: 130, quantity: 3 });
 
-    expect(output).toMatchObject({ id: item.id, sellingPrice: 130, quantity: 3 });
+    expect(output).toMatchObject({
+      id: item.id,
+      sellingPrice: 130,
+      quantity: 3,
+    });
     expect(database.items[0].sellingPrice).toBe(130);
   });
 });

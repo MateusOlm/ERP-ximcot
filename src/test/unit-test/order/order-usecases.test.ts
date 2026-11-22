@@ -1,8 +1,10 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Company } from "@/domain/entities/company-module/company/company";
 import { Order } from "@/domain/entities/order-module/order/order";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { CreateOrderUsecase } from "@/usecases/order-usecases/create-order.usecase";
 import { FindOrderByIdUsecase } from "@/usecases/order-usecases/find-order-by-id.usecase";
 import { ListOrderUsecase } from "@/usecases/order-usecases/list-order.usecase";
@@ -54,6 +56,7 @@ describe("order use cases", () => {
       gateways.client,
       gateways.operation,
       gateways.branch,
+      allowAllPermissionGateway,
     ).execute({
       sellerForeignId: seller.id,
       clientForeignId: client.id,
@@ -61,7 +64,11 @@ describe("order use cases", () => {
       branchForeignId: branch.id,
     });
 
-    expect(output).toMatchObject({ orderNumber: 8, seller: { id: seller.id }, client: { id: client.id } });
+    expect(output).toMatchObject({
+      orderNumber: 8,
+      seller: { id: seller.id },
+      client: { id: client.id },
+    });
     expect(database.items).toHaveLength(2);
   });
 
@@ -73,6 +80,7 @@ describe("order use cases", () => {
         gateways.client,
         gateways.operation,
         gateways.branch,
+        allowAllPermissionGateway,
       ).execute({
         sellerForeignId: "missing",
         clientForeignId: client.id,
@@ -82,22 +90,80 @@ describe("order use cases", () => {
     ).rejects.toBeInstanceOf(ResourceNotFoundError);
   });
 
+  it("rejects creation when the authenticated user has no order permission", async () => {
+    await expect(
+      CreateOrderUsecase.create(
+        database,
+        gateways.seller,
+        gateways.client,
+        gateways.operation,
+        gateways.branch,
+        { canAccessModule: async () => false } as any,
+      ).execute(
+        {
+          sellerForeignId: seller.id,
+          clientForeignId: client.id,
+          operationForeignId: operation.id,
+          branchForeignId: branch.id,
+        },
+        "blocked-user",
+      ),
+    ).rejects.toBeInstanceOf(PermissionDenied);
+
+    expect(database.items).toHaveLength(0);
+  });
+
   it("finds and lists orders only from the selected branch", async () => {
-    const order = Order.create("order-1", 1, null, seller, client, operation, [], branch);
-    const ignored = Order.create("order-2", 1, null, seller, client, operation, [], otherBranch);
+    const order = Order.create(
+      "order-1",
+      1,
+      null,
+      seller,
+      client,
+      operation,
+      [],
+      branch,
+    );
+    const ignored = Order.create(
+      "order-2",
+      1,
+      null,
+      seller,
+      client,
+      operation,
+      [],
+      otherBranch,
+    );
     database = InMemoryOrderDb.create([order, ignored]);
 
     await expect(
-      FindOrderByIdUsecase.create(database).execute({ id: order.id, branchForeignId: branch.id }),
+      FindOrderByIdUsecase.create(database, allowAllPermissionGateway).execute({
+        id: order.id,
+        branchForeignId: branch.id,
+      }),
     ).resolves.toMatchObject({ id: order.id, orderNumber: 1 });
 
-    const listed = await ListOrderUsecase.create(database).execute({ branchForeignId: branch.id });
+    const listed = await ListOrderUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute({
+      branchForeignId: branch.id,
+    });
     expect(listed.orders).toHaveLength(1);
     expect(listed.orders[0].id).toBe(order.id);
   });
 
   it("links an existing order to an invoice", async () => {
-    const order = Order.create("order-1", 1, null, seller, client, operation, [], branch);
+    const order = Order.create(
+      "order-1",
+      1,
+      null,
+      seller,
+      client,
+      operation,
+      [],
+      branch,
+    );
     database = InMemoryOrderDb.create([order]);
 
     const output = await UpdateOrderUsecase.create(
@@ -107,6 +173,7 @@ describe("order use cases", () => {
       gateways.client,
       gateways.operation,
       { listByOrderFk: async () => [] } as any,
+      allowAllPermissionGateway,
     ).execute({
       id: order.id,
       invoiceForeignId: "invoice-1",

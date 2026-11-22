@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it } from "vitest";
 import PaymentItem from "@/domain/entities/cashier-module/payment-item/payment-item";
 import { PaymentMethod } from "@/domain/entities/cashier-module/payment-method/payment-method";
@@ -25,7 +26,11 @@ describe("payment item use cases", () => {
   });
 
   it("creates a payment item with its method", async () => {
-    const output = await CreatePaymentItemUsecase.create(database, methodGateway).execute(input);
+    const output = await CreatePaymentItemUsecase.create(
+      database,
+      methodGateway,
+      allowAllPermissionGateway,
+    ).execute(input);
 
     expect(output).toMatchObject({
       paymentForeignId: "payment-1",
@@ -40,33 +45,62 @@ describe("payment item use cases", () => {
       CreatePaymentItemUsecase.create(
         database,
         { findById: async () => undefined } as any,
+        allowAllPermissionGateway,
       ).execute(input),
     ).rejects.toBeInstanceOf(ResourceNotFoundError);
   });
 
   it("finds and lists payment items", async () => {
-    const item = PaymentItem.create("item-1", "payment-1", "2026-09-19", 100, "Y", paymentMethod);
+    const item = PaymentItem.create(
+      "item-1",
+      "payment-1",
+      "2026-09-19",
+      100,
+      "Y",
+      paymentMethod,
+    );
     database = InMemoryPaymentItemDb.create([item]);
 
     await expect(
-      FindPaymentItemByIdUsecase.create(database).execute({ id: item.id }),
+      FindPaymentItemByIdUsecase.create(
+        database,
+        allowAllPermissionGateway,
+      ).execute({ id: item.id }),
     ).resolves.toMatchObject({ id: item.id, paymentMethod: { method: "pix" } });
 
-    const listed = await ListPaymentItemUsecase.create(database).execute();
+    const listed = await ListPaymentItemUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute();
     expect(listed.paymentItems).toHaveLength(1);
   });
 
   it("updates an existing payment item", async () => {
-    const item = PaymentItem.create("item-1", "payment-1", "2026-09-19", 100, "N", paymentMethod);
+    const item = PaymentItem.create(
+      "item-1",
+      "payment-1",
+      "2026-09-19",
+      100,
+      "N",
+      paymentMethod,
+    );
     database = InMemoryPaymentItemDb.create([item]);
 
-    const output = await UpdatePaymentItemUsecase.create(database, methodGateway).execute({
+    const output = await UpdatePaymentItemUsecase.create(
+      database,
+      methodGateway,
+      allowAllPermissionGateway,
+    ).execute({
       ...input,
       id: item.id,
       installmentPrice: 120,
     });
 
-    expect(output).toMatchObject({ id: item.id, installmentPrice: 120, isPaid: "Y" });
+    expect(output).toMatchObject({
+      id: item.id,
+      installmentPrice: 120,
+      isPaid: "Y",
+    });
     expect(database.items[0].installmentPrice).toBe(120);
   });
 });

@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Company } from "@/domain/entities/company-module/company/company";
 import { ProductType } from "@/domain/entities/product-module/product-type/product-type";
@@ -49,6 +50,7 @@ describe("product use cases", () => {
       dependencies[0] as any,
       dependencies[1] as any,
       { findById: async () => company } as any,
+      allowAllPermissionGateway,
     ).execute(input);
 
     expect(output).toMatchObject({
@@ -62,7 +64,20 @@ describe("product use cases", () => {
   });
 
   it("rejects a duplicated code within the same company", async () => {
-    const product = Product.create("product-1", "P001", "Product", "M001", null, null, "12345678", true, manufactor, tax, productType, company);
+    const product = Product.create(
+      "product-1",
+      "P001",
+      "Product",
+      "M001",
+      null,
+      null,
+      "12345678",
+      true,
+      manufactor,
+      tax,
+      productType,
+      company,
+    );
     database = InMemoryProductDb.create([product]);
 
     await expect(
@@ -71,23 +86,56 @@ describe("product use cases", () => {
         dependencies[0] as any,
         dependencies[1] as any,
         { findById: async () => company } as any,
+        allowAllPermissionGateway,
       ).execute(input),
     ).rejects.toBeInstanceOf(ResourceAlreadyExistError);
   });
 
   it("finds and lists products only in the selected company", async () => {
-    const product = Product.create("product-1", "P001", "Product", "M001", null, null, "12345678", true, manufactor, tax, productType, company);
-    const ignored = Product.create("product-2", "P001", "Other", "M002", null, null, "12345678", true, manufactor, tax, productType, otherCompany);
+    const product = Product.create(
+      "product-1",
+      "P001",
+      "Product",
+      "M001",
+      null,
+      null,
+      "12345678",
+      true,
+      manufactor,
+      tax,
+      productType,
+      company,
+    );
+    const ignored = Product.create(
+      "product-2",
+      "P001",
+      "Other",
+      "M002",
+      null,
+      null,
+      "12345678",
+      true,
+      manufactor,
+      tax,
+      productType,
+      otherCompany,
+    );
     database = InMemoryProductDb.create([product, ignored]);
 
     await expect(
-      FindProductByCodeUsecase.create(database).execute({
+      FindProductByCodeUsecase.create(
+        database,
+        allowAllPermissionGateway,
+      ).execute({
         code: product.code,
         companyForeignId: company.id,
       }),
     ).resolves.toMatchObject({ id: product.id, description: "Product" });
 
-    const listed = await ListProductUsecase.create(database).execute({
+    const listed = await ListProductUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute({
       companyForeignId: company.id,
     });
     expect(listed.products).toHaveLength(1);
@@ -95,16 +143,39 @@ describe("product use cases", () => {
   });
 
   it("updates an existing product", async () => {
-    const product = Product.create("product-1", "P001", "Product", "M001", null, null, "12345678", true, manufactor, tax, productType, company);
+    const product = Product.create(
+      "product-1",
+      "P001",
+      "Product",
+      "M001",
+      null,
+      null,
+      "12345678",
+      true,
+      manufactor,
+      tax,
+      productType,
+      company,
+    );
     database = InMemoryProductDb.create([product]);
 
     const output = await UpdateProductUsecase.create(
       database,
       dependencies[0] as any,
       dependencies[1] as any,
-    ).execute({ ...input, id: product.id, description: "Updated", isEnable: false });
+      allowAllPermissionGateway,
+    ).execute({
+      ...input,
+      id: product.id,
+      description: "Updated",
+      isEnable: false,
+    });
 
-    expect(output).toMatchObject({ id: product.id, description: "Updated", isEnable: false });
+    expect(output).toMatchObject({
+      id: product.id,
+      description: "Updated",
+      isEnable: false,
+    });
     expect(database.items[0].description).toBe("Updated");
   });
 });

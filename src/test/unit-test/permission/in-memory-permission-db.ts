@@ -36,4 +36,18 @@ export class InMemoryPermissionDb implements PermissionGateway {
         item.permissionMethod.id === values[2],
     )!;
   }
+
+  async canAccessModule(
+    username: string,
+    moduleName: string,
+    permissionMethodName: string,
+  ): Promise<boolean> {
+    return this.items.some(
+      (item) =>
+        item.userForeignId === username &&
+        item.module.applicationModule === moduleName &&
+        item.permissionMethod.method === permissionMethodName &&
+        item.isEnable,
+    );
+  }
 }

@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Module } from "@/domain/entities/access-module/module/module";
 import { Permission } from "@/domain/entities/access-module/permission/permission";
@@ -25,6 +26,7 @@ describe("permission use cases", () => {
       database,
       moduleGateway,
       methodGateway,
+      allowAllPermissionGateway,
     ).execute({
       userForeignId: "user-1",
       moduleForeignId: applicationModule.id,
@@ -47,7 +49,12 @@ describe("permission use cases", () => {
     ]);
 
     await expect(
-      CreatePermissionUsecase.create(database, moduleGateway, methodGateway).execute({
+      CreatePermissionUsecase.create(
+        database,
+        moduleGateway,
+        methodGateway,
+        allowAllPermissionGateway,
+      ).execute({
         userForeignId: "user-1",
         moduleForeignId: applicationModule.id,
         permissionMethodForeignId: permissionMethod.id,
@@ -57,7 +64,12 @@ describe("permission use cases", () => {
   });
 
   it("finds, lists and disables a permission", async () => {
-    const permission = Permission.create("user-1", true, applicationModule, permissionMethod);
+    const permission = Permission.create(
+      "user-1",
+      true,
+      applicationModule,
+      permissionMethod,
+    );
     database = InMemoryPermissionDb.create([permission]);
     const input = {
       userForeignId: "user-1",
@@ -65,19 +77,29 @@ describe("permission use cases", () => {
       permissionMethodForeignId: permissionMethod.id,
     };
 
-    await expect(FindPermissionUsecase.create(database).execute(input)).resolves.toMatchObject({
+    await expect(
+      FindPermissionUsecase.create(database, allowAllPermissionGateway).execute(
+        input,
+      ),
+    ).resolves.toMatchObject({
       userForeignId: "user-1",
       isEnable: true,
     });
 
-    const listed = await ListPermissionUsecase.create(database).execute();
+    const listed = await ListPermissionUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute();
     expect(listed.permissions).toHaveLength(1);
-    expect(listed.permissions[0].module).toMatchObject({ applicationModule: "sales" });
+    expect(listed.permissions[0].module).toMatchObject({
+      applicationModule: "sales",
+    });
 
     const updated = await UpdatePermissionUsecase.create(
       database,
       moduleGateway,
       methodGateway,
+      allowAllPermissionGateway,
     ).execute({ ...input, isEnable: false });
     expect(updated.isEnable).toBe(false);
     expect(database.items[0].isEnable).toBe(false);

@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { describe, expect, it } from "vitest";
 import { Operation } from "@/domain/entities/invoice-module/operation/operation";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -9,7 +10,10 @@ describe("find operation by id usecase test", () => {
     const operation = Operation.create(undefined, "Venda", false);
     const database = InMemoryOperationDb.create([operation]);
 
-    const output = await FindOperationByIdUsecase.create(database).execute({
+    const output = await FindOperationByIdUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute({
       id: operation.id,
     });
 
@@ -20,7 +24,10 @@ describe("find operation by id usecase test", () => {
     const database = InMemoryOperationDb.create();
 
     await expect(
-      FindOperationByIdUsecase.create(database).execute({ id: "missing-id" }),
+      FindOperationByIdUsecase.create(
+        database,
+        allowAllPermissionGateway,
+      ).execute({ id: "missing-id" }),
     ).rejects.toBeInstanceOf(ResourceNotFoundError);
   });
 });

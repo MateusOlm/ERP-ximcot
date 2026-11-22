@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Company } from "@/domain/entities/company-module/company/company";
@@ -43,9 +44,13 @@ describe("payment use cases", () => {
       gateways.invoice,
       gateways.branch,
       gateways.user,
+      allowAllPermissionGateway,
     ).execute(input);
 
-    expect(output).toMatchObject({ totalValue: 100, invoiceForeignId: "invoice-1" });
+    expect(output).toMatchObject({
+      totalValue: 100,
+      invoiceForeignId: "invoice-1",
+    });
     expect(database.items[0].branch).toBe(branch);
   });
 
@@ -58,26 +63,57 @@ describe("payment use cases", () => {
         { findById: async () => undefined } as any,
         gateways.branch,
         gateways.user,
+        allowAllPermissionGateway,
       ).execute(input),
     ).rejects.toBeInstanceOf(ResourceNotFoundError);
   });
 
   it("finds and lists payments by branch", async () => {
-    const payment = Payment.create("payment-1", 100, null, "invoice-1", [], bankAccount, branch);
-    const ignored = Payment.create("payment-2", 50, null, "invoice-2", [], bankAccount, otherBranch);
+    const payment = Payment.create(
+      "payment-1",
+      100,
+      null,
+      "invoice-1",
+      [],
+      bankAccount,
+      branch,
+    );
+    const ignored = Payment.create(
+      "payment-2",
+      50,
+      null,
+      "invoice-2",
+      [],
+      bankAccount,
+      otherBranch,
+    );
     database = InMemoryPaymentDb.create([payment, ignored]);
 
     await expect(
-      FindPaymentByIdUsecase.create(database).execute({ id: payment.id }),
+      FindPaymentByIdUsecase.create(
+        database,
+        allowAllPermissionGateway,
+      ).execute({ id: payment.id }),
     ).resolves.toMatchObject({ id: payment.id, totalValue: 100 });
 
-    const listed = await ListPaymentUsecase.create(database).execute({ branchForeignId: branch.id });
+    const listed = await ListPaymentUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute({ branchForeignId: branch.id });
     expect(listed.payments).toHaveLength(1);
     expect(listed.payments[0].id).toBe(payment.id);
   });
 
   it("updates an existing payment without changing its id", async () => {
-    const payment = Payment.create("payment-1", 100, null, "invoice-1", [], bankAccount, branch);
+    const payment = Payment.create(
+      "payment-1",
+      100,
+      null,
+      "invoice-1",
+      [],
+      bankAccount,
+      branch,
+    );
     database = InMemoryPaymentDb.create([payment]);
 
     const output = await UpdatePaymentUsecase.create(
@@ -87,6 +123,7 @@ describe("payment use cases", () => {
       gateways.invoice,
       gateways.branch,
       gateways.user,
+      allowAllPermissionGateway,
     ).execute({ ...input, id: payment.id, totalValue: 150 });
 
     expect(output).toMatchObject({ id: payment.id, totalValue: 150 });

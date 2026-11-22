@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BankAccount } from "@/domain/entities/company-module/bank-account/bank-account";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
@@ -22,7 +23,11 @@ describe("bank account use cases", () => {
   });
 
   it("creates an account for an existing branch", async () => {
-    const output = await CreateBankAccountUsecase.create(database, branchGateway).execute({
+    const output = await CreateBankAccountUsecase.create(
+      database,
+      branchGateway,
+      allowAllPermissionGateway,
+    ).execute({
       bank: "Banco do Brasil",
       branchForeignId: branch.id,
     });
@@ -36,7 +41,11 @@ describe("bank account use cases", () => {
     branchGateway.findById.mockResolvedValue(undefined);
 
     await expect(
-      CreateBankAccountUsecase.create(database, branchGateway).execute({
+      CreateBankAccountUsecase.create(
+        database,
+        branchGateway,
+        allowAllPermissionGateway,
+      ).execute({
         bank: "Banco do Brasil",
         branchForeignId: "missing",
       }),
@@ -50,13 +59,19 @@ describe("bank account use cases", () => {
     database = InMemoryBankAccountDb.create([account, ignored]);
 
     await expect(
-      FindBankAccountByIdUsecase.create(database).execute({
+      FindBankAccountByIdUsecase.create(
+        database,
+        allowAllPermissionGateway,
+      ).execute({
         id: account.id,
         branchForeignId: branch.id,
       }),
     ).resolves.toEqual({ id: account.id, bank: "Banco do Brasil" });
 
-    const listed = await ListBankAccountUsecase.create(database).execute({
+    const listed = await ListBankAccountUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute({
       branchForeignId: branch.id,
     });
     expect(listed.bankAccounts).toEqual([
@@ -66,8 +81,11 @@ describe("bank account use cases", () => {
     const updated = await UpdateBankAccountUsecase.create(
       database,
       branchGateway,
+      allowAllPermissionGateway,
     ).execute({ id: account.id, bank: "Caixa", branchForeignId: branch.id });
     expect(updated).toEqual({ id: account.id, bank: "Caixa" });
-    expect(database.items.find((item) => item.id === account.id)?.bank).toBe("Caixa");
+    expect(database.items.find((item) => item.id === account.id)?.bank).toBe(
+      "Caixa",
+    );
   });
 });

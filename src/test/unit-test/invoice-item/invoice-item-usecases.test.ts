@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it } from "vitest";
 import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -18,8 +19,20 @@ describe("invoice item use cases", () => {
     observation: null,
     ncm: "12345678",
     isEnable: true,
-    manufactor: { id: "manufactor-1", name: "ACME", document: "123", email: null, telephone: null },
-    tax: { id: "tax-1", aliquotaIcms: 18, aliquotaIpi: 5, productOrigin: "national", taxConfiguration: "standard" },
+    manufactor: {
+      id: "manufactor-1",
+      name: "ACME",
+      document: "123",
+      email: null,
+      telephone: null,
+    },
+    tax: {
+      id: "tax-1",
+      aliquotaIcms: 18,
+      aliquotaIpi: 5,
+      productOrigin: "national",
+      taxConfiguration: "standard",
+    },
     productType: { id: "type-1", type: "finished", isSalable: true },
   } as any;
   const productGateway = { findById: async () => product } as any;
@@ -46,6 +59,7 @@ describe("invoice item use cases", () => {
       productGateway,
       depositGateway,
       invoiceGateway,
+      allowAllPermissionGateway,
     ).execute(input);
 
     expect(output).toMatchObject({
@@ -64,24 +78,49 @@ describe("invoice item use cases", () => {
         productGateway,
         depositGateway,
         { findById: async () => undefined } as any,
+        allowAllPermissionGateway,
       ).execute(input),
     ).rejects.toBeInstanceOf(ResourceNotFoundError);
   });
 
   it("finds and lists invoice items", async () => {
-    const item = InvoiceItem.create("item-1", "invoice-1", 2, 100, 18, 5, deposit, product);
+    const item = InvoiceItem.create(
+      "item-1",
+      "invoice-1",
+      2,
+      100,
+      18,
+      5,
+      deposit,
+      product,
+    );
     database = InMemoryInvoiceItemDb.create([item]);
 
     await expect(
-      FindInvoiceItemByIdUsecase.create(database).execute({ id: item.id }),
+      FindInvoiceItemByIdUsecase.create(
+        database,
+        allowAllPermissionGateway,
+      ).execute({ id: item.id }),
     ).resolves.toMatchObject({ id: item.id, product: { code: "P001" } });
 
-    const listed = await ListInvoiceItemUsecase.create(database).execute();
+    const listed = await ListInvoiceItemUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute();
     expect(listed.invoiceItems).toHaveLength(1);
   });
 
   it("updates an existing invoice item", async () => {
-    const item = InvoiceItem.create("item-1", "invoice-1", 2, 100, 18, 5, deposit, product);
+    const item = InvoiceItem.create(
+      "item-1",
+      "invoice-1",
+      2,
+      100,
+      18,
+      5,
+      deposit,
+      product,
+    );
     database = InMemoryInvoiceItemDb.create([item]);
 
     const output = await UpdateInvoiceItemUsecase.create(
@@ -89,6 +128,7 @@ describe("invoice item use cases", () => {
       productGateway,
       depositGateway,
       invoiceGateway,
+      allowAllPermissionGateway,
     ).execute({ ...input, id: item.id, quantity: 3, unitPrice: 110 });
 
     expect(output).toMatchObject({ id: item.id, quantity: 3, unitPrice: 110 });

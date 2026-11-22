@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { describe, expect, it } from "vitest";
 import { CreateEmploymentUsecase } from "@/usecases/employment-usecases/create-employment.usecase";
 import { InMemoryEmploymentDb } from "./in-memory-employment-db";
@@ -9,6 +10,7 @@ describe("create employment usecase test", () => {
     const output = await CreateEmploymentUsecase.create(
       database,
       createBranchDatabase(),
+      allowAllPermissionGateway,
     ).execute({ userForeignId: "user-1", branchForeignId: branch.id });
 
     expect(output).toMatchObject({

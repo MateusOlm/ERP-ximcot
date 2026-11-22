@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
@@ -15,7 +16,16 @@ describe("cashier session use cases", () => {
   const company = Company.create("company-1", "Ximcot", "123");
   const branch = Branch.create("branch-1", "Main", "1", company);
   const otherBranch = Branch.create("branch-2", "Other", "2", company);
-  const user = User.create("user-1", "maria", "123", "maria@test.dev", "81999999999", "secret", [], []);
+  const user = User.create(
+    "user-1",
+    "maria",
+    "123",
+    "maria@test.dev",
+    "81999999999",
+    "secret",
+    [],
+    [],
+  );
   let database: InMemoryCashierSessionDb;
   let branchGateway: any;
   let userGateway: any;
@@ -28,14 +38,28 @@ describe("cashier session use cases", () => {
 
   it("opens a session after the previous one was closed", async () => {
     database = InMemoryCashierSessionDb.create([
-      CashierSession.create("old", "2026-01-01", "2026-01-02", 0, [], [], branch, user),
+      CashierSession.create(
+        "old",
+        "2026-01-01",
+        "2026-01-02",
+        0,
+        [],
+        [],
+        branch,
+        user,
+      ),
     ]);
 
     const output = await CreateCashierSessionUsecase.create(
       database,
       userGateway,
       branchGateway,
-    ).execute({ money: 100, branchForeignId: branch.id, username: user.username });
+      allowAllPermissionGateway,
+    ).execute({
+      money: 100,
+      branchForeignId: branch.id,
+      username: user.username,
+    });
 
     expect(output).toMatchObject({ closeInstant: null, money: 100 });
     expect(database.items).toHaveLength(2);
@@ -43,11 +67,25 @@ describe("cashier session use cases", () => {
 
   it("does not open a second concurrent session for the same user", async () => {
     database = InMemoryCashierSessionDb.create([
-      CashierSession.create("open", "2026-01-01", null, 100, [], [], branch, user),
+      CashierSession.create(
+        "open",
+        "2026-01-01",
+        null,
+        100,
+        [],
+        [],
+        branch,
+        user,
+      ),
     ]);
 
     await expect(
-      CreateCashierSessionUsecase.create(database, userGateway, branchGateway).execute({
+      CreateCashierSessionUsecase.create(
+        database,
+        userGateway,
+        branchGateway,
+        allowAllPermissionGateway,
+      ).execute({
         money: 100,
         branchForeignId: branch.id,
         username: user.username,
@@ -56,11 +94,24 @@ describe("cashier session use cases", () => {
   });
 
   it("finds the selected and the latest user session", async () => {
-    const session = CashierSession.create("session-1", "2026-01-01", "2026-01-02", 100, [], [], branch, user);
+    const session = CashierSession.create(
+      "session-1",
+      "2026-01-01",
+      "2026-01-02",
+      100,
+      [],
+      [],
+      branch,
+      user,
+    );
     database = InMemoryCashierSessionDb.create([session]);
 
     await expect(
-      FindCashierSessionByIdUsecase.create(database, userGateway).execute({
+      FindCashierSessionByIdUsecase.create(
+        database,
+        userGateway,
+        allowAllPermissionGateway,
+      ).execute({
         id: session.id,
         branchForeignId: branch.id,
         username: user.username,
@@ -68,7 +119,11 @@ describe("cashier session use cases", () => {
     ).resolves.toMatchObject({ id: session.id, money: 100 });
 
     await expect(
-      FindLastCashierSessionByUserForeignIdUsecase.create(database, userGateway).execute({
+      FindLastCashierSessionByUserForeignIdUsecase.create(
+        database,
+        userGateway,
+        allowAllPermissionGateway,
+      ).execute({
         username: user.username,
         branchForeignId: branch.id,
       }),
@@ -77,11 +132,32 @@ describe("cashier session use cases", () => {
 
   it("lists only sessions from the selected branch", async () => {
     database = InMemoryCashierSessionDb.create([
-      CashierSession.create("session-1", "2026-01-01", null, 100, [], [], branch, user),
-      CashierSession.create("session-2", "2026-01-01", null, 200, [], [], otherBranch, user),
+      CashierSession.create(
+        "session-1",
+        "2026-01-01",
+        null,
+        100,
+        [],
+        [],
+        branch,
+        user,
+      ),
+      CashierSession.create(
+        "session-2",
+        "2026-01-01",
+        null,
+        200,
+        [],
+        [],
+        otherBranch,
+        user,
+      ),
     ]);
 
-    const output = await ListCashierSessionUsecase.create(database).execute({
+    const output = await ListCashierSessionUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute({
       branchForeignId: branch.id,
     });
     expect(output.cashierSessions).toHaveLength(1);
@@ -89,13 +165,23 @@ describe("cashier session use cases", () => {
   });
 
   it("closes an existing session", async () => {
-    const session = CashierSession.create("session-1", "2026-01-01", null, 100, [], [], branch, user);
+    const session = CashierSession.create(
+      "session-1",
+      "2026-01-01",
+      null,
+      100,
+      [],
+      [],
+      branch,
+      user,
+    );
     database = InMemoryCashierSessionDb.create([session]);
 
     const output = await UpdateCashierSessionUsecase.create(
       database,
       userGateway,
       branchGateway,
+      allowAllPermissionGateway,
     ).execute({
       id: session.id,
       openInstant: session.openInstant,
@@ -105,6 +191,10 @@ describe("cashier session use cases", () => {
       branchForeignId: branch.id,
     });
 
-    expect(output).toMatchObject({ id: session.id, closeInstant: "2026-01-02", money: 150 });
+    expect(output).toMatchObject({
+      id: session.id,
+      closeInstant: "2026-01-02",
+      money: 150,
+    });
   });
 });

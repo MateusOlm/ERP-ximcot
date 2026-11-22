@@ -1,3 +1,4 @@
+import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it } from "vitest";
 import { PartnerItem } from "@/domain/entities/partner-module/partner-item/partner-item";
 import { PartnerItemGateway } from "@/domain/entities/partner-module/partner-item/partner-item.gateway";
@@ -10,14 +11,21 @@ import { UpdatePartnerItemUsecase } from "@/usecases/partner-item-usecases/updat
 
 class InMemoryPartnerItemGateway implements PartnerItemGateway {
   constructor(public readonly items: PartnerItem[] = []) {}
-  async save(item: PartnerItem) { this.items.push(item); return item; }
+  async save(item: PartnerItem) {
+    this.items.push(item);
+    return item;
+  }
   async update(item: PartnerItem) {
     const index = this.items.findIndex(({ id }) => id === item.id);
     if (index >= 0) this.items[index] = item;
     return item;
   }
-  async list() { return [...this.items]; }
-  async findById(id: string) { return this.items.find((item) => item.id === id)!; }
+  async list() {
+    return [...this.items];
+  }
+  async findById(id: string) {
+    return this.items.find((item) => item.id === id)!;
+  }
 }
 
 describe("partner item use cases", () => {
@@ -35,9 +43,16 @@ describe("partner item use cases", () => {
       database,
       { findById: async () => clientType } as any,
       partnerGateway,
-    ).execute({ partnerForeignId: "partner-1", partnerTypeForeignId: clientType.id });
+      allowAllPermissionGateway,
+    ).execute({
+      partnerForeignId: "partner-1",
+      partnerTypeForeignId: clientType.id,
+    });
 
-    expect(output).toMatchObject({ partnerForeignId: "partner-1", partnerType: { id: clientType.id } });
+    expect(output).toMatchObject({
+      partnerForeignId: "partner-1",
+      partnerType: { id: clientType.id },
+    });
     expect(database.items).toHaveLength(1);
   });
 
@@ -47,15 +62,26 @@ describe("partner item use cases", () => {
         database,
         { findById: async () => undefined } as any,
         partnerGateway,
-      ).execute({ partnerForeignId: "partner-1", partnerTypeForeignId: "missing" }),
+        allowAllPermissionGateway,
+      ).execute({
+        partnerForeignId: "partner-1",
+        partnerTypeForeignId: "missing",
+      }),
     ).rejects.toBeInstanceOf(ResourceNotFoundError);
   });
 
   it("finds and lists partner classifications", async () => {
     const item = PartnerItem.create("item-1", "partner-1", clientType);
     database.items.push(item);
-    await expect(findPartnerItemByIdUsecase.create(database).execute({ id: item.id })).resolves.toMatchObject({ id: item.id, partnerType: { name: "CLIENT" } });
-    const listed = await ListPartnerItemUsecase.create(database).execute();
+    await expect(
+      findPartnerItemByIdUsecase
+        .create(database, allowAllPermissionGateway)
+        .execute({ id: item.id }),
+    ).resolves.toMatchObject({ id: item.id, partnerType: { name: "CLIENT" } });
+    const listed = await ListPartnerItemUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute();
     expect(listed.partnerItems).toHaveLength(1);
   });
 
@@ -66,7 +92,12 @@ describe("partner item use cases", () => {
       database,
       { findById: async () => transporterType } as any,
       partnerGateway,
-    ).execute({ id: item.id, partnerForeignId: "partner-1", partnerTypeForeignId: transporterType.id });
+      allowAllPermissionGateway,
+    ).execute({
+      id: item.id,
+      partnerForeignId: "partner-1",
+      partnerTypeForeignId: transporterType.id,
+    });
 
     expect(output.partnerType.name).toBe("TRANSPORTER");
     expect(database.items).toHaveLength(1);
