@@ -127,10 +127,10 @@ ON CONFLICT (id) DO UPDATE SET
 
 INSERT INTO partner_types (id, name)
 VALUES
-  (md5('erp-seed/partner-type/client'), 'CLIENTE'),
-  (md5('erp-seed/partner-type/manufacturer'), 'FABRICANTE'),
-  (md5('erp-seed/partner-type/transporter'), 'TRANSPORTADORA'),
-  (md5('erp-seed/partner-type/supplier'), 'FORNECEDOR')
+  (md5('erp-seed/partner-type/client'), 'CLIENT'),
+  (md5('erp-seed/partner-type/manufacturer'), 'MANUFACTOR'),
+  (md5('erp-seed/partner-type/transporter'), 'TRANSPORTER'),
+  (md5('erp-seed/partner-type/supplier'), 'SUPPLIER')
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
 
 INSERT INTO partners (
