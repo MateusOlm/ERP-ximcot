@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { InvoiceItemGateway } from "@/domain/entities/invoice-module/invoice-item/invoice-item.gateway";
 import { Usecase } from "../usecases";
 import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
@@ -50,22 +52,40 @@ export type FindInvoiceItemByIdOutputDto = {
   };
 };
 
-export class FindInvoiceItemByIdUsecase implements Usecase<
-  FindInvoiceItemByIdInputDto,
-  FindInvoiceItemByIdOutputDto
-> {
+export class FindInvoiceItemByIdUsecase
+  implements Usecase<FindInvoiceItemByIdInputDto, FindInvoiceItemByIdOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private invoiceItemGateway: InvoiceItemGateway) {}
 
-  public static create(invoiceItemGateway: InvoiceItemGateway) {
-    return new FindInvoiceItemByIdUsecase(invoiceItemGateway);
+  public static create(
+    invoiceItemGateway: InvoiceItemGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindInvoiceItemByIdUsecase(invoiceItemGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-  }: FindInvoiceItemByIdInputDto): Promise<FindInvoiceItemByIdOutputDto> {
+  async execute(
+    { id }: FindInvoiceItemByIdInputDto,
+    authenticatedUsername?: string,
+  ): Promise<FindInvoiceItemByIdOutputDto> {
     let invoiceItem: InvoiceItem;
 
-    invoiceItem = await this.invoiceItemGateway.findById(id);
+    let permission: boolean;
+    [invoiceItem, permission] = await Promise.all([
+      this.invoiceItemGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        InvoiceItem.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!invoiceItem) {
       throw new ResourceNotFoundError(

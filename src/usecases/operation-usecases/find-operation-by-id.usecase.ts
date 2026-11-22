@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { OperationGateway } from "@/domain/entities/invoice-module/operation/operation.gateway";
 import { Usecase } from "../usecases";
 import { Operation } from "@/domain/entities/invoice-module/operation/operation";
@@ -13,23 +15,45 @@ export type FindOperationByIdOutputDto = {
   isInput: boolean;
 };
 
-export class FindOperationByIdUsecase implements Usecase<
-  FindOperationByIdInputDto,
-  FindOperationByIdOutputDto
-> {
+export class FindOperationByIdUsecase
+  implements Usecase<FindOperationByIdInputDto, FindOperationByIdOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private operationGateway: OperationGateway) {}
 
-  public static create(operationGateway: OperationGateway) {
-    return new FindOperationByIdUsecase(operationGateway);
+  public static create(
+    operationGateway: OperationGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindOperationByIdUsecase(operationGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({ id }: FindOperationByIdInputDto): Promise<FindOperationByIdOutputDto> {
+  async execute(
+    { id }: FindOperationByIdInputDto,
+    authenticatedUsername?: string,
+  ): Promise<FindOperationByIdOutputDto> {
     let operation: Operation;
 
-    operation = await this.operationGateway.findById(id);
+    let permission: boolean;
+    [operation, permission] = await Promise.all([
+      this.operationGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Operation.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!operation) {
-      throw new ResourceNotFoundError("Not found an operation with submitted id");
+      throw new ResourceNotFoundError(
+        "Not found an operation with submitted id",
+      );
     }
 
     const output = this.presentOutput(operation);
@@ -41,7 +65,7 @@ export class FindOperationByIdUsecase implements Usecase<
     const output: FindOperationByIdOutputDto = {
       id: operation.id,
       name: operation.name,
-      isInput: operation.isInput
+      isInput: operation.isInput,
     };
 
     return output;

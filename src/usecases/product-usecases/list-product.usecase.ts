@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Product } from "@/domain/entities/product-module/product/product";
 import { ProductGateway } from "@/domain/entities/product-module/product/product.gateway";
 import { Usecase } from "@/usecases/usecases";
@@ -39,22 +41,40 @@ export type ListProductOutputDto = {
   }[];
 };
 
-export class ListProductUsecase implements Usecase<
-  ListProductInputDto,
-  ListProductOutputDto
-> {
+export class ListProductUsecase
+  implements Usecase<ListProductInputDto, ListProductOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private readonly productGateway: ProductGateway) {}
 
-  public static create(productGateway: ProductGateway) {
-    return new ListProductUsecase(productGateway);
+  public static create(
+    productGateway: ProductGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListProductUsecase(productGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    companyForeignId,
-  }: ListProductInputDto): Promise<ListProductOutputDto> {
+  public async execute(
+    { companyForeignId }: ListProductInputDto,
+    authenticatedUsername?: string,
+  ): Promise<ListProductOutputDto> {
     let products: Product[];
 
-    products = await this.productGateway.list(companyForeignId);
+    let permission: boolean;
+    [products, permission] = await Promise.all([
+      this.productGateway.list(companyForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Product.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(products);
 

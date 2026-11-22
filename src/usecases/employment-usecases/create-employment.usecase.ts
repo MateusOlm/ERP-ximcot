@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { EmploymentGateway } from "@/domain/entities/company-module/employment/employment.gateway";
 import { Usecase } from "../usecases";
 import { Employment } from "@/domain/entities/company-module/employment/employment";
@@ -18,10 +20,10 @@ export type CreateEmploymentOutputDto = {
   };
 };
 
-export class CreateEmploymentUsecase implements Usecase<
-  CreateEmploymentInputDto,
-  CreateEmploymentOutputDto
-> {
+export class CreateEmploymentUsecase
+  implements Usecase<CreateEmploymentInputDto, CreateEmploymentOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly employmentGateway: EmploymentGateway,
     private readonly branchGateway: BranchGateway,
@@ -30,21 +32,37 @@ export class CreateEmploymentUsecase implements Usecase<
   public static create(
     employmentGateway: EmploymentGateway,
     branchGateway: BranchGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new CreateEmploymentUsecase(employmentGateway, branchGateway);
+    const usecase = new CreateEmploymentUsecase(
+      employmentGateway,
+      branchGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    userForeignId,
-    branchForeignId,
-  }: CreateEmploymentInputDto): Promise<CreateEmploymentOutputDto> {
-    const [existEmployment, branch] = await Promise.all([
+  async execute(
+    { userForeignId, branchForeignId }: CreateEmploymentInputDto,
+    authenticatedUsername?: string,
+  ): Promise<CreateEmploymentOutputDto> {
+    const [existEmployment, branch, permission] = await Promise.all([
       this.employmentGateway.findByUserForeignIdAndBranchForeignId(
         userForeignId,
         branchForeignId,
       ),
       this.branchGateway.findById(branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Employment.moduleName,
+        "POST",
+      ),
     ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (existEmployment) {
       throw new ResourceAlreadyExistError(

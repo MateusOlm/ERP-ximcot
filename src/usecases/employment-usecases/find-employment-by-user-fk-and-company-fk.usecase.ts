@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { EmploymentGateway } from "@/domain/entities/company-module/employment/employment.gateway";
 import { Usecase } from "../usecases";
 import { Employment } from "@/domain/entities/company-module/employment/employment";
@@ -16,27 +18,52 @@ export type FindEmploymentByUserFkAndCompanyFkOutputDto = {
   };
 };
 
-export class FindEmploymentByUserFkAndCompanyFkUsecase implements Usecase<
-  FindEmploymentByUserFkAndCompanyFkInputDto,
-  FindEmploymentByUserFkAndCompanyFkOutputDto
-> {
+export class FindEmploymentByUserFkAndCompanyFkUsecase
+  implements
+    Usecase<
+      FindEmploymentByUserFkAndCompanyFkInputDto,
+      FindEmploymentByUserFkAndCompanyFkOutputDto
+    >
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private employmentGateway: EmploymentGateway) {}
 
-  public static create(employmentGateway: EmploymentGateway) {
-    return new FindEmploymentByUserFkAndCompanyFkUsecase(employmentGateway);
+  public static create(
+    employmentGateway: EmploymentGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindEmploymentByUserFkAndCompanyFkUsecase(
+      employmentGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    userForeignId,
-    branchForeignId,
-  }: FindEmploymentByUserFkAndCompanyFkInputDto): Promise<FindEmploymentByUserFkAndCompanyFkOutputDto> {
+  async execute(
+    {
+      userForeignId,
+      branchForeignId,
+    }: FindEmploymentByUserFkAndCompanyFkInputDto,
+    authenticatedUsername?: string,
+  ): Promise<FindEmploymentByUserFkAndCompanyFkOutputDto> {
     let employment: Employment;
 
-    employment =
-      await this.employmentGateway.findByUserForeignIdAndBranchForeignId(
+    let permission: boolean;
+    [employment, permission] = await Promise.all([
+      this.employmentGateway.findByUserForeignIdAndBranchForeignId(
         userForeignId,
         branchForeignId,
-      );
+      ),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Employment.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!employment) {
       throw new ResourceNotFoundError(

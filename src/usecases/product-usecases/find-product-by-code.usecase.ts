@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Product } from "@/domain/entities/product-module/product/product";
 import { ProductGateway } from "@/domain/entities/product-module/product/product.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -39,23 +41,40 @@ export type FindProductByCodeOutputDTO = {
   };
 };
 
-export class FindProductByCodeUsecase implements Usecase<
-  FindProductByCodeInputDTO,
-  FindProductByCodeOutputDTO
-> {
+export class FindProductByCodeUsecase
+  implements Usecase<FindProductByCodeInputDTO, FindProductByCodeOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private readonly productGateway: ProductGateway) {}
 
-  public static create(productGateway: ProductGateway) {
-    return new FindProductByCodeUsecase(productGateway);
+  public static create(
+    productGateway: ProductGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindProductByCodeUsecase(productGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    code,
-    companyForeignId,
-  }: FindProductByCodeInputDTO): Promise<FindProductByCodeOutputDTO> {
+  public async execute(
+    { code, companyForeignId }: FindProductByCodeInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<FindProductByCodeOutputDTO> {
     let product: Product;
 
-    product = await this.productGateway.findByCode(code, companyForeignId);
+    let permission: boolean;
+    [product, permission] = await Promise.all([
+      this.productGateway.findByCode(code, companyForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Product.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!product) {
       throw new ResourceNotFoundError(
@@ -104,9 +123,24 @@ export class FindProductByCodeUsecase implements Usecase<
     return output;
   }
 
-  async executeById({ id, companyForeignId }: { id: string; companyForeignId: string }): Promise<FindProductByCodeOutputDTO> {
-    const product = await this.productGateway.findById(id, companyForeignId);
-    if (!product) throw new ResourceNotFoundError("Not found a product with submitted id");
+  async executeById(
+    { id, companyForeignId }: { id: string; companyForeignId: string },
+    authenticatedUsername?: string,
+  ): Promise<FindProductByCodeOutputDTO> {
+    const [product, permission] = await Promise.all([
+      this.productGateway.findById(id, companyForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Product.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
+    if (!product)
+      throw new ResourceNotFoundError("Not found a product with submitted id");
     return this.presentOutput(product);
   }
 }

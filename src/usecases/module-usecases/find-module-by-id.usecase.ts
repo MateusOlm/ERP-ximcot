@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { ModuleGateway } from "@/domain/entities/access-module/module/module.gateway";
 import { Usecase } from "../usecases";
 import { Module } from "@/domain/entities/access-module/module/module";
@@ -12,22 +14,40 @@ export type FindModuleByIdOutputDTO = {
   applicationModule: string;
 };
 
-export class FindModuleByIdUsecase implements Usecase<
-  FindModuleByIdInputDTO,
-  FindModuleByIdOutputDTO
-> {
+export class FindModuleByIdUsecase
+  implements Usecase<FindModuleByIdInputDTO, FindModuleByIdOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private readonly moduleGateway: ModuleGateway) {}
 
-  public static create(moduleGateway: ModuleGateway) {
-    return new FindModuleByIdUsecase(moduleGateway);
+  public static create(
+    moduleGateway: ModuleGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindModuleByIdUsecase(moduleGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    id,
-  }: FindModuleByIdInputDTO): Promise<FindModuleByIdOutputDTO> {
+  public async execute(
+    { id }: FindModuleByIdInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<FindModuleByIdOutputDTO> {
     let module: Module;
 
-    module = await this.moduleGateway.findById(id);
+    let permission: boolean;
+    [module, permission] = await Promise.all([
+      this.moduleGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Module.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!module) {
       throw new ResourceNotFoundError("Not found a module with submitted id");

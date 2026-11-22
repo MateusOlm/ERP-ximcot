@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Order } from "@/domain/entities/order-module/order/order";
 import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -78,23 +80,40 @@ export type FindOrderByIdOutputDTO = {
   }[];
 };
 
-export class FindOrderByIdUsecase implements Usecase<
-  FindOderByIdInputDTO,
-  FindOrderByIdOutputDTO
-> {
+export class FindOrderByIdUsecase
+  implements Usecase<FindOderByIdInputDTO, FindOrderByIdOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private readonly orderGateway: OrderGateway) {}
 
-  public static create(orderGateway: OrderGateway) {
-    return new FindOrderByIdUsecase(orderGateway);
+  public static create(
+    orderGateway: OrderGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindOrderByIdUsecase(orderGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    id,
-    branchForeignId,
-  }: FindOderByIdInputDTO): Promise<FindOrderByIdOutputDTO> {
+  public async execute(
+    { id, branchForeignId }: FindOderByIdInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<FindOrderByIdOutputDTO> {
     let order: Order;
 
-    order = await this.orderGateway.findById(id, branchForeignId);
+    let permission: boolean;
+    [order, permission] = await Promise.all([
+      this.orderGateway.findById(id, branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Order.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!order) {
       throw new ResourceNotFoundError("Not found a order with submitted id");

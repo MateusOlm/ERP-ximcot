@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
 import { Usecase } from "../usecases";
 import { Invoice } from "@/domain/entities/invoice-module/invoice/invoice";
@@ -113,7 +115,7 @@ export type ListInvoiceOutputDto = {
     } | null;
     payment: {
       id: string;
-        totalValue: number;
+      totalValue: number;
       cashierSessionForeignId: string | null;
 
       paymentItems: {
@@ -126,20 +128,40 @@ export type ListInvoiceOutputDto = {
   }[];
 };
 
-export class ListInvoiceUsecase implements Usecase<
-  ListInvoiceInputDto,
-  ListInvoiceOutputDto
-> {
+export class ListInvoiceUsecase
+  implements Usecase<ListInvoiceInputDto, ListInvoiceOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private invoiceGateway: InvoiceGateway) {}
 
-  public static create(invoiceGateway: InvoiceGateway) {
-    return new ListInvoiceUsecase(invoiceGateway);
+  public static create(
+    invoiceGateway: InvoiceGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListInvoiceUsecase(invoiceGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute(): Promise<ListInvoiceOutputDto> {
+  async execute(
+    _input: void,
+    authenticatedUsername?: string,
+  ): Promise<ListInvoiceOutputDto> {
     let invoices: Invoice[];
 
-    invoices = await this.invoiceGateway.list();
+    let permission: boolean;
+    [invoices, permission] = await Promise.all([
+      this.invoiceGateway.list(),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Invoice.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(invoices);
 
@@ -238,7 +260,7 @@ export class ListInvoiceUsecase implements Usecase<
           payment: invoice.payment
             ? {
                 id: invoice.payment.id,
-                    totalValue: invoice.payment.totalValue,
+                totalValue: invoice.payment.totalValue,
                 cashierSessionForeignId:
                   invoice.payment.cashierSessionForeignId,
                 paymentItems: invoice.payment.paymentItems,

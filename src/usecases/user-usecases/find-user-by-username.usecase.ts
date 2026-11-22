@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 import { Usecase } from "../usecases";
 import { User } from "@/domain/entities/access-module/user/user";
@@ -33,25 +35,45 @@ export type FindUserByUsernameOutputDto = {
   }[];
 };
 
-export class FindUserByUsernameUsecase implements Usecase<
-  FindUserByUsernameInputDto,
-  FindUserByUsernameOutputDto
-> {
+export class FindUserByUsernameUsecase
+  implements Usecase<FindUserByUsernameInputDto, FindUserByUsernameOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private userGateway: UserGateway) {}
 
-  public static create(userGateway: UserGateway) {
-    return new FindUserByUsernameUsecase(userGateway);
+  public static create(
+    userGateway: UserGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindUserByUsernameUsecase(userGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    username,
-  }: FindUserByUsernameInputDto): Promise<FindUserByUsernameOutputDto> {
+  async execute(
+    { username }: FindUserByUsernameInputDto,
+    authenticatedUsername?: string,
+  ): Promise<FindUserByUsernameOutputDto> {
     let user: User;
 
-    user = await this.userGateway.findByUsername(username);
+    let permission: boolean;
+    [user, permission] = await Promise.all([
+      this.userGateway.findByUsername(username),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        User.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!user) {
-      throw new ResourceNotFoundError("Not found a user with submitted username");
+      throw new ResourceNotFoundError(
+        "Not found a user with submitted username",
+      );
     }
 
     const output = this.presentOutput(user);
@@ -60,7 +82,6 @@ export class FindUserByUsernameUsecase implements Usecase<
   }
 
   private presentOutput(user: User): FindUserByUsernameOutputDto {
-
     const output: FindUserByUsernameOutputDto = {
       id: user.id,
       username: user.username,
@@ -94,9 +115,26 @@ export class FindUserByUsernameUsecase implements Usecase<
     return output;
   }
 
-  async executeById({ id }: { id: string }): Promise<FindUserByUsernameOutputDto> {
-    const user = (await this.userGateway.list()).find(user => user.id === id);
-    if (!user) throw new ResourceNotFoundError("Not found a user with submitted id");
+  async executeById(
+    { id }: { id: string },
+    authenticatedUsername?: string,
+  ): Promise<FindUserByUsernameOutputDto> {
+    const [permissionAwaitedResult, permission] = await Promise.all([
+      this.userGateway.list(),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        User.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
+
+    const user = permissionAwaitedResult.find((user) => user.id === id);
+    if (!user)
+      throw new ResourceNotFoundError("Not found a user with submitted id");
     return this.presentOutput(user);
   }
 }

@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { BankAccount } from "@/domain/entities/company-module/bank-account/bank-account";
 import { BankAccountGateway } from "@/domain/entities/company-module/bank-account/bank-account.gateway";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
@@ -15,10 +17,10 @@ export type CreateBankAccountOutputDto = {
   bank: string;
 };
 
-export class CreateBankAccountUsecase implements Usecase<
-  CreateBankAccountInputDto,
-  CreateBankAccountOutputDto
-> {
+export class CreateBankAccountUsecase
+  implements Usecase<CreateBankAccountInputDto, CreateBankAccountOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly bankAccountGateway: BankAccountGateway,
     private readonly branchGateway: BranchGateway,
@@ -27,15 +29,33 @@ export class CreateBankAccountUsecase implements Usecase<
   public static create(
     bankAccountGateway: BankAccountGateway,
     branchGateway: BranchGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new CreateBankAccountUsecase(bankAccountGateway, branchGateway);
+    const usecase = new CreateBankAccountUsecase(
+      bankAccountGateway,
+      branchGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    bank,
-    branchForeignId,
-  }: CreateBankAccountInputDto): Promise<CreateBankAccountOutputDto> {
-    const branch: Branch = await this.branchGateway.findById(branchForeignId);
+  public async execute(
+    { bank, branchForeignId }: CreateBankAccountInputDto,
+    authenticatedUsername?: string,
+  ): Promise<CreateBankAccountOutputDto> {
+    const [branch, permission] = await Promise.all([
+      this.branchGateway.findById(branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        BankAccount.moduleName,
+        "POST",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!branch) {
       throw new ResourceNotFoundError(

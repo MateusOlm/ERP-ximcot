@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { CashierTransactionGateway } from "@/domain/entities/cashier-module/cashier-transaction/cashier-transaction.gateway";
 import { Usecase } from "../usecases";
 import { CashierTransaction } from "@/domain/entities/cashier-module/cashier-transaction/cashier-transaction";
@@ -17,31 +19,54 @@ export type UpdateCashierTransactionOutputDto = {
   transactionMethodForeignId: string;
 };
 
-export class UpdateCashierTransactionUsecase implements Usecase<
-  UpdateCashierTransactionInputDto,
-  UpdateCashierTransactionOutputDto
-> {
+export class UpdateCashierTransactionUsecase
+  implements
+    Usecase<UpdateCashierTransactionInputDto, UpdateCashierTransactionOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private cashierTransactionGateway: CashierTransactionGateway,
   ) {}
 
-  public static create(cashierTransactionGateway: CashierTransactionGateway) {
-    return new UpdateCashierTransactionUsecase(cashierTransactionGateway);
+  public static create(
+    cashierTransactionGateway: CashierTransactionGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new UpdateCashierTransactionUsecase(
+      cashierTransactionGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-    instant,
-    value,
-    transactionMethodForeignId,
-  }: UpdateCashierTransactionInputDto): Promise<UpdateCashierTransactionOutputDto> {
+  async execute(
+    {
+      id,
+      instant,
+      value,
+      transactionMethodForeignId,
+    }: UpdateCashierTransactionInputDto,
+    authenticatedUsername?: string,
+  ): Promise<UpdateCashierTransactionOutputDto> {
+    const [existCashierTransaction, permission] = await Promise.all([
+      this.cashierTransactionGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        CashierTransaction.moduleName,
+        "PUT",
+      ),
+    ]);
 
-    const existCashierTransaction = await this.cashierTransactionGateway.findById(id);
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existCashierTransaction) {
-      throw new ResourceNotFoundError("Not found a cashier transaction with submitted id");
+      throw new ResourceNotFoundError(
+        "Not found a cashier transaction with submitted id",
+      );
     }
-    
+
     const updatedCashierTransaction = CashierTransaction.create(
       id,
       instant,

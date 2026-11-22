@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { DepositGateway } from "@/domain/entities/invoice-module/deposit/deposit.gateway";
 import { Usecase } from "../usecases";
 import { Deposit } from "@/domain/entities/invoice-module/deposit/deposit";
@@ -15,10 +17,10 @@ export type UpdateDepositOutputDto = {
   name: string;
 };
 
-export class UpdateDepositUsecase implements Usecase<
-  UpdateDepositInputDto,
-  UpdateDepositOutputDto
-> {
+export class UpdateDepositUsecase
+  implements Usecase<UpdateDepositInputDto, UpdateDepositOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly depositGateway: DepositGateway,
     private readonly branchGateway: BranchGateway,
@@ -27,19 +29,31 @@ export class UpdateDepositUsecase implements Usecase<
   public static create(
     depositGateway: DepositGateway,
     branchGateway: BranchGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new UpdateDepositUsecase(depositGateway, branchGateway);
+    const usecase = new UpdateDepositUsecase(depositGateway, branchGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-    name,
-    branchForeignId,
-  }: UpdateDepositInputDto): Promise<UpdateDepositOutputDto> {
-    const [existDeposit, branch] = await Promise.all([
+  async execute(
+    { id, name, branchForeignId }: UpdateDepositInputDto,
+    authenticatedUsername?: string,
+  ): Promise<UpdateDepositOutputDto> {
+    const [existDeposit, branch, permission] = await Promise.all([
       this.depositGateway.findById(id, branchForeignId),
       this.branchGateway.findById(branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Deposit.moduleName,
+        "PUT",
+      ),
     ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existDeposit || !branch) {
       throw new ResourceNotFoundError(

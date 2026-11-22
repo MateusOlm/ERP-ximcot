@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import PaymentItem from "@/domain/entities/cashier-module/payment-item/payment-item";
 import { PaymentItemGateway } from "@/domain/entities/cashier-module/payment-item/payment-item.gateway";
 import { PaymentMethodGateway } from "@/domain/entities/cashier-module/payment-method/payment-method.gateway";
@@ -25,10 +27,10 @@ export type UpdatePaymentItemOutputDTO = {
   isPaid: string;
 };
 
-export class UpdatePaymentItemUsecase implements Usecase<
-  UpdatePaymentItemInputDTO,
-  UpdatePaymentItemOutputDTO
-> {
+export class UpdatePaymentItemUsecase
+  implements Usecase<UpdatePaymentItemInputDTO, UpdatePaymentItemOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly paymentItemGateway: PaymentItemGateway,
     private readonly paymentMethodGateway: PaymentMethodGateway,
@@ -37,25 +39,41 @@ export class UpdatePaymentItemUsecase implements Usecase<
   public static create(
     paymentItemGateway: PaymentItemGateway,
     paymentMethodGateway: PaymentMethodGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new UpdatePaymentItemUsecase(
+    const usecase = new UpdatePaymentItemUsecase(
       paymentItemGateway,
       paymentMethodGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    id,
-    paymentForeignId,
-    paymentMethodForeignId,
-    paymentDate,
-    installmentPrice,
-    isPaid,
-  }: UpdatePaymentItemInputDTO): Promise<UpdatePaymentItemOutputDTO> {
-    const [existPaymentItem, paymentMethod] = await Promise.all([
+  public async execute(
+    {
+      id,
+      paymentForeignId,
+      paymentMethodForeignId,
+      paymentDate,
+      installmentPrice,
+      isPaid,
+    }: UpdatePaymentItemInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<UpdatePaymentItemOutputDTO> {
+    const [existPaymentItem, paymentMethod, permission] = await Promise.all([
       this.paymentItemGateway.findById(id),
       await this.paymentMethodGateway.findById(paymentMethodForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        PaymentItem.moduleName,
+        "PUT",
+      ),
     ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existPaymentItem || !paymentMethod) {
       throw new ResourceNotFoundError(

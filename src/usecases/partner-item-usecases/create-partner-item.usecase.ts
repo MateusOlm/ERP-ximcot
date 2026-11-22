@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { PartnerItem } from "@/domain/entities/partner-module/partner-item/partner-item";
 import { PartnerItemGateway } from "@/domain/entities/partner-module/partner-item/partner-item.gateway";
 import { PartnerTypeGateway } from "@/domain/entities/partner-module/partner-type/partner-type.gateway";
@@ -21,10 +23,10 @@ export type CreatePartnerItemOutputDto = {
   };
 };
 
-export class CreatePartnerItemUsecase implements Usecase<
-  CreatePartnerItemInputDto,
-  CreatePartnerItemOutputDto
-> {
+export class CreatePartnerItemUsecase
+  implements Usecase<CreatePartnerItemInputDto, CreatePartnerItemOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly partnerItemGateway: PartnerItemGateway,
     private readonly partnerTypeGateway: PartnerTypeGateway,
@@ -35,22 +37,35 @@ export class CreatePartnerItemUsecase implements Usecase<
     partnerItemGateway: PartnerItemGateway,
     partnerTypeGateway: PartnerTypeGateway,
     partnerGateway: PartnerGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new CreatePartnerItemUsecase(
+    const usecase = new CreatePartnerItemUsecase(
       partnerItemGateway,
       partnerTypeGateway,
       partnerGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    partnerForeignId,
-    partnerTypeForeignId,
-  }: CreatePartnerItemInputDto): Promise<CreatePartnerItemOutputDto> {
-    const [partnerType, partner] = await Promise.all([
+  public async execute(
+    { partnerForeignId, partnerTypeForeignId }: CreatePartnerItemInputDto,
+    authenticatedUsername?: string,
+  ): Promise<CreatePartnerItemOutputDto> {
+    const [partnerType, partner, permission] = await Promise.all([
       this.partnerTypeGateway.findById(partnerTypeForeignId),
       this.partnerGateway.findById(partnerForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        PartnerItem.moduleName,
+        "POST",
+      ),
     ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!partnerType || !partner) {
       throw new ResourceNotFoundError(
@@ -78,8 +93,8 @@ export class CreatePartnerItemUsecase implements Usecase<
       isEnable: partnerItem.isEnable,
       partnerType: {
         id: partnerItem.partnerType.id,
-        name: partnerItem.partnerType.name
-      }
+        name: partnerItem.partnerType.name,
+      },
     };
 
     return output;

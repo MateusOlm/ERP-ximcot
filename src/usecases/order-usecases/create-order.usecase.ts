@@ -1,8 +1,10 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { OperationGateway } from "@/domain/entities/invoice-module/operation/operation.gateway";
 import { Order } from "@/domain/entities/order-module/order/order";
 import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
-import { ClientGateway } from "@/domain/entities/partner-module/partner/client/client.gateway";
+import { ClientGateway } from "@/domain/errors/partner-module/partner/client/client.gateway";
 import { SellerGateway } from "@/domain/entities/order-module/seller/seller.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
@@ -83,10 +85,10 @@ export type CreateOrderOutputDTO = {
   }[];
 };
 
-export class CreateOrderUsecase implements Usecase<
-  CreateOrderInputDTO,
-  CreateOrderOutputDTO
-> {
+export class CreateOrderUsecase
+  implements Usecase<CreateOrderInputDTO, CreateOrderOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly orderGateway: OrderGateway,
     private readonly sellerGateway: SellerGateway,
@@ -101,30 +103,46 @@ export class CreateOrderUsecase implements Usecase<
     clientGateway: ClientGateway,
     operationGateway: OperationGateway,
     branchGateway: BranchGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new CreateOrderUsecase(
+    const usecase = new CreateOrderUsecase(
       orderGateway,
       sellerGateway,
       operationGateway,
       clientGateway,
       branchGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    sellerForeignId,
-    clientForeignId,
-    operationForeignId,
-    branchForeignId,
-  }: CreateOrderInputDTO): Promise<CreateOrderOutputDTO> {
-    const [seller, client, operation, lastOrderNumber, branch] =
+  public async execute(
+    {
+      sellerForeignId,
+      clientForeignId,
+      operationForeignId,
+      branchForeignId,
+    }: CreateOrderInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<CreateOrderOutputDTO> {
+    const [seller, client, operation, lastOrderNumber, branch, permission] =
       await Promise.all([
         this.sellerGateway.findById(sellerForeignId),
         this.clientGateway.findById(clientForeignId),
         this.operationGateway.findById(operationForeignId),
         this.orderGateway.findLastOrderNumberByBranch(branchForeignId),
         this.branchGateway.findById(branchForeignId),
+        this.authorizationGateway.canAccessModule(
+          authenticatedUsername ?? "",
+          Order.moduleName,
+          "POST",
+        ),
       ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!seller || !client) {
       throw new ResourceNotFoundError(

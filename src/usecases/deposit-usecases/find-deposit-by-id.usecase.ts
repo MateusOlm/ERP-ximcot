@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { DepositGateway } from "@/domain/entities/invoice-module/deposit/deposit.gateway";
 import { Usecase } from "../usecases";
 import { Deposit } from "@/domain/entities/invoice-module/deposit/deposit";
@@ -13,23 +15,40 @@ export type FindDepositByIdOutputDto = {
   name: string;
 };
 
-export class FindDepositByIdUsecase implements Usecase<
-  FindDepositByIdInputDto,
-  FindDepositByIdOutputDto
-> {
+export class FindDepositByIdUsecase
+  implements Usecase<FindDepositByIdInputDto, FindDepositByIdOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private depositGateway: DepositGateway) {}
 
-  public static create(depositGateway: DepositGateway) {
-    return new FindDepositByIdUsecase(depositGateway);
+  public static create(
+    depositGateway: DepositGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindDepositByIdUsecase(depositGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-    branchForeignId
-  }: FindDepositByIdInputDto): Promise<FindDepositByIdOutputDto> {
+  async execute(
+    { id, branchForeignId }: FindDepositByIdInputDto,
+    authenticatedUsername?: string,
+  ): Promise<FindDepositByIdOutputDto> {
     let deposit: Deposit;
 
-    deposit = await this.depositGateway.findById(id, branchForeignId);
+    let permission: boolean;
+    [deposit, permission] = await Promise.all([
+      this.depositGateway.findById(id, branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Deposit.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!deposit) {
       throw new ResourceNotFoundError("Not found a deposit with submitted id");

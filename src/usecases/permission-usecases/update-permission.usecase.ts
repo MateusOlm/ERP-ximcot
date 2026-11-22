@@ -1,3 +1,4 @@
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { Usecase } from "../usecases";
 import { Permission } from "@/domain/entities/access-module/permission/permission";
@@ -25,10 +26,10 @@ export type UpdatePermissionOutputDTO = {
   };
 };
 
-export class UpdatePermissionUsecase implements Usecase<
-  UpdatePermissionInputDTO,
-  UpdatePermissionOutputDTO
-> {
+export class UpdatePermissionUsecase
+  implements Usecase<UpdatePermissionInputDTO, UpdatePermissionOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly permissionGateway: PermissionGateway,
     private readonly moduleGateway: ModuleGateway,
@@ -39,25 +40,46 @@ export class UpdatePermissionUsecase implements Usecase<
     permissionGateway: PermissionGateway,
     moduleGateway: ModuleGateway,
     permissionMethodGateway: PermissionMethodGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new UpdatePermissionUsecase(permissionGateway, moduleGateway, permissionMethodGateway);
+    const usecase = new UpdatePermissionUsecase(
+      permissionGateway,
+      moduleGateway,
+      permissionMethodGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    userForeignId,
-    moduleForeignId,
-    permissionMethodForeignId,
-    isEnable,
-  }: UpdatePermissionInputDTO): Promise<UpdatePermissionOutputDTO> {
-    const [existPermission, module, permissionMethod] = await Promise.all([
-      this.permissionGateway.findByForeignIds(
-        userForeignId,
-        moduleForeignId,
-        permissionMethodForeignId,
-      ),
-      this.moduleGateway.findById(moduleForeignId),
-      this.permissionMethodGateway.findById(permissionMethodForeignId),
-    ]);
+  public async execute(
+    {
+      userForeignId,
+      moduleForeignId,
+      permissionMethodForeignId,
+      isEnable,
+    }: UpdatePermissionInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<UpdatePermissionOutputDTO> {
+    const [existPermission, module, permissionMethod, permission] =
+      await Promise.all([
+        this.permissionGateway.findByForeignIds(
+          userForeignId,
+          moduleForeignId,
+          permissionMethodForeignId,
+        ),
+        this.moduleGateway.findById(moduleForeignId),
+        this.permissionMethodGateway.findById(permissionMethodForeignId),
+        this.authorizationGateway.canAccessModule(
+          authenticatedUsername ?? "",
+          Permission.moduleName,
+          "PUT",
+        ),
+      ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existPermission) {
       throw new ResourceNotFoundError(

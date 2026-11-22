@@ -1,3 +1,4 @@
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { Usecase } from "../usecases";
 import { Permission } from "@/domain/entities/access-module/permission/permission";
@@ -22,31 +23,53 @@ export type FindPermissionByIdOutputDTO = {
   };
 };
 
-export class FindPermissionUsecase implements Usecase<
-  FindPermissionByIdInputDTO,
-  FindPermissionByIdOutputDTO
-> {
+export class FindPermissionUsecase
+  implements Usecase<FindPermissionByIdInputDTO, FindPermissionByIdOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private readonly permissionGateway: PermissionGateway) {}
 
-  public static create(permissionGateway: PermissionGateway) {
-    return new FindPermissionUsecase(permissionGateway);
+  public static create(
+    permissionGateway: PermissionGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindPermissionUsecase(permissionGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    userForeignId,
-    moduleForeignId,
-    permissionMethodForeignId,
-  }: FindPermissionByIdInputDTO): Promise<FindPermissionByIdOutputDTO> {
-    let permission: Permission;
-
-    permission = await this.permissionGateway.findByForeignIds(
+  public async execute(
+    {
       userForeignId,
       moduleForeignId,
       permissionMethodForeignId,
-    );
+    }: FindPermissionByIdInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<FindPermissionByIdOutputDTO> {
+    let permission: Permission;
+
+    let hasPermission: boolean;
+    [permission, hasPermission] = await Promise.all([
+      this.permissionGateway.findByForeignIds(
+        userForeignId,
+        moduleForeignId,
+        permissionMethodForeignId,
+      ),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Permission.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!hasPermission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!permission) {
-      throw new ResourceNotFoundError("Not found a user with submitted permission");
+      throw new ResourceNotFoundError(
+        "Not found a user with submitted permission",
+      );
     }
 
     const output = this.presentOutput(permission);

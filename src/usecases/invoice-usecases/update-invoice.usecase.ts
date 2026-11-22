@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
 import { Usecase } from "../usecases";
 import { Invoice } from "@/domain/entities/invoice-module/invoice/invoice";
@@ -141,10 +143,10 @@ export type UpdateInvoiceOutputDto = {
   } | null;
 };
 
-export class UpdateInvoiceUsecase implements Usecase<
-  UpdateInvoiceInputDto,
-  UpdateInvoiceOutputDto
-> {
+export class UpdateInvoiceUsecase
+  implements Usecase<UpdateInvoiceInputDto, UpdateInvoiceOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly invoiceGateway: InvoiceGateway,
     private readonly operationGateway: OperationGateway,
@@ -161,8 +163,10 @@ export class UpdateInvoiceUsecase implements Usecase<
     branchGateway: BranchGateway,
     orderGateway: OrderGateway,
     paymentGateway: PaymentGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new UpdateInvoiceUsecase(
+    const usecase = new UpdateInvoiceUsecase(
       invoiceGateway,
       operationGateway,
       partnerGateway,
@@ -170,27 +174,41 @@ export class UpdateInvoiceUsecase implements Usecase<
       orderGateway,
       paymentGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-    invoiceNumber,
-    freight_type,
-    operationForeignId,
-    partnerForeignId,
-    transporterForeignId,
-    branchForeignId,
-    orderForeignId,
-    paymentForeignId,
-  }: UpdateInvoiceInputDto): Promise<UpdateInvoiceOutputDto> {
-    const [existInvoice, operation, partner, transporter, branch] =
+  async execute(
+    {
+      id,
+      invoiceNumber,
+      freight_type,
+      operationForeignId,
+      partnerForeignId,
+      transporterForeignId,
+      branchForeignId,
+      orderForeignId,
+      paymentForeignId,
+    }: UpdateInvoiceInputDto,
+    authenticatedUsername?: string,
+  ): Promise<UpdateInvoiceOutputDto> {
+    const [existInvoice, operation, partner, transporter, branch, permission] =
       await Promise.all([
         this.invoiceGateway.findById(id),
         this.operationGateway.findById(operationForeignId),
         this.partnerGateway.findById(partnerForeignId),
         this.partnerGateway.findById(transporterForeignId),
         this.branchGateway.findById(branchForeignId),
+        this.authorizationGateway.canAccessModule(
+          authenticatedUsername ?? "",
+          Invoice.moduleName,
+          "PUT",
+        ),
       ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existInvoice || !operation || !partner || !transporter || !branch) {
       throw new ResourceNotFoundError(
@@ -200,13 +218,13 @@ export class UpdateInvoiceUsecase implements Usecase<
 
     let isInputOperation: boolean = operation.isInput;
 
-    let transporterTypes = transporter.partnerItems.filter((partnerItem) => partnerItem.isEnable).map(
-      (partnerItem) => partnerItem.partnerType.name,
-    );
+    let transporterTypes = transporter.partnerItems
+      .filter((partnerItem) => partnerItem.isEnable)
+      .map((partnerItem) => partnerItem.partnerType.name);
 
-    let partnerTypes = partner.partnerItems.filter((partnerItem) => partnerItem.isEnable).map(
-      (partnerItem) => partnerItem.partnerType.name,
-    );
+    let partnerTypes = partner.partnerItems
+      .filter((partnerItem) => partnerItem.isEnable)
+      .map((partnerItem) => partnerItem.partnerType.name);
 
     if (!transporterTypes.includes("TRANSPORTER")) {
       throw new IllegalOperationError(

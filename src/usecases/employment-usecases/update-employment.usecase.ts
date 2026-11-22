@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { EmploymentGateway } from "@/domain/entities/company-module/employment/employment.gateway";
 import { Usecase } from "../usecases";
 import { Employment } from "@/domain/entities/company-module/employment/employment";
@@ -18,10 +20,10 @@ export type UpdateEmploymentOutputDto = {
   };
 };
 
-export class UpdateEmploymentUsecase implements Usecase<
-  UpdateEmploymentInputDto,
-  UpdateEmploymentOutputDto
-> {
+export class UpdateEmploymentUsecase
+  implements Usecase<UpdateEmploymentInputDto, UpdateEmploymentOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly employmentGateway: EmploymentGateway,
     private readonly branchGateway: BranchGateway,
@@ -30,22 +32,41 @@ export class UpdateEmploymentUsecase implements Usecase<
   public static create(
     employmentGateway: EmploymentGateway,
     branchGateway: BranchGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new UpdateEmploymentUsecase(employmentGateway, branchGateway);
+    const usecase = new UpdateEmploymentUsecase(
+      employmentGateway,
+      branchGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    userForeignId,
-    branchForeignId,
-    isEnable = true,
-  }: UpdateEmploymentInputDto): Promise<UpdateEmploymentOutputDto> {
-    const [existEmployment, branch] = await Promise.all([
+  async execute(
+    {
+      userForeignId,
+      branchForeignId,
+      isEnable = true,
+    }: UpdateEmploymentInputDto,
+    authenticatedUsername?: string,
+  ): Promise<UpdateEmploymentOutputDto> {
+    const [existEmployment, branch, permission] = await Promise.all([
       this.employmentGateway.findByUserForeignIdAndBranchForeignId(
         userForeignId,
         branchForeignId,
       ),
       this.branchGateway.findById(branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Employment.moduleName,
+        "PUT",
+      ),
     ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existEmployment) {
       throw new ResourceNotFoundError(

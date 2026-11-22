@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { TaxGateway } from "@/domain/entities/product-module/tax/tax.gateway";
 import { Usecase } from "../usecases";
 import { Tax } from "@/domain/entities/product-module/tax/tax";
@@ -16,20 +18,40 @@ export type FindTaxByIdOutputDto = {
   productForeignId: string;
 };
 
-export class FindTaxByIdUsecase implements Usecase<
-  FindTaxByIdInputDto,
-  FindTaxByIdOutputDto
-> {
+export class FindTaxByIdUsecase
+  implements Usecase<FindTaxByIdInputDto, FindTaxByIdOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private taxGateway: TaxGateway) {}
 
-  public static create(taxGateway: TaxGateway) {
-    return new FindTaxByIdUsecase(taxGateway);
+  public static create(
+    taxGateway: TaxGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindTaxByIdUsecase(taxGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({ id }: FindTaxByIdInputDto): Promise<FindTaxByIdOutputDto> {
+  async execute(
+    { id }: FindTaxByIdInputDto,
+    authenticatedUsername?: string,
+  ): Promise<FindTaxByIdOutputDto> {
     let tax: Tax;
 
-    tax = await this.taxGateway.findById(id);
+    let permission: boolean;
+    [tax, permission] = await Promise.all([
+      this.taxGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Tax.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!tax) {
       throw new ResourceNotFoundError("Not found a tax with submitted id");

@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { InvoiceItemGateway } from "@/domain/entities/invoice-module/invoice-item/invoice-item.gateway";
 import { Usecase } from "../usecases";
 import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
@@ -60,45 +62,61 @@ export type UpdateInvoiceItemOutputDto = {
   };
 };
 
-export class UpdateInvoiceItemUsecase implements Usecase<
-  UpdateInvoiceItemInputDto,
-  UpdateInvoiceItemOutputDto
-> {
+export class UpdateInvoiceItemUsecase
+  implements Usecase<UpdateInvoiceItemInputDto, UpdateInvoiceItemOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
-      private readonly invoiceItemGateway: InvoiceItemGateway,
-      private readonly productGateway: ProductGateway,
-      private readonly depositGateway: DepositGateway,
-      private readonly invoiceGateway: InvoiceGateway,
-    ) {}
-  
-    public static create(
-      invoiceItemGateway: InvoiceItemGateway,
-      productGateway: ProductGateway,
-      depositGateway: DepositGateway,
-      invoiceGateway: InvoiceGateway,
-    ) {
-      return new UpdateInvoiceItemUsecase(
-        invoiceItemGateway,
-        productGateway,
-        depositGateway,
-        invoiceGateway,
-      );
-    }
+    private readonly invoiceItemGateway: InvoiceItemGateway,
+    private readonly productGateway: ProductGateway,
+    private readonly depositGateway: DepositGateway,
+    private readonly invoiceGateway: InvoiceGateway,
+  ) {}
 
-  async execute({
-    id,
-    invoiceForeignId,
-    quantity,
-    unitPrice,
-    icms,
-    ipi,
-    depositForeignId,
-    productForeignId,
-  }: UpdateInvoiceItemInputDto): Promise<UpdateInvoiceItemOutputDto> {
-    const [existInvoiceItem, existInvoice] = await Promise.all([
+  public static create(
+    invoiceItemGateway: InvoiceItemGateway,
+    productGateway: ProductGateway,
+    depositGateway: DepositGateway,
+    invoiceGateway: InvoiceGateway,
+
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new UpdateInvoiceItemUsecase(
+      invoiceItemGateway,
+      productGateway,
+      depositGateway,
+      invoiceGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
+  }
+
+  async execute(
+    {
+      id,
+      invoiceForeignId,
+      quantity,
+      unitPrice,
+      icms,
+      ipi,
+      depositForeignId,
+      productForeignId,
+    }: UpdateInvoiceItemInputDto,
+    authenticatedUsername?: string,
+  ): Promise<UpdateInvoiceItemOutputDto> {
+    const [existInvoiceItem, existInvoice, permission] = await Promise.all([
       this.invoiceItemGateway.findById(id),
       this.invoiceGateway.findById(invoiceForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        InvoiceItem.moduleName,
+        "PUT",
+      ),
     ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existInvoiceItem || !existInvoice) {
       throw new ResourceNotFoundError(
@@ -128,7 +146,7 @@ export class UpdateInvoiceItemUsecase implements Usecase<
       icms,
       ipi,
       deposit,
-      product
+      product,
     );
 
     await this.invoiceItemGateway.update(updatedInvoiceItem);

@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { TaxGateway } from "@/domain/entities/product-module/tax/tax.gateway";
 import { Usecase } from "../usecases";
 import { Tax } from "@/domain/entities/product-module/tax/tax";
@@ -20,31 +22,56 @@ export type UpdateTaxOutputDto = {
   productForeignId: string;
 };
 
-export class UpdateTaxUsecase implements Usecase<
-  UpdateTaxInputDto,
-  UpdateTaxOutputDto
-> {
+export class UpdateTaxUsecase
+  implements Usecase<UpdateTaxInputDto, UpdateTaxOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private readonly taxGateway: TaxGateway) {}
 
-  public static create(taxGateway: TaxGateway) {
-    return new UpdateTaxUsecase(taxGateway);
+  public static create(
+    taxGateway: TaxGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new UpdateTaxUsecase(taxGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-    aliquotaIcms,
-    aliquotaIpi,
-    productOrigin,
-    taxConfiguration,
-  }: UpdateTaxInputDto): Promise<UpdateTaxOutputDto> {
+  async execute(
+    {
+      id,
+      aliquotaIcms,
+      aliquotaIpi,
+      productOrigin,
+      taxConfiguration,
+    }: UpdateTaxInputDto,
+    authenticatedUsername?: string,
+  ): Promise<UpdateTaxOutputDto> {
+    const [existTax, permission] = await Promise.all([
+      this.taxGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Tax.moduleName,
+        "PUT",
+      ),
+    ]);
 
-    const existTax = await this.taxGateway.findById(id);
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existTax) {
       throw new ResourceNotFoundError("Not found a Tax with submitted id");
     }
 
-    const tax = Tax.create(id, aliquotaIcms, aliquotaIpi, productOrigin, taxConfiguration, existTax.productForeignId);
+    const tax = Tax.create(
+      id,
+      aliquotaIcms,
+      aliquotaIpi,
+      productOrigin,
+      taxConfiguration,
+      existTax.productForeignId,
+    );
 
     await this.taxGateway.update(tax);
 

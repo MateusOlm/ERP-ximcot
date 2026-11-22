@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { TaxGateway } from "@/domain/entities/product-module/tax/tax.gateway";
 import { Usecase } from "../usecases";
 import { Tax } from "@/domain/entities/product-module/tax/tax";
@@ -15,20 +17,40 @@ export type ListTaxOutputDto = {
   }[];
 };
 
-export class ListTaxUsecase implements Usecase<
-  ListTaxInputDto,
-  ListTaxOutputDto
-> {
+export class ListTaxUsecase
+  implements Usecase<ListTaxInputDto, ListTaxOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private taxGateway: TaxGateway) {}
 
-  public static create(taxGateway: TaxGateway) {
-    return new ListTaxUsecase(taxGateway);
+  public static create(
+    taxGateway: TaxGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListTaxUsecase(taxGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute(input: ListTaxInputDto): Promise<ListTaxOutputDto> {
+  async execute(
+    input: ListTaxInputDto,
+    authenticatedUsername?: string,
+  ): Promise<ListTaxOutputDto> {
     let taxs: Tax[];
 
-    taxs = await this.taxGateway.list();
+    let permission: boolean;
+    [taxs, permission] = await Promise.all([
+      this.taxGateway.list(),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Tax.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(taxs);
 

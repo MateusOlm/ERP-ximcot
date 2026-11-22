@@ -115,97 +115,175 @@ import { UpdateUserUsecase } from "@/usecases/user-usecases/update-user.usecase"
 import type { EncryptPassword } from "@/infrastructure/security/encrypt-password";
 import type { Gateways } from "./gateways.factory";
 
-export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPassword) {
+export function makeUsecases(
+  gateways: Gateways,
+  encryptPassword: EncryptPassword,
+) {
   return {
-    userLoginUsecase: UserLoginUsecase.create(gateways.userGateway, encryptPassword),
+    userLoginUsecase: UserLoginUsecase.create(
+      gateways.userGateway,
+      encryptPassword,
+    ),
     createBankAccountUsecase: CreateBankAccountUsecase.create(
       gateways.bankAccountGateway,
       gateways.branchGateway,
+      gateways.permissionGateway,
     ),
-    findBankAccountByIdUsecase: FindBankAccountByIdUsecase.create(gateways.bankAccountGateway),
-    listBankAccountUsecase: ListBankAccountUsecase.create(gateways.bankAccountGateway),
+    findBankAccountByIdUsecase: FindBankAccountByIdUsecase.create(
+      gateways.bankAccountGateway,
+      gateways.permissionGateway,
+    ),
+    listBankAccountUsecase: ListBankAccountUsecase.create(
+      gateways.bankAccountGateway,
+      gateways.permissionGateway,
+    ),
     updateBankAccountUsecase: UpdateBankAccountUsecase.create(
       gateways.bankAccountGateway,
       gateways.branchGateway,
+      gateways.permissionGateway,
     ),
-    createBranchUsecase: CreateBranchUsecase.create(gateways.branchGateway),
-    findBranchByIdUsecase: FindBranchByIdUsecase.create(gateways.branchGateway),
-    findBranchByCompanyFkAndBranchOrderUsecase: FindBranchByCompanyFkAndBranchOrderUsecase.create(
+    createBranchUsecase: CreateBranchUsecase.create(
       gateways.branchGateway,
+      gateways.permissionGateway,
     ),
-    listBranchUsecase: ListBranchUsecase.create(gateways.branchGateway),
-    updateBranchUsecase: UpdateBranchUsecase.create(gateways.branchGateway),
+    findBranchByIdUsecase: FindBranchByIdUsecase.create(
+      gateways.branchGateway,
+      gateways.permissionGateway,
+    ),
+    findBranchByCompanyFkAndBranchOrderUsecase:
+      FindBranchByCompanyFkAndBranchOrderUsecase.create(
+        gateways.branchGateway,
+        gateways.permissionGateway,
+      ),
+    listBranchUsecase: ListBranchUsecase.create(
+      gateways.branchGateway,
+      gateways.permissionGateway,
+    ),
+    updateBranchUsecase: UpdateBranchUsecase.create(
+      gateways.branchGateway,
+      gateways.permissionGateway,
+    ),
     createCashierSessionUsecase: CreateCashierSessionUsecase.create(
       gateways.cashierSessionGateway,
       gateways.userGateway,
       gateways.branchGateway,
+      gateways.permissionGateway,
     ),
     findCashierSessionByIdUsecase: FindCashierSessionByIdUsecase.create(
       gateways.cashierSessionGateway,
       gateways.userGateway,
+      gateways.permissionGateway,
     ),
-    findLastCashierSessionByUserForeignIdUsecase: FindLastCashierSessionByUserForeignIdUsecase.create(
+    findLastCashierSessionByUserForeignIdUsecase:
+      FindLastCashierSessionByUserForeignIdUsecase.create(
+        gateways.cashierSessionGateway,
+        gateways.userGateway,
+        gateways.permissionGateway,
+      ),
+    listCashierSessionUsecase: ListCashierSessionUsecase.create(
       gateways.cashierSessionGateway,
-      gateways.userGateway,
+      gateways.permissionGateway,
     ),
-    listCashierSessionUsecase: ListCashierSessionUsecase.create(gateways.cashierSessionGateway),
     updateCashierSessionUsecase: UpdateCashierSessionUsecase.create(
       gateways.cashierSessionGateway,
       gateways.userGateway,
       gateways.branchGateway,
+      gateways.permissionGateway,
     ),
     createCashierTransactionUsecase: CreateCashierTransactionUsecase.create(
       gateways.cashierTransactionGateway,
+      gateways.permissionGateway,
     ),
     findCashierTransactionByIdUsecase: FindCashierTransactionByIdUsecase.create(
       gateways.cashierTransactionGateway,
+      gateways.permissionGateway,
     ),
     listCashierTransactionsUsecase: ListCashierTransactionsUsecase.create(
       gateways.cashierTransactionGateway,
+      gateways.permissionGateway,
     ),
     updateCashierTransactionUsecase: UpdateCashierTransactionUsecase.create(
       gateways.cashierTransactionGateway,
+      gateways.permissionGateway,
     ),
-    createCompanyUsecase: CreateCompanyUsecase.create(gateways.companyGateway),
-    findCompanyByIdUsecase: FindCompanyByIdUsecase.create(gateways.companyGateway),
-    findCompanyByRootUsecase: FindCompanyByRootUsecase.create(gateways.companyGateway),
-    listCompanyUsecase: ListCompanyUsecase.create(gateways.companyGateway),
-    updateCompanyUsecase: UpdateCompanyUsecase.create(gateways.companyGateway),
+    createCompanyUsecase: CreateCompanyUsecase.create(
+      gateways.companyGateway,
+      gateways.permissionGateway,
+    ),
+    findCompanyByIdUsecase: FindCompanyByIdUsecase.create(
+      gateways.companyGateway,
+      gateways.permissionGateway,
+    ),
+    findCompanyByRootUsecase: FindCompanyByRootUsecase.create(
+      gateways.companyGateway,
+      gateways.permissionGateway,
+    ),
+    listCompanyUsecase: ListCompanyUsecase.create(
+      gateways.companyGateway,
+      gateways.permissionGateway,
+    ),
+    updateCompanyUsecase: UpdateCompanyUsecase.create(
+      gateways.companyGateway,
+      gateways.permissionGateway,
+    ),
     createDepositUsecase: CreateDepositUsecase.create(
       gateways.depositGateway,
       gateways.branchGateway,
+      gateways.permissionGateway,
     ),
-    findDepositByIdUsecase: FindDepositByIdUsecase.create(gateways.depositGateway),
-    listDepositUsecase: ListDepositUsecase.create(gateways.depositGateway),
+    findDepositByIdUsecase: FindDepositByIdUsecase.create(
+      gateways.depositGateway,
+      gateways.permissionGateway,
+    ),
+    listDepositUsecase: ListDepositUsecase.create(
+      gateways.depositGateway,
+      gateways.permissionGateway,
+    ),
     updateDepositUsecase: UpdateDepositUsecase.create(
       gateways.depositGateway,
       gateways.branchGateway,
+      gateways.permissionGateway,
     ),
     createEmploymentUsecase: CreateEmploymentUsecase.create(
       gateways.employmentGateway,
       gateways.branchGateway,
+      gateways.permissionGateway,
     ),
-    findEmploymentByUserFkAndCompanyFkUsecase: FindEmploymentByUserFkAndCompanyFkUsecase.create(
+    findEmploymentByUserFkAndCompanyFkUsecase:
+      FindEmploymentByUserFkAndCompanyFkUsecase.create(
+        gateways.employmentGateway,
+        gateways.permissionGateway,
+      ),
+    listEmploymentUsecase: ListEmploymentUsecase.create(
       gateways.employmentGateway,
+      gateways.permissionGateway,
     ),
-    listEmploymentUsecase: ListEmploymentUsecase.create(gateways.employmentGateway),
     updateEmploymentUsecase: UpdateEmploymentUsecase.create(
       gateways.employmentGateway,
       gateways.branchGateway,
+      gateways.permissionGateway,
     ),
     createInvoiceItemUsecase: CreateInvoiceItemUsecase.create(
       gateways.invoiceItemGateway,
       gateways.productGateway,
       gateways.depositGateway,
       gateways.invoiceGateway,
+      gateways.permissionGateway,
     ),
-    findInvoiceItemByIdUsecase: FindInvoiceItemByIdUsecase.create(gateways.invoiceItemGateway),
-    listInvoiceItemUsecase: ListInvoiceItemUsecase.create(gateways.invoiceItemGateway),
+    findInvoiceItemByIdUsecase: FindInvoiceItemByIdUsecase.create(
+      gateways.invoiceItemGateway,
+      gateways.permissionGateway,
+    ),
+    listInvoiceItemUsecase: ListInvoiceItemUsecase.create(
+      gateways.invoiceItemGateway,
+      gateways.permissionGateway,
+    ),
     updateInvoiceItemUsecase: UpdateInvoiceItemUsecase.create(
       gateways.invoiceItemGateway,
       gateways.productGateway,
       gateways.depositGateway,
       gateways.invoiceGateway,
+      gateways.permissionGateway,
     ),
     createInvoiceUsecase: CreateInvoiceUsecase.create(
       gateways.invoiceGateway,
@@ -214,9 +292,16 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
       gateways.branchGateway,
       gateways.orderGateway,
       gateways.paymentGateway,
+      gateways.permissionGateway,
     ),
-    findInvoiceByIdUsecase: FindInvoiceByIdUsecase.create(gateways.invoiceGateway),
-    listInvoiceUsecase: ListInvoiceUsecase.create(gateways.invoiceGateway),
+    findInvoiceByIdUsecase: FindInvoiceByIdUsecase.create(
+      gateways.invoiceGateway,
+      gateways.permissionGateway,
+    ),
+    listInvoiceUsecase: ListInvoiceUsecase.create(
+      gateways.invoiceGateway,
+      gateways.permissionGateway,
+    ),
     updateInvoiceUsecase: UpdateInvoiceUsecase.create(
       gateways.invoiceGateway,
       gateways.operationGateway,
@@ -224,29 +309,60 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
       gateways.branchGateway,
       gateways.orderGateway,
       gateways.paymentGateway,
+      gateways.permissionGateway,
     ),
-    createModuleUsecase: CreateModuleUsecase.create(gateways.moduleGateway),
-    findModuleByIdUsecase: FindModuleByIdUsecase.create(gateways.moduleGateway),
-    listModuleUsecase: ListModuleUsecase.create(gateways.moduleGateway),
-    updateModuleUsecase: UpdateModuleUsecase.create(gateways.moduleGateway),
-    createOperationUsecase: CreateOperationUsecase.create(gateways.operationGateway),
-    findOperationByIdUsecase: FindOperationByIdUsecase.create(gateways.operationGateway),
-    listOperationUsecase: ListOperationUsecase.create(gateways.operationGateway),
-    updateOperationUsecase: UpdateOperationUsecase.create(gateways.operationGateway),
+    createModuleUsecase: CreateModuleUsecase.create(
+      gateways.moduleGateway,
+      gateways.permissionGateway,
+    ),
+    findModuleByIdUsecase: FindModuleByIdUsecase.create(
+      gateways.moduleGateway,
+      gateways.permissionGateway,
+    ),
+    listModuleUsecase: ListModuleUsecase.create(
+      gateways.moduleGateway,
+      gateways.permissionGateway,
+    ),
+    updateModuleUsecase: UpdateModuleUsecase.create(
+      gateways.moduleGateway,
+      gateways.permissionGateway,
+    ),
+    createOperationUsecase: CreateOperationUsecase.create(
+      gateways.operationGateway,
+      gateways.permissionGateway,
+    ),
+    findOperationByIdUsecase: FindOperationByIdUsecase.create(
+      gateways.operationGateway,
+      gateways.permissionGateway,
+    ),
+    listOperationUsecase: ListOperationUsecase.create(
+      gateways.operationGateway,
+      gateways.permissionGateway,
+    ),
+    updateOperationUsecase: UpdateOperationUsecase.create(
+      gateways.operationGateway,
+      gateways.permissionGateway,
+    ),
     createOrderItemUsecase: CreateOrderItemUsecase.create(
       gateways.orderItemsGateway,
       gateways.productGateway,
       gateways.orderGateway,
+      gateways.permissionGateway,
     ),
     findOrderItemByIdUsecase: FindOrderItemByIdUsecase.create(
       gateways.orderItemsGateway,
       gateways.productGateway,
+      gateways.permissionGateway,
     ),
-    listOrderItemUsecase: ListOrderItemUsecase.create(gateways.orderItemsGateway),
+    listOrderItemUsecase: ListOrderItemUsecase.create(
+      gateways.orderItemsGateway,
+      gateways.permissionGateway,
+    ),
     updateOrderItemUsecase: UpdateOrderItemUsecase.create(
       gateways.orderItemsGateway,
       gateways.productGateway,
       gateways.orderGateway,
+      gateways.permissionGateway,
     ),
     createOrderUsecase: CreateOrderUsecase.create(
       gateways.orderGateway,
@@ -254,9 +370,16 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
       gateways.clientGateway,
       gateways.operationGateway,
       gateways.branchGateway,
+      gateways.permissionGateway,
     ),
-    findOrderByIdUsecase: FindOrderByIdUsecase.create(gateways.orderGateway),
-    listOrderUsecase: ListOrderUsecase.create(gateways.orderGateway),
+    findOrderByIdUsecase: FindOrderByIdUsecase.create(
+      gateways.orderGateway,
+      gateways.permissionGateway,
+    ),
+    listOrderUsecase: ListOrderUsecase.create(
+      gateways.orderGateway,
+      gateways.permissionGateway,
+    ),
     updateOrderUsecase: UpdateOrderUsecase.create(
       gateways.orderGateway,
       gateways.invoiceGateway,
@@ -264,47 +387,99 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
       gateways.clientGateway,
       gateways.operationGateway,
       gateways.orderItemsGateway,
+      gateways.permissionGateway,
     ),
     createPartnerItemUsecase: CreatePartnerItemUsecase.create(
       gateways.partnerItemGateway,
       gateways.partnerTypeGateway,
       gateways.partnerGateway,
+      gateways.permissionGateway,
     ),
-    findPartnerItemByIdUsecase: findPartnerItemByIdUsecase.create(gateways.partnerItemGateway),
-    listPartnerItemUsecase: ListPartnerItemUsecase.create(gateways.partnerItemGateway),
+    findPartnerItemByIdUsecase: findPartnerItemByIdUsecase.create(
+      gateways.partnerItemGateway,
+      gateways.permissionGateway,
+    ),
+    listPartnerItemUsecase: ListPartnerItemUsecase.create(
+      gateways.partnerItemGateway,
+      gateways.permissionGateway,
+    ),
     updatePartnerItemUsecase: UpdatePartnerItemUsecase.create(
       gateways.partnerItemGateway,
       gateways.partnerTypeGateway,
       gateways.partnerGateway,
+      gateways.permissionGateway,
     ),
-    createPartnerTypeUsecase: CreatePartnerTypeUsecase.create(gateways.partnerTypeGateway),
-    findPartnerTypeByIdUsecase: findPartnerTypeByIdUsecase.create(gateways.partnerTypeGateway),
-    listPartnerTypeUsecase: ListPartnerTypeUsecase.create(gateways.partnerTypeGateway),
-    updatePartnerTypeUsecase: UpdatePartnerTypeUsecase.create(gateways.partnerTypeGateway),
+    createPartnerTypeUsecase: CreatePartnerTypeUsecase.create(
+      gateways.partnerTypeGateway,
+      gateways.permissionGateway,
+    ),
+    findPartnerTypeByIdUsecase: findPartnerTypeByIdUsecase.create(
+      gateways.partnerTypeGateway,
+      gateways.permissionGateway,
+    ),
+    listPartnerTypeUsecase: ListPartnerTypeUsecase.create(
+      gateways.partnerTypeGateway,
+      gateways.permissionGateway,
+    ),
+    updatePartnerTypeUsecase: UpdatePartnerTypeUsecase.create(
+      gateways.partnerTypeGateway,
+      gateways.permissionGateway,
+    ),
     createPartnerUsecase: CreatePartnerUsecase.create(
       gateways.partnerGateway,
       gateways.partnerTypeGateway,
+      gateways.permissionGateway,
     ),
-    findPartnerByDocumentUsecase: FindPartnerByDocumentUsecase.create(gateways.partnerGateway),
-    findPartnerByIdUsecase: FindPartnerByIdUsecase.create(gateways.partnerGateway),
-    listPartnerUsecase: ListPartnerUsecase.create(gateways.partnerGateway),
-    updatePartnerUsecase: UpdatePartnerUsecase.create(gateways.partnerGateway),
+    findPartnerByDocumentUsecase: FindPartnerByDocumentUsecase.create(
+      gateways.partnerGateway,
+      gateways.permissionGateway,
+    ),
+    findPartnerByIdUsecase: FindPartnerByIdUsecase.create(
+      gateways.partnerGateway,
+      gateways.permissionGateway,
+    ),
+    listPartnerUsecase: ListPartnerUsecase.create(
+      gateways.partnerGateway,
+      gateways.permissionGateway,
+    ),
+    updatePartnerUsecase: UpdatePartnerUsecase.create(
+      gateways.partnerGateway,
+      gateways.permissionGateway,
+    ),
     createPaymentItemUsecase: CreatePaymentItemUsecase.create(
       gateways.paymentItemGateway,
       gateways.paymentMethodGateway,
+      gateways.permissionGateway,
     ),
-    findPaymentItemByIdUsecase: FindPaymentItemByIdUsecase.create(gateways.paymentItemGateway),
-    listPaymentItemUsecase: ListPaymentItemUsecase.create(gateways.paymentItemGateway),
+    findPaymentItemByIdUsecase: FindPaymentItemByIdUsecase.create(
+      gateways.paymentItemGateway,
+      gateways.permissionGateway,
+    ),
+    listPaymentItemUsecase: ListPaymentItemUsecase.create(
+      gateways.paymentItemGateway,
+      gateways.permissionGateway,
+    ),
     updatePaymentItemUsecase: UpdatePaymentItemUsecase.create(
       gateways.paymentItemGateway,
       gateways.paymentMethodGateway,
+      gateways.permissionGateway,
     ),
-    createPaymentTypeUsecase: CreatePaymentTypeUsecase.create(gateways.paymentMethodGateway),
+    createPaymentTypeUsecase: CreatePaymentTypeUsecase.create(
+      gateways.paymentMethodGateway,
+      gateways.permissionGateway,
+    ),
     findPaymentMethodByIdUsecase: FindPaymentMethodByIdUsecase.create(
       gateways.paymentMethodGateway,
+      gateways.permissionGateway,
     ),
-    listPaymentMethodUsecase: ListPaymentMethodUsecase.create(gateways.paymentMethodGateway),
-    createPaymentMethodUsecase: CreatePaymentMethodUsecase.create(gateways.paymentMethodGateway),
+    listPaymentMethodUsecase: ListPaymentMethodUsecase.create(
+      gateways.paymentMethodGateway,
+      gateways.permissionGateway,
+    ),
+    createPaymentMethodUsecase: CreatePaymentMethodUsecase.create(
+      gateways.paymentMethodGateway,
+      gateways.permissionGateway,
+    ),
     createPaymentUsecase: CreatePaymentUsecase.create(
       gateways.paymentGateway,
       gateways.bankAccountGateway,
@@ -312,9 +487,16 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
       gateways.invoiceGateway,
       gateways.branchGateway,
       gateways.userGateway,
+      gateways.permissionGateway,
     ),
-    findPaymentByIdUsecase: FindPaymentByIdUsecase.create(gateways.paymentGateway),
-    listPaymentUsecase: ListPaymentUsecase.create(gateways.paymentGateway),
+    findPaymentByIdUsecase: FindPaymentByIdUsecase.create(
+      gateways.paymentGateway,
+      gateways.permissionGateway,
+    ),
+    listPaymentUsecase: ListPaymentUsecase.create(
+      gateways.paymentGateway,
+      gateways.permissionGateway,
+    ),
     updatePaymentUsecase: UpdatePaymentUsecase.create(
       gateways.paymentGateway,
       gateways.bankAccountGateway,
@@ -322,76 +504,152 @@ export function makeUsecases(gateways: Gateways, encryptPassword: EncryptPasswor
       gateways.invoiceGateway,
       gateways.branchGateway,
       gateways.userGateway,
+      gateways.permissionGateway,
     ),
     createPermissionMethodUsecase: CreatePermissionMethodUsecase.create(
       gateways.permissionMethodGateway,
+      gateways.permissionGateway,
     ),
     findPermissionMethodByIdUseCase: FindPermissionMethodByIdUseCase.create(
       gateways.permissionMethodGateway,
+      gateways.permissionGateway,
     ),
     listPermissionMethodUsecase: ListPermissionMethodUsecase.create(
       gateways.permissionMethodGateway,
+      gateways.permissionGateway,
     ),
     updatePermissionMethodUsecase: UpdatePermissionMethodUsecase.create(
       gateways.permissionMethodGateway,
+      gateways.permissionGateway,
     ),
     createPermissionUsecase: CreatePermissionUsecase.create(
       gateways.permissionGateway,
       gateways.moduleGateway,
       gateways.permissionMethodGateway,
+      gateways.permissionGateway,
     ),
-    findPermissionUsecase: FindPermissionUsecase.create(gateways.permissionGateway),
-    listPermissionUsecase: ListPermissionUsecase.create(gateways.permissionGateway),
+    findPermissionUsecase: FindPermissionUsecase.create(
+      gateways.permissionGateway,
+      gateways.permissionGateway,
+    ),
+    listPermissionUsecase: ListPermissionUsecase.create(
+      gateways.permissionGateway,
+      gateways.permissionGateway,
+    ),
     updatePermissionUsecase: UpdatePermissionUsecase.create(
       gateways.permissionGateway,
       gateways.moduleGateway,
       gateways.permissionMethodGateway,
+      gateways.permissionGateway,
     ),
-    createProductTypeUsecase: CreateProductTypeUsecase.create(gateways.productTypeGateway),
-    findProductTypeByIdUsecase: FindProductTypeByIdUsecase.create(gateways.productTypeGateway),
-    listProductTypeUsecase: ListProductTypeUsecase.create(gateways.productTypeGateway),
-    updateProductTypeUsecase: UpdateProductTypeUsecase.create(gateways.productTypeGateway),
+    createProductTypeUsecase: CreateProductTypeUsecase.create(
+      gateways.productTypeGateway,
+      gateways.permissionGateway,
+    ),
+    findProductTypeByIdUsecase: FindProductTypeByIdUsecase.create(
+      gateways.productTypeGateway,
+      gateways.permissionGateway,
+    ),
+    listProductTypeUsecase: ListProductTypeUsecase.create(
+      gateways.productTypeGateway,
+      gateways.permissionGateway,
+    ),
+    updateProductTypeUsecase: UpdateProductTypeUsecase.create(
+      gateways.productTypeGateway,
+      gateways.permissionGateway,
+    ),
     createProductUsecase: CreateProductUsecase.create(
       gateways.productGateway,
       gateways.manufactorGateway,
       gateways.productTypeGateway,
       gateways.companyGateway,
+      gateways.permissionGateway,
     ),
-    findProductByCodeUsecase: FindProductByCodeUsecase.create(gateways.productGateway),
-    listProductUsecase: ListProductUsecase.create(gateways.productGateway),
+    findProductByCodeUsecase: FindProductByCodeUsecase.create(
+      gateways.productGateway,
+      gateways.permissionGateway,
+    ),
+    listProductUsecase: ListProductUsecase.create(
+      gateways.productGateway,
+      gateways.permissionGateway,
+    ),
     updateProductUsecase: UpdateProductUsecase.create(
       gateways.productGateway,
       gateways.manufactorGateway,
       gateways.productTypeGateway,
+      gateways.permissionGateway,
     ),
-    createSellerUsecase: CreateSellerUsecase.create(gateways.sellerGateway),
-    findSellerByDocumentUsecase: FindSellerByDocumentUsecase.create(gateways.sellerGateway),
-    findSellerByIdUsecase: FindSellerByIdUsecase.create(gateways.sellerGateway),
-    listSellerUsecase: ListSellerUsecase.create(gateways.sellerGateway),
-    updateSellerUsecase: UpdateSellerUsecase.create(gateways.sellerGateway),
+    createSellerUsecase: CreateSellerUsecase.create(
+      gateways.sellerGateway,
+      gateways.permissionGateway,
+    ),
+    findSellerByDocumentUsecase: FindSellerByDocumentUsecase.create(
+      gateways.sellerGateway,
+      gateways.permissionGateway,
+    ),
+    findSellerByIdUsecase: FindSellerByIdUsecase.create(
+      gateways.sellerGateway,
+      gateways.permissionGateway,
+    ),
+    listSellerUsecase: ListSellerUsecase.create(
+      gateways.sellerGateway,
+      gateways.permissionGateway,
+    ),
+    updateSellerUsecase: UpdateSellerUsecase.create(
+      gateways.sellerGateway,
+      gateways.permissionGateway,
+    ),
     createTaxUsecase: CreateTaxUsecase.create(
       gateways.taxGateway,
       gateways.productGateway,
+      gateways.permissionGateway,
     ),
-    findTaxByIdUsecase: FindTaxByIdUsecase.create(gateways.taxGateway),
-    listTaxUsecase: ListTaxUsecase.create(gateways.taxGateway),
-    updateTaxUsecase: UpdateTaxUsecase.create(gateways.taxGateway),
+    findTaxByIdUsecase: FindTaxByIdUsecase.create(
+      gateways.taxGateway,
+      gateways.permissionGateway,
+    ),
+    listTaxUsecase: ListTaxUsecase.create(
+      gateways.taxGateway,
+      gateways.permissionGateway,
+    ),
+    updateTaxUsecase: UpdateTaxUsecase.create(
+      gateways.taxGateway,
+      gateways.permissionGateway,
+    ),
     createTransactionMethodUsecase: CreateTransactionMethodUsecase.create(
       gateways.transactionMethodGateway,
+      gateways.permissionGateway,
     ),
     findTransactionMethodByIdUsecase: FindTransactionMethodByIdUsecase.create(
       gateways.transactionMethodGateway,
+      gateways.permissionGateway,
     ),
     listTransactionMethodUsecase: ListTransactionMethodUsecase.create(
       gateways.transactionMethodGateway,
+      gateways.permissionGateway,
     ),
     updateTransactionMethodUsecase: UpdateTransactionMethodUsecase.create(
       gateways.transactionMethodGateway,
+      gateways.permissionGateway,
     ),
-    createUserUsecase: CreateUserUsecase.create(gateways.userGateway, encryptPassword),
-    findUserByUsernameUsecase: FindUserByUsernameUsecase.create(gateways.userGateway),
-    listUserUsecase: ListUserUsecase.create(gateways.userGateway),
-    updateUserUsecase: UpdateUserUsecase.create(gateways.userGateway, encryptPassword),
+    createUserUsecase: CreateUserUsecase.create(
+      gateways.userGateway,
+      encryptPassword,
+      gateways.permissionGateway,
+    ),
+    findUserByUsernameUsecase: FindUserByUsernameUsecase.create(
+      gateways.userGateway,
+      gateways.permissionGateway,
+    ),
+    listUserUsecase: ListUserUsecase.create(
+      gateways.userGateway,
+      gateways.permissionGateway,
+    ),
+    updateUserUsecase: UpdateUserUsecase.create(
+      gateways.userGateway,
+      encryptPassword,
+      gateways.permissionGateway,
+    ),
   };
 }
 

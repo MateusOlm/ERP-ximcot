@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { CompanyGateway } from "@/domain/entities/company-module/company/company.gateway";
 import { Usecase } from "../usecases";
 import { Company } from "@/domain/entities/company-module/company/company";
@@ -13,22 +15,40 @@ export type FindCompanyByIdOutputDto = {
   root: string;
 };
 
-export class FindCompanyByIdUsecase implements Usecase<
-  FindCompanyByIdInputDto,
-  FindCompanyByIdOutputDto
-> {
+export class FindCompanyByIdUsecase
+  implements Usecase<FindCompanyByIdInputDto, FindCompanyByIdOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private companyGateway: CompanyGateway) {}
 
-  public static create(companyGateway: CompanyGateway) {
-    return new FindCompanyByIdUsecase(companyGateway);
+  public static create(
+    companyGateway: CompanyGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindCompanyByIdUsecase(companyGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-  }: FindCompanyByIdInputDto): Promise<FindCompanyByIdOutputDto> {
+  async execute(
+    { id }: FindCompanyByIdInputDto,
+    authenticatedUsername?: string,
+  ): Promise<FindCompanyByIdOutputDto> {
     let company: Company;
 
-    company = await this.companyGateway.findById(id);
+    let permission: boolean;
+    [company, permission] = await Promise.all([
+      this.companyGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Company.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!company) {
       throw new ResourceNotFoundError("Not found a company with submitted id");

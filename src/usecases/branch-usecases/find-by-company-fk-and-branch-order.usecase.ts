@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { Usecase } from "../usecases";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
@@ -15,23 +17,52 @@ export type FindBranchByCompanyFkAndBranchOrderOutputDto = {
   companyForeignId: string;
 };
 
-export class FindBranchByCompanyFkAndBranchOrderUsecase implements Usecase<
-  FindBranchByCompanyFkAndBranchOrderInputDto,
-  FindBranchByCompanyFkAndBranchOrderOutputDto
-> {
+export class FindBranchByCompanyFkAndBranchOrderUsecase
+  implements
+    Usecase<
+      FindBranchByCompanyFkAndBranchOrderInputDto,
+      FindBranchByCompanyFkAndBranchOrderOutputDto
+    >
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private branchGateway: BranchGateway) {}
 
-  public static create(branchGateway: BranchGateway) {
-    return new FindBranchByCompanyFkAndBranchOrderUsecase(branchGateway);
+  public static create(
+    branchGateway: BranchGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindBranchByCompanyFkAndBranchOrderUsecase(
+      branchGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    branchOrder,
-    companyForeignId,
-  }: FindBranchByCompanyFkAndBranchOrderInputDto): Promise<FindBranchByCompanyFkAndBranchOrderOutputDto> {
+  async execute(
+    {
+      branchOrder,
+      companyForeignId,
+    }: FindBranchByCompanyFkAndBranchOrderInputDto,
+    authenticatedUsername?: string,
+  ): Promise<FindBranchByCompanyFkAndBranchOrderOutputDto> {
     let branch: Branch;
 
-    branch = await this.branchGateway.findByCompanyForeignIdAndBranchOrder(companyForeignId, branchOrder);
+    let permission: boolean;
+    [branch, permission] = await Promise.all([
+      this.branchGateway.findByCompanyForeignIdAndBranchOrder(
+        companyForeignId,
+        branchOrder,
+      ),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Branch.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!branch) {
       throw new ResourceNotFoundError(

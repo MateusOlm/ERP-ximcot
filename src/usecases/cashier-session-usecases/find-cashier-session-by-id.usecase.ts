@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { Usecase } from "../usecases";
@@ -17,38 +19,59 @@ export type FindCashierSessionByIdOutputDto = {
   money: number;
 };
 
-export class FindCashierSessionByIdUsecase implements Usecase<
-  FindCashierSessionByIdInputDto,
-  FindCashierSessionByIdOutputDto
-> {
+export class FindCashierSessionByIdUsecase
+  implements
+    Usecase<FindCashierSessionByIdInputDto, FindCashierSessionByIdOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
-      private readonly cashierSessionGateway: CashierSessionGateway,
-      private readonly userGateway: UserGateway,
-    ) {}
-  
-    public static create(
-      cashierSessionGateway: CashierSessionGateway,
-      userGateway: UserGateway,
-    ) {
-      return new FindCashierSessionByIdUsecase(
-        cashierSessionGateway,
-        userGateway,
-      );
-    }
+    private readonly cashierSessionGateway: CashierSessionGateway,
+    private readonly userGateway: UserGateway,
+  ) {}
 
-  async execute({
-    id,
-    branchForeignId,
-    username
-  }: FindCashierSessionByIdInputDto): Promise<FindCashierSessionByIdOutputDto> {
+  public static create(
+    cashierSessionGateway: CashierSessionGateway,
+    userGateway: UserGateway,
+
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindCashierSessionByIdUsecase(
+      cashierSessionGateway,
+      userGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
+  }
+
+  async execute(
+    { id, branchForeignId, username }: FindCashierSessionByIdInputDto,
+    authenticatedUsername?: string,
+  ): Promise<FindCashierSessionByIdOutputDto> {
     let cashierSession: CashierSession;
 
-    const user = await this.userGateway.findByUsername(username);
+    const [user, permission] = await Promise.all([
+      this.userGateway.findByUsername(username),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        CashierSession.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
     if (!user) throw new ResourceNotFoundError("User not found");
-    cashierSession = await this.cashierSessionGateway.findById(id, branchForeignId, user.id);
+    cashierSession = await this.cashierSessionGateway.findById(
+      id,
+      branchForeignId,
+      user.id,
+    );
 
     if (!cashierSession) {
-      throw new ResourceNotFoundError("Not found a cashier session with submitted id");
+      throw new ResourceNotFoundError(
+        "Not found a cashier session with submitted id",
+      );
     }
 
     const output = this.presentOutput(cashierSession);

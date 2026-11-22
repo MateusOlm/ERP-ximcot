@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { CompanyGateway } from "@/domain/entities/company-module/company/company.gateway";
 import { Usecase } from "../usecases";
 import { Company } from "@/domain/entities/company-module/company/company";
@@ -14,26 +16,44 @@ export type CreateCompanyOutputDto = {
   root: string;
 };
 
-export class CreateCompanyUsecase implements Usecase<
-  CreateCompanyInputDto,
-  CreateCompanyOutputDto
-> {
+export class CreateCompanyUsecase
+  implements Usecase<CreateCompanyInputDto, CreateCompanyOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private companyGateway: CompanyGateway) {}
 
-  public static create(companyGateway: CompanyGateway) {
-    return new CreateCompanyUsecase(companyGateway);
+  public static create(
+    companyGateway: CompanyGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new CreateCompanyUsecase(companyGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    name,
-    root,
-  }: CreateCompanyInputDto): Promise<CreateCompanyOutputDto> {
-    const existCompany = await this.companyGateway.findByRoot(root);
+  async execute(
+    { name, root }: CreateCompanyInputDto,
+    authenticatedUsername?: string,
+  ): Promise<CreateCompanyOutputDto> {
+    const [existCompany, permission] = await Promise.all([
+      this.companyGateway.findByRoot(root),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Company.moduleName,
+        "POST",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (existCompany) {
-      throw new ResourceAlreadyExistError("Already exist a company with submitted root");
+      throw new ResourceAlreadyExistError(
+        "Already exist a company with submitted root",
+      );
     }
-    
+
     const newCompany = Company.create(undefined, name, root);
 
     await this.companyGateway.save(newCompany);

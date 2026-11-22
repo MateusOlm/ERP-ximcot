@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { TransactionMethodGateway } from "@/domain/entities/cashier-module/transaction-method/transaction-method.gateway";
 import { Usecase } from "../usecases";
 import { TransactionMethod } from "@/domain/entities/cashier-module/transaction-method/transaction-method";
@@ -14,24 +16,48 @@ export type FindTransactionMethodByIdOutputDto = {
   isNegative: boolean;
 };
 
-export class FindTransactionMethodByIdUsecase implements Usecase<
-  FindTransactionMethodByIdInputDto,
-  FindTransactionMethodByIdOutputDto
-> {
+export class FindTransactionMethodByIdUsecase
+  implements
+    Usecase<
+      FindTransactionMethodByIdInputDto,
+      FindTransactionMethodByIdOutputDto
+    >
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private transactionMethodGateway: TransactionMethodGateway,
   ) {}
 
-  public static create(transactionMethodGateway: TransactionMethodGateway) {
-    return new FindTransactionMethodByIdUsecase(transactionMethodGateway);
+  public static create(
+    transactionMethodGateway: TransactionMethodGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindTransactionMethodByIdUsecase(
+      transactionMethodGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-  }: FindTransactionMethodByIdInputDto): Promise<FindTransactionMethodByIdOutputDto> {
+  async execute(
+    { id }: FindTransactionMethodByIdInputDto,
+    authenticatedUsername?: string,
+  ): Promise<FindTransactionMethodByIdOutputDto> {
     let transactionMethod: TransactionMethod;
 
-    transactionMethod = await this.transactionMethodGateway.findById(id);
+    let permission: boolean;
+    [transactionMethod, permission] = await Promise.all([
+      this.transactionMethodGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        TransactionMethod.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!transactionMethod) {
       throw new ResourceNotFoundError(

@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { Usecase } from "../usecases";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
@@ -13,20 +15,40 @@ export type ListBranchOutputDto = {
   }[];
 };
 
-export class ListBranchUsecase implements Usecase<
-  ListBranchInputDto,
-  ListBranchOutputDto
-> {
+export class ListBranchUsecase
+  implements Usecase<ListBranchInputDto, ListBranchOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private branchGateway: BranchGateway) {}
 
-  public static create(branchGateway: BranchGateway) {
-    return new ListBranchUsecase(branchGateway);
+  public static create(
+    branchGateway: BranchGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListBranchUsecase(branchGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute(input: ListBranchInputDto): Promise<ListBranchOutputDto> {
+  async execute(
+    input: ListBranchInputDto,
+    authenticatedUsername?: string,
+  ): Promise<ListBranchOutputDto> {
     let branchs: Branch[];
 
-    branchs = await this.branchGateway.list();
+    let permission: boolean;
+    [branchs, permission] = await Promise.all([
+      this.branchGateway.list(),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Branch.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(branchs);
 

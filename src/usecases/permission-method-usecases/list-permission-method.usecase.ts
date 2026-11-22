@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { PermissionMethodGateway } from "@/domain/entities/access-module/permission-method/permission-method.gateway";
 import { Usecase } from "../usecases";
 import { PermissionMethod } from "@/domain/entities/access-module/permission-method/permission-method";
@@ -8,22 +10,43 @@ export type ListPermissionMethodOutputDTO = {
   permissionMethods: { id: string; method: string }[];
 };
 
-export class ListPermissionMethodUsecase implements Usecase<
-  ListPermissionMethodInputDTO,
-  ListPermissionMethodOutputDTO
-> {
+export class ListPermissionMethodUsecase
+  implements
+    Usecase<ListPermissionMethodInputDTO, ListPermissionMethodOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly permissionMethodGateway: PermissionMethodGateway,
   ) {}
 
-  public static create(permissionMethodGateway: PermissionMethodGateway) {
-    return new ListPermissionMethodUsecase(permissionMethodGateway);
+  public static create(
+    permissionMethodGateway: PermissionMethodGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListPermissionMethodUsecase(permissionMethodGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute(input: void): Promise<ListPermissionMethodOutputDTO> {
+  public async execute(
+    input: void,
+    authenticatedUsername?: string,
+  ): Promise<ListPermissionMethodOutputDTO> {
     let permissionMethods: PermissionMethod[];
 
-    permissionMethods = await this.permissionMethodGateway.list();
+    let permission: boolean;
+    [permissionMethods, permission] = await Promise.all([
+      this.permissionMethodGateway.list(),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        PermissionMethod.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(permissionMethods);
 

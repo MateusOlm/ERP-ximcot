@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { TaxGateway } from "@/domain/entities/product-module/tax/tax.gateway";
 import { Usecase } from "../usecases";
 import { Tax } from "@/domain/entities/product-module/tax/tax";
@@ -23,31 +25,49 @@ export type CreateTaxOutputDto = {
   productForeignId: string;
 };
 
-export class CreateTaxUsecase implements Usecase<
-  CreateTaxInputDto,
-  CreateTaxOutputDto
-> {
+export class CreateTaxUsecase
+  implements Usecase<CreateTaxInputDto, CreateTaxOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly taxGateway: TaxGateway,
     private readonly productGateway: ProductGateway,
   ) {}
 
-  public static create(taxGateway: TaxGateway, productGateway: ProductGateway) {
-    return new CreateTaxUsecase(taxGateway, productGateway);
+  public static create(
+    taxGateway: TaxGateway,
+    productGateway: ProductGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new CreateTaxUsecase(taxGateway, productGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    aliquotaIcms,
-    aliquotaIpi,
-    productOrigin,
-    taxConfiguration,
-    productForeignId,
-    companyForeignId,
-  }: CreateTaxInputDto): Promise<CreateTaxOutputDto> {
-    const [product, existingTax] = await Promise.all([
+  async execute(
+    {
+      aliquotaIcms,
+      aliquotaIpi,
+      productOrigin,
+      taxConfiguration,
+      productForeignId,
+      companyForeignId,
+    }: CreateTaxInputDto,
+    authenticatedUsername?: string,
+  ): Promise<CreateTaxOutputDto> {
+    const [product, existingTax, permission] = await Promise.all([
       this.productGateway.findById(productForeignId, companyForeignId),
       this.taxGateway.findByProductForeignId(productForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Tax.moduleName,
+        "POST",
+      ),
     ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!product) {
       throw new ResourceNotFoundError("Not found a product with submitted id");

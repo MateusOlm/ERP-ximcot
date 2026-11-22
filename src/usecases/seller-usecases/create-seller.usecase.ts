@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Seller } from "@/domain/entities/order-module/seller/seller";
 import { SellerGateway } from "@/domain/entities/order-module/seller/seller.gateway";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
@@ -19,23 +21,37 @@ export type CreateSellerOutputDto = {
   isEnable: boolean;
 };
 
-export class CreateSellerUsecase implements Usecase<
-  CreateSellerInputDto,
-  CreateSellerOutputDto
-> {
+export class CreateSellerUsecase
+  implements Usecase<CreateSellerInputDto, CreateSellerOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private readonly sellerGateway: SellerGateway) {}
 
-  public static create(sellerGateway: SellerGateway) {
-    return new CreateSellerUsecase(sellerGateway);
+  public static create(
+    sellerGateway: SellerGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new CreateSellerUsecase(sellerGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    name,
-    document,
-    email,
-    telephone,
-  }: CreateSellerInputDto): Promise<CreateSellerOutputDto> {
-    const existSeller = await this.sellerGateway.findByDocument(document);
+  public async execute(
+    { name, document, email, telephone }: CreateSellerInputDto,
+    authenticatedUsername?: string,
+  ): Promise<CreateSellerOutputDto> {
+    const [existSeller, permission] = await Promise.all([
+      this.sellerGateway.findByDocument(document),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Seller.moduleName,
+        "POST",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (existSeller) {
       throw new ResourceAlreadyExistError(

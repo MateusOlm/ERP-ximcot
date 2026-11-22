@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { PermissionMethodGateway } from "@/domain/entities/access-module/permission-method/permission-method.gateway";
 import { Usecase } from "../usecases";
 import { PermissionMethod } from "@/domain/entities/access-module/permission-method/permission-method";
@@ -13,27 +15,45 @@ export type UpdatePermissionMethodOutputDTO = {
   method: string;
 };
 
-export class UpdatePermissionMethodUsecase implements Usecase<
-  UpdatePermissionMethodInputDTO,
-  UpdatePermissionMethodOutputDTO
-> {
+export class UpdatePermissionMethodUsecase
+  implements
+    Usecase<UpdatePermissionMethodInputDTO, UpdatePermissionMethodOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly permissionMethodGateway: PermissionMethodGateway,
   ) {}
 
-  public static create(permissionMethodGateway: PermissionMethodGateway) {
-    return new UpdatePermissionMethodUsecase(permissionMethodGateway);
+  public static create(
+    permissionMethodGateway: PermissionMethodGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new UpdatePermissionMethodUsecase(permissionMethodGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    id,
-    method,
-  }: UpdatePermissionMethodInputDTO): Promise<UpdatePermissionMethodOutputDTO> {
+  public async execute(
+    { id, method }: UpdatePermissionMethodInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<UpdatePermissionMethodOutputDTO> {
+    const [existPermissionMethod, permission] = await Promise.all([
+      this.permissionMethodGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        PermissionMethod.moduleName,
+        "PUT",
+      ),
+    ]);
 
-    const existPermissionMethod = await this.permissionMethodGateway.findById(id);
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existPermissionMethod) {
-      throw new ResourceNotFoundError("Not found a permission method with submitted id");
+      throw new ResourceNotFoundError(
+        "Not found a permission method with submitted id",
+      );
     }
 
     const updatedPermissionMethod = PermissionMethod.create(id, method);

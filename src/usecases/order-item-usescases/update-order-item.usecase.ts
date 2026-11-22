@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
 import { OrderItemsGateway } from "@/domain/entities/order-module/order-item/order-item.gateway";
 import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
@@ -53,10 +55,10 @@ export type UpdateOrderItemOutputDTO = {
   };
 };
 
-export class UpdateOrderItemUsecase implements Usecase<
-  UpdateOrderItemInputDTO,
-  UpdateOrderItemOutputDTO
-> {
+export class UpdateOrderItemUsecase
+  implements Usecase<UpdateOrderItemInputDTO, UpdateOrderItemOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly orderItemGateway: OrderItemsGateway,
     private readonly productGateway: ProductGateway,
@@ -67,26 +69,42 @@ export class UpdateOrderItemUsecase implements Usecase<
     orderItemGateway: OrderItemsGateway,
     productGateway: ProductGateway,
     orderGateway: OrderGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new UpdateOrderItemUsecase(
+    const usecase = new UpdateOrderItemUsecase(
       orderItemGateway,
       productGateway,
       orderGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
-  public async execute({
-    id,
-    orderForeignId,
-    sellingPrice,
-    discount,
-    quantity,
-    productCode,
-    branchForeignId,
-  }: UpdateOrderItemInputDTO): Promise<UpdateOrderItemOutputDTO> {
-    const [existOrderItem, order] = await Promise.all([
+  public async execute(
+    {
+      id,
+      orderForeignId,
+      sellingPrice,
+      discount,
+      quantity,
+      productCode,
+      branchForeignId,
+    }: UpdateOrderItemInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<UpdateOrderItemOutputDTO> {
+    const [existOrderItem, order, permission] = await Promise.all([
       this.orderItemGateway.findById(id),
       this.orderGateway.findById(orderForeignId, branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        OrderItem.moduleName,
+        "PUT",
+      ),
     ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existOrderItem || !order) {
       throw new ResourceNotFoundError(

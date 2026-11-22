@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { PaymentMethod } from "@/domain/entities/cashier-module/payment-method/payment-method";
 import { PaymentMethodGateway } from "@/domain/entities/cashier-module/payment-method/payment-method.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -13,31 +15,47 @@ export type UpdatePaymentMethodOutputDTO = {
   method: string;
 };
 
-export class CreatePaymentMethodUsecase implements Usecase<
-  UpdatePaymentMethodInputDTO,
-  UpdatePaymentMethodOutputDTO
-> {
-  private constructor(private readonly paymentMethodGateway: PaymentMethodGateway) {}
+export class CreatePaymentMethodUsecase
+  implements Usecase<UpdatePaymentMethodInputDTO, UpdatePaymentMethodOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
+  private constructor(
+    private readonly paymentMethodGateway: PaymentMethodGateway,
+  ) {}
 
-  public static create(paymentMethodGateway: PaymentMethodGateway) {
-    return new CreatePaymentMethodUsecase(paymentMethodGateway);
+  public static create(
+    paymentMethodGateway: PaymentMethodGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new CreatePaymentMethodUsecase(paymentMethodGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    id,
-    method
-  }: UpdatePaymentMethodInputDTO): Promise<UpdatePaymentMethodOutputDTO> {
+  public async execute(
+    { id, method }: UpdatePaymentMethodInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<UpdatePaymentMethodOutputDTO> {
+    const [existPaymentMethod, permission] = await Promise.all([
+      this.paymentMethodGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        PaymentMethod.moduleName,
+        "PUT",
+      ),
+    ]);
 
-    const existPaymentMethod = await this.paymentMethodGateway.findById(id);
-
-    if (!existPaymentMethod) {
-      throw new ResourceNotFoundError("Not found a payment method with submitted id");
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
     }
 
-    const updatePaymentMethod = PaymentMethod.create(
-      id,
-      method,
-    );
+    if (!existPaymentMethod) {
+      throw new ResourceNotFoundError(
+        "Not found a payment method with submitted id",
+      );
+    }
+
+    const updatePaymentMethod = PaymentMethod.create(id, method);
 
     await this.paymentMethodGateway.update(updatePaymentMethod);
 
@@ -46,10 +64,12 @@ export class CreatePaymentMethodUsecase implements Usecase<
     return output;
   }
 
-  private presentOutput(paymentMethod: PaymentMethod): UpdatePaymentMethodOutputDTO {
+  private presentOutput(
+    paymentMethod: PaymentMethod,
+  ): UpdatePaymentMethodOutputDTO {
     const output: UpdatePaymentMethodOutputDTO = {
       id: paymentMethod.id,
-      method: paymentMethod.method
+      method: paymentMethod.method,
     };
 
     return output;

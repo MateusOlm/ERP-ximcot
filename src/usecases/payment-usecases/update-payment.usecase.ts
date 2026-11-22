@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 import { BankAccountGateway } from "@/domain/entities/company-module/bank-account/bank-account.gateway";
 import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
@@ -35,10 +37,10 @@ export type UpdatePaymentOutputDTO = {
   }[];
 };
 
-export class UpdatePaymentUsecase implements Usecase<
-  UpdatePaymentInputDTO,
-  UpdatePaymentOutputDTO
-> {
+export class UpdatePaymentUsecase
+  implements Usecase<UpdatePaymentInputDTO, UpdatePaymentOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly paymentGateway: PaymentGateway,
     private readonly bankAccountGateway: BankAccountGateway,
@@ -55,8 +57,10 @@ export class UpdatePaymentUsecase implements Usecase<
     invoiceGateway: InvoiceGateway,
     branchGateway: BranchGateway,
     userGateway: UserGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new UpdatePaymentUsecase(
+    const usecase = new UpdatePaymentUsecase(
       paymentGateway,
       bankAccountGateway,
       cashierSessionGateway,
@@ -64,18 +68,34 @@ export class UpdatePaymentUsecase implements Usecase<
       branchGateway,
       userGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    id,
-    totalValue,
-    bankAccountForeignId,
-    cashierSessionForeignId,
-    invoiceForeignId,
-    branchForeignId,
-    username,
-  }: UpdatePaymentInputDTO): Promise<UpdatePaymentOutputDTO> {
-    const existPayment = await this.paymentGateway.findById(id);
+  public async execute(
+    {
+      id,
+      totalValue,
+      bankAccountForeignId,
+      cashierSessionForeignId,
+      invoiceForeignId,
+      branchForeignId,
+      username,
+    }: UpdatePaymentInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<UpdatePaymentOutputDTO> {
+    const [existPayment, permission] = await Promise.all([
+      this.paymentGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Payment.moduleName,
+        "PUT",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existPayment) {
       throw new ResourceNotFoundError("Not found a payment with submitted id");
@@ -113,7 +133,7 @@ export class UpdatePaymentUsecase implements Usecase<
 
     const updatePayment = Payment.create(
       id,
-        totalValue,
+      totalValue,
       cashierSessionForeignId,
       invoiceForeignId,
       [],
@@ -138,7 +158,7 @@ export class UpdatePaymentUsecase implements Usecase<
       paymentItems: payment.paymentItems.map((paymentItem) => {
         return {
           id: paymentItem.id,
-        paymentMethodForeignId: paymentItem.paymentMethod.id,
+          paymentMethodForeignId: paymentItem.paymentMethod.id,
           paymentDate: paymentItem.paymentDate,
           installmentPrice: paymentItem.installmentPrice,
           isPaid: paymentItem.isPaid,

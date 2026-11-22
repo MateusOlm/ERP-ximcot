@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
 import { Usecase } from "../usecases";
 import { Invoice } from "@/domain/entities/invoice-module/invoice/invoice";
@@ -128,22 +130,40 @@ export type FindInvoiceByIdOutputDto = {
   } | null;
 };
 
-export class FindInvoiceByIdUsecase implements Usecase<
-  FindInvoiceByIdInputDto,
-  FindInvoiceByIdOutputDto
-> {
+export class FindInvoiceByIdUsecase
+  implements Usecase<FindInvoiceByIdInputDto, FindInvoiceByIdOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private invoiceGateway: InvoiceGateway) {}
 
-  public static create(invoiceGateway: InvoiceGateway) {
-    return new FindInvoiceByIdUsecase(invoiceGateway);
+  public static create(
+    invoiceGateway: InvoiceGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindInvoiceByIdUsecase(invoiceGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-  }: FindInvoiceByIdInputDto): Promise<FindInvoiceByIdOutputDto> {
+  async execute(
+    { id }: FindInvoiceByIdInputDto,
+    authenticatedUsername?: string,
+  ): Promise<FindInvoiceByIdOutputDto> {
     let invoice: Invoice;
 
-    invoice = await this.invoiceGateway.findById(id);
+    let permission: boolean;
+    [invoice, permission] = await Promise.all([
+      this.invoiceGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Invoice.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!invoice) {
       throw new ResourceNotFoundError("Not found a invoice with submitted id");

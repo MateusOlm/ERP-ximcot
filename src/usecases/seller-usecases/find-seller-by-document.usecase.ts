@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { SellerGateway } from "@/domain/entities/order-module/seller/seller.gateway";
 import { Usecase } from "../usecases";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -16,22 +18,41 @@ export type FindSellerByDocumentOutputDTO = {
   isEnable: boolean;
 };
 
-export class FindSellerByDocumentUsecase implements Usecase<
-  FindSellerByDocumentInputDTO,
-  FindSellerByDocumentOutputDTO
-> {
+export class FindSellerByDocumentUsecase
+  implements
+    Usecase<FindSellerByDocumentInputDTO, FindSellerByDocumentOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private readonly sellerGateway: SellerGateway) {}
 
-  public static create(sellerGateway: SellerGateway) {
-    return new FindSellerByDocumentUsecase(sellerGateway);
+  public static create(
+    sellerGateway: SellerGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindSellerByDocumentUsecase(sellerGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    document,
-  }: FindSellerByDocumentInputDTO): Promise<FindSellerByDocumentOutputDTO> {
+  public async execute(
+    { document }: FindSellerByDocumentInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<FindSellerByDocumentOutputDTO> {
     let seller: Seller;
 
-    seller = await this.sellerGateway.findByDocument(document);
+    let permission: boolean;
+    [seller, permission] = await Promise.all([
+      this.sellerGateway.findByDocument(document),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Seller.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!seller) {
       throw new ResourceNotFoundError(

@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { BankAccountGateway } from "@/domain/entities/company-module/bank-account/bank-account.gateway";
 import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
@@ -34,10 +36,10 @@ export type CreatePaymentOutputDTO = {
   }[];
 };
 
-export class CreatePaymentUsecase implements Usecase<
-  CreatePaymentInputDTO,
-  CreatePaymentOutputDTO
-> {
+export class CreatePaymentUsecase
+  implements Usecase<CreatePaymentInputDTO, CreatePaymentOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly paymentGateway: PaymentGateway,
     private readonly bankAccountGateway: BankAccountGateway,
@@ -54,8 +56,10 @@ export class CreatePaymentUsecase implements Usecase<
     invoiceGateway: InvoiceGateway,
     branchGateway: BranchGateway,
     userGateway: UserGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new CreatePaymentUsecase(
+    const usecase = new CreatePaymentUsecase(
       paymentGateway,
       bankAccountGateway,
       cashierSessionGateway,
@@ -63,21 +67,35 @@ export class CreatePaymentUsecase implements Usecase<
       branchGateway,
       userGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    totalValue,
-    bankAccountForeignId,
-    cashierSessionForeignId,
-    invoiceForeignId,
-    branchForeignId,
-    username,
-  }: CreatePaymentInputDTO): Promise<CreatePaymentOutputDTO> {
-    const [bankAccount, invoice, branch] = await Promise.all([
+  public async execute(
+    {
+      totalValue,
+      bankAccountForeignId,
+      cashierSessionForeignId,
+      invoiceForeignId,
+      branchForeignId,
+      username,
+    }: CreatePaymentInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<CreatePaymentOutputDTO> {
+    const [bankAccount, invoice, branch, permission] = await Promise.all([
       this.bankAccountGateway.findById(bankAccountForeignId, branchForeignId),
       this.invoiceGateway.findById(invoiceForeignId),
       this.branchGateway.findById(branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Payment.moduleName,
+        "POST",
+      ),
     ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!bankAccount || !invoice || !branch) {
       throw new ResourceNotFoundError(
@@ -90,16 +108,22 @@ export class CreatePaymentUsecase implements Usecase<
     if (!user) throw new ResourceNotFoundError("User not found");
 
     if (cashierSessionForeignId) {
-      cashierSession = await this.cashierSessionGateway.findById(cashierSessionForeignId, branchForeignId, user.id);
+      cashierSession = await this.cashierSessionGateway.findById(
+        cashierSessionForeignId,
+        branchForeignId,
+        user.id,
+      );
 
       if (!cashierSession) {
-        throw new ResourceNotFoundError("Not found a cashier session with submitted id");
+        throw new ResourceNotFoundError(
+          "Not found a cashier session with submitted id",
+        );
       }
     }
 
     const newPayment = Payment.create(
       undefined,
-        totalValue,
+      totalValue,
       cashierSessionForeignId,
       invoiceForeignId,
       [],
@@ -124,7 +148,7 @@ export class CreatePaymentUsecase implements Usecase<
       paymentItems: payment.paymentItems.map((paymentItem) => {
         return {
           id: paymentItem.id,
-        paymentMethodForeignId: paymentItem.paymentMethod.id,
+          paymentMethodForeignId: paymentItem.paymentMethod.id,
           paymentDate: paymentItem.paymentDate,
           installmentPrice: paymentItem.installmentPrice,
           isPaid: paymentItem.isPaid,

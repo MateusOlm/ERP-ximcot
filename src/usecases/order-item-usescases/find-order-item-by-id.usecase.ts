@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
 import { OrderItemsGateway } from "@/domain/entities/order-module/order-item/order-item.gateway";
 import { ProductGateway } from "@/domain/entities/product-module/product/product.gateway";
@@ -46,10 +48,10 @@ export type FindOrderItemByIdOutputDTO = {
   };
 };
 
-export class FindOrderItemByIdUsecase implements Usecase<
-  FindOrderItemByIdInputDTO,
-  FindOrderItemByIdOutputDTO
-> {
+export class FindOrderItemByIdUsecase
+  implements Usecase<FindOrderItemByIdInputDTO, FindOrderItemByIdOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly orderItemGateway: OrderItemsGateway,
     private readonly productGateway: ProductGateway,
@@ -58,16 +60,36 @@ export class FindOrderItemByIdUsecase implements Usecase<
   public static create(
     orderItemGateway: OrderItemsGateway,
     productGateway: ProductGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new FindOrderItemByIdUsecase(orderItemGateway, productGateway);
+    const usecase = new FindOrderItemByIdUsecase(
+      orderItemGateway,
+      productGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    id,
-  }: FindOrderItemByIdInputDTO): Promise<FindOrderItemByIdOutputDTO> {
+  public async execute(
+    { id }: FindOrderItemByIdInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<FindOrderItemByIdOutputDTO> {
     let orderItem: OrderItem;
 
-    orderItem = await this.orderItemGateway.findById(id);
+    let permission: boolean;
+    [orderItem, permission] = await Promise.all([
+      this.orderItemGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        OrderItem.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!orderItem) {
       throw new ResourceNotFoundError(

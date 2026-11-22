@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 import { Usecase } from "../usecases";
 import { User } from "@/domain/entities/access-module/user/user";
@@ -38,10 +40,10 @@ export type CreateUserOutputDto = {
   }[];
 };
 
-export class CreateUserUsecase implements Usecase<
-  CreateUserInputDto,
-  CreateUserOutputDto
-> {
+export class CreateUserUsecase
+  implements Usecase<CreateUserInputDto, CreateUserOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private userGateway: UserGateway,
     private encryptPassword: EncryptPassword,
@@ -50,18 +52,30 @@ export class CreateUserUsecase implements Usecase<
   public static create(
     userGateway: UserGateway,
     encryptPassword: EncryptPassword,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new CreateUserUsecase(userGateway, encryptPassword);
+    const usecase = new CreateUserUsecase(userGateway, encryptPassword);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    username,
-    document,
-    email,
-    telephone,
-    password,
-  }: CreateUserInputDto): Promise<CreateUserOutputDto> {
-    const existUser = await this.userGateway.findByUsername(username);
+  async execute(
+    { username, document, email, telephone, password }: CreateUserInputDto,
+    authenticatedUsername?: string,
+  ): Promise<CreateUserOutputDto> {
+    const [existUser, permission] = await Promise.all([
+      this.userGateway.findByUsername(username),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        User.moduleName,
+        "POST",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (existUser) {
       throw new ResourceAlreadyExistError(

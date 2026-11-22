@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
 import { OrderItemsGateway } from "@/domain/entities/order-module/order-item/order-item.gateway";
 import { Usecase } from "@/usecases/usecases";
@@ -44,20 +46,40 @@ export type ListOrderItemOutputDTO = {
   }[];
 };
 
-export class ListOrderItemUsecase implements Usecase<
-  ListOrderItemInputDTO,
-  ListOrderItemOutputDTO
-> {
+export class ListOrderItemUsecase
+  implements Usecase<ListOrderItemInputDTO, ListOrderItemOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private readonly orderItemGateway: OrderItemsGateway) {}
 
-  public static create(orderItemGateway: OrderItemsGateway) {
-    return new ListOrderItemUsecase(orderItemGateway);
+  public static create(
+    orderItemGateway: OrderItemsGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListOrderItemUsecase(orderItemGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute(): Promise<ListOrderItemOutputDTO> {
+  public async execute(
+    _input: void,
+    authenticatedUsername?: string,
+  ): Promise<ListOrderItemOutputDTO> {
     let orderItems: OrderItem[];
 
-    orderItems = await this.orderItemGateway.list();
+    let permission: boolean;
+    [orderItems, permission] = await Promise.all([
+      this.orderItemGateway.list(),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        OrderItem.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(orderItems);
 

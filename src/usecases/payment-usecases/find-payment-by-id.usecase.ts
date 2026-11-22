@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Payment } from "@/domain/entities/cashier-module/payment/payment";
 import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -20,18 +22,37 @@ export type FindPaymentByIdOutputDTO = {
   }[];
 };
 
-export class FindPaymentByIdUsecase implements Usecase<
-  FindPaymentByIdInputDTO,
-  FindPaymentByIdOutputDTO
-> {
+export class FindPaymentByIdUsecase
+  implements Usecase<FindPaymentByIdInputDTO, FindPaymentByIdOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private readonly paymentGateway: PaymentGateway) {}
 
-  public static create(paymentGateway: PaymentGateway) {
-    return new FindPaymentByIdUsecase(paymentGateway);
+  public static create(
+    paymentGateway: PaymentGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindPaymentByIdUsecase(paymentGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({ id }: FindPaymentByIdInputDTO): Promise<FindPaymentByIdOutputDTO> {
-    const payment = await this.paymentGateway.findById(id);
+  public async execute(
+    { id }: FindPaymentByIdInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<FindPaymentByIdOutputDTO> {
+    const [payment, permission] = await Promise.all([
+      this.paymentGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Payment.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!payment) {
       throw new ResourceNotFoundError("Not found a payment with submitted id");

@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { Usecase } from "../usecases";
 import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
@@ -21,10 +23,11 @@ export type UpdateCashierSessionOutputDto = {
   money: number;
 };
 
-export class UpdateCashierSessionUsecase implements Usecase<
-  UpdateCashierSessionInputDto,
-  UpdateCashierSessionOutputDto
-> {
+export class UpdateCashierSessionUsecase
+  implements
+    Usecase<UpdateCashierSessionInputDto, UpdateCashierSessionOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly cashierSessionGateway: CashierSessionGateway,
     private readonly userGateway: UserGateway,
@@ -35,26 +38,42 @@ export class UpdateCashierSessionUsecase implements Usecase<
     cashierSessionGateway: CashierSessionGateway,
     userGateway: UserGateway,
     branchGateway: BranchGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new UpdateCashierSessionUsecase(
+    const usecase = new UpdateCashierSessionUsecase(
       cashierSessionGateway,
       userGateway,
       branchGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-    openInstant,
-    closeInstant,
-    money,
-    username,
-    branchForeignId,
-  }: UpdateCashierSessionInputDto): Promise<UpdateCashierSessionOutputDto> {
-    const [branch, user] = await Promise.all([
+  async execute(
+    {
+      id,
+      openInstant,
+      closeInstant,
+      money,
+      username,
+      branchForeignId,
+    }: UpdateCashierSessionInputDto,
+    authenticatedUsername?: string,
+  ): Promise<UpdateCashierSessionOutputDto> {
+    const [branch, user, permission] = await Promise.all([
       this.branchGateway.findById(branchForeignId),
       this.userGateway.findByUsername(username),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        CashierSession.moduleName,
+        "PUT",
+      ),
     ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!branch || !user) {
       throw new ResourceNotFoundError(
@@ -65,7 +84,7 @@ export class UpdateCashierSessionUsecase implements Usecase<
     const existSession = await this.cashierSessionGateway.findById(
       id,
       branchForeignId,
-      user.id
+      user.id,
     );
 
     if (!existSession) {

@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { InvoiceItemGateway } from "@/domain/entities/invoice-module/invoice-item/invoice-item.gateway";
 import { Usecase } from "../usecases";
 import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
@@ -49,20 +51,40 @@ export type ListInvoiceItemOutputDto = {
   }[];
 };
 
-export class ListInvoiceItemUsecase implements Usecase<
-  ListInvoiceItemInputDto,
-  ListInvoiceItemOutputDto
-> {
+export class ListInvoiceItemUsecase
+  implements Usecase<ListInvoiceItemInputDto, ListInvoiceItemOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private invoiceItemGateway: InvoiceItemGateway) {}
 
-  public static create(invoiceItemGateway: InvoiceItemGateway) {
-    return new ListInvoiceItemUsecase(invoiceItemGateway);
+  public static create(
+    invoiceItemGateway: InvoiceItemGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListInvoiceItemUsecase(invoiceItemGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute(): Promise<ListInvoiceItemOutputDto> {
+  async execute(
+    _input: void,
+    authenticatedUsername?: string,
+  ): Promise<ListInvoiceItemOutputDto> {
     let invoiceItems: InvoiceItem[];
 
-    invoiceItems = await this.invoiceItemGateway.list();
+    let permission: boolean;
+    [invoiceItems, permission] = await Promise.all([
+      this.invoiceItemGateway.list(),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        InvoiceItem.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(invoiceItems);
 

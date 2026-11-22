@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { ManufactorGateway } from "@/domain/entities/partner-module/partner/manufactor/manufactor.gateway";
 import { ProductTypeGateway } from "@/domain/entities/product-module/product-type/product-type.gateway";
 import { Product } from "@/domain/entities/product-module/product/product";
@@ -50,10 +52,10 @@ export type UpdateProductOutputDto = {
   };
 };
 
-export class UpdateProductUsecase implements Usecase<
-  UpdateProductInputDto,
-  UpdateProductOutputDto
-> {
+export class UpdateProductUsecase
+  implements Usecase<UpdateProductInputDto, UpdateProductOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly productGateway: ProductGateway,
     private readonly manufactorGateway: ManufactorGateway,
@@ -64,32 +66,49 @@ export class UpdateProductUsecase implements Usecase<
     productGateway: ProductGateway,
     manufactorGateway: ManufactorGateway,
     productTypeGateway: ProductTypeGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new UpdateProductUsecase(
+    const usecase = new UpdateProductUsecase(
       productGateway,
       manufactorGateway,
       productTypeGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    id,
-    code,
-    manufactorCode,
-    description,
-    brand,
-    observation,
-    ncm,
-    isEnable,
-    manufactorForeignId,
-    productTypeForeignId,
-    companyForeignId,
-  }: UpdateProductInputDto): Promise<UpdateProductOutputDto> {
-    const [existProduct, manufactor, productType] = await Promise.all([
-      this.productGateway.findByCode(code, companyForeignId),
-      this.manufactorGateway.findById(manufactorForeignId),
-      this.productTypeGateway.findById(productTypeForeignId),
-    ]);
+  public async execute(
+    {
+      id,
+      code,
+      manufactorCode,
+      description,
+      brand,
+      observation,
+      ncm,
+      isEnable,
+      manufactorForeignId,
+      productTypeForeignId,
+      companyForeignId,
+    }: UpdateProductInputDto,
+    authenticatedUsername?: string,
+  ): Promise<UpdateProductOutputDto> {
+    const [existProduct, manufactor, productType, permission] =
+      await Promise.all([
+        this.productGateway.findByCode(code, companyForeignId),
+        this.manufactorGateway.findById(manufactorForeignId),
+        this.productTypeGateway.findById(productTypeForeignId),
+        this.authorizationGateway.canAccessModule(
+          authenticatedUsername ?? "",
+          Product.moduleName,
+          "PUT",
+        ),
+      ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existProduct) {
       throw new ResourceNotFoundError(

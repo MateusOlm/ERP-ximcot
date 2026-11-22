@@ -1,3 +1,4 @@
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { Usecase } from "../usecases";
 import { Permission } from "@/domain/entities/access-module/permission/permission";
@@ -25,10 +26,10 @@ export type CreatePermissionOutputDTO = {
   };
 };
 
-export class CreatePermissionUsecase implements Usecase<
-  CreatePermissionInputDTO,
-  CreatePermissionOutputDTO
-> {
+export class CreatePermissionUsecase
+  implements Usecase<CreatePermissionInputDTO, CreatePermissionOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly permissionGateway: PermissionGateway,
     private readonly moduleGateway: ModuleGateway,
@@ -39,28 +40,51 @@ export class CreatePermissionUsecase implements Usecase<
     permissionGateway: PermissionGateway,
     moduleGateway: ModuleGateway,
     permissionMethodGateway: PermissionMethodGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new CreatePermissionUsecase(permissionGateway, moduleGateway, permissionMethodGateway);
+    const usecase = new CreatePermissionUsecase(
+      permissionGateway,
+      moduleGateway,
+      permissionMethodGateway,
+    );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    userForeignId,
-    moduleForeignId,
-    permissionMethodForeignId,
-    isEnable,
-  }: CreatePermissionInputDTO): Promise<CreatePermissionOutputDTO> {
-    const [existPermission, module, permissionMethod] = await Promise.all([
-      this.permissionGateway.findByForeignIds(
-        userForeignId,
-        moduleForeignId,
-        permissionMethodForeignId,
-      ),
-      this.moduleGateway.findById(moduleForeignId),
-      this.permissionMethodGateway.findById(permissionMethodForeignId),
-    ]);
+  public async execute(
+    {
+      userForeignId,
+      moduleForeignId,
+      permissionMethodForeignId,
+      isEnable,
+    }: CreatePermissionInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<CreatePermissionOutputDTO> {
+    const [existPermission, module, permissionMethod, permission] =
+      await Promise.all([
+        this.permissionGateway.findByForeignIds(
+          userForeignId,
+          moduleForeignId,
+          permissionMethodForeignId,
+        ),
+        this.moduleGateway.findById(moduleForeignId),
+        this.permissionMethodGateway.findById(permissionMethodForeignId),
+        this.authorizationGateway.canAccessModule(
+          authenticatedUsername ?? "",
+          Permission.moduleName,
+          "POST",
+        ),
+      ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (existPermission) {
-      throw new ResourceAlreadyExistError("Already exists a user with the submitted permission");
+      throw new ResourceAlreadyExistError(
+        "Already exists a user with the submitted permission",
+      );
     }
 
     const newPermission = Permission.create(

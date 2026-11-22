@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 import { Usecase } from "../usecases";
 import { User } from "@/domain/entities/access-module/user/user";
@@ -39,10 +41,10 @@ export type UpdateUserOutputDto = {
   }[];
 };
 
-export class UpdateUserUsecase implements Usecase<
-  UpdateUserInputDto,
-  UpdateUserOutputDto
-> {
+export class UpdateUserUsecase
+  implements Usecase<UpdateUserInputDto, UpdateUserOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private userGateway: UserGateway,
     private encryptPassword: EncryptPassword,
@@ -51,19 +53,32 @@ export class UpdateUserUsecase implements Usecase<
   public static create(
     userGateway: UserGateway,
     encryptPassword: EncryptPassword,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new UpdateUserUsecase(userGateway, encryptPassword);
+    const usecase = new UpdateUserUsecase(userGateway, encryptPassword);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-    username,
-    document,
-    email,
-    telephone,
-    password,
-  }: UpdateUserInputDto): Promise<UpdateUserOutputDto> {
-    const existUser = (await this.userGateway.list()).find(user => user.id === id);
+  async execute(
+    { id, username, document, email, telephone, password }: UpdateUserInputDto,
+    authenticatedUsername?: string,
+  ): Promise<UpdateUserOutputDto> {
+    const [permissionAwaitedResult, permission] = await Promise.all([
+      this.userGateway.list(),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        User.moduleName,
+        "PUT",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
+
+    const existUser = permissionAwaitedResult.find((user) => user.id === id);
 
     if (!existUser) {
       throw new ResourceNotFoundError(
@@ -71,7 +86,9 @@ export class UpdateUserUsecase implements Usecase<
       );
     }
 
-    const encryptedPassword = password ? await this.encryptPassword.encrypt(password) : existUser.password;
+    const encryptedPassword = password
+      ? await this.encryptPassword.encrypt(password)
+      : existUser.password;
 
     const updatedUser = User.create(
       id,

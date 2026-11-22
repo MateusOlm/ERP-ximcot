@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Order } from "@/domain/entities/order-module/order/order";
 import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
 import { Usecase } from "@/usecases/usecases";
@@ -10,7 +12,7 @@ export type ListOrderOutputDTO = {
   orders: {
     id: string;
     orderNumber: number;
-  invoiceForeignId: string | null;
+    invoiceForeignId: string | null;
     seller: {
       id: string;
       name: string;
@@ -77,22 +79,40 @@ export type ListOrderOutputDTO = {
   }[];
 };
 
-export class ListOrderUsecase implements Usecase<
-  ListOrderInputDTO,
-  ListOrderOutputDTO
-> {
+export class ListOrderUsecase
+  implements Usecase<ListOrderInputDTO, ListOrderOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private readonly orderGateway: OrderGateway) {}
 
-  public static create(orderGateway: OrderGateway) {
-    return new ListOrderUsecase(orderGateway);
+  public static create(
+    orderGateway: OrderGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListOrderUsecase(orderGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    branchForeignId,
-  }: ListOrderInputDTO): Promise<ListOrderOutputDTO> {
+  public async execute(
+    { branchForeignId }: ListOrderInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<ListOrderOutputDTO> {
     let orders: Order[];
 
-    orders = await this.orderGateway.list(branchForeignId);
+    let permission: boolean;
+    [orders, permission] = await Promise.all([
+      this.orderGateway.list(branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Order.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(orders);
 
@@ -105,7 +125,7 @@ export class ListOrderUsecase implements Usecase<
         return {
           id: order.id,
           orderNumber: order.orderNumber,
-      invoiceForeignId: order.invoiceForeignId,
+          invoiceForeignId: order.invoiceForeignId,
           operation: {
             id: order.operation.id,
             name: order.operation.name,
@@ -134,7 +154,7 @@ export class ListOrderUsecase implements Usecase<
           orderItems: order.orderItems.map((orderItem) => {
             return {
               id: orderItem.id,
-          orderForeignId: orderItem.orderForeignId,
+              orderForeignId: orderItem.orderForeignId,
               sellingPrice: orderItem.sellingPrice,
               discount: orderItem.discount,
               quantity: orderItem.quantity,

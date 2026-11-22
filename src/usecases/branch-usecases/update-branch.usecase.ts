@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { Usecase } from "../usecases";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
@@ -17,29 +19,50 @@ export type UpdateBranchOutputDto = {
   companyForeignId: string;
 };
 
-export class UpdateBranchUsecase implements Usecase<
-  UpdateBranchInputDto,
-  UpdateBranchOutputDto
-> {
+export class UpdateBranchUsecase
+  implements Usecase<UpdateBranchInputDto, UpdateBranchOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private branchGateway: BranchGateway) {}
 
-  public static create(branchGateway: BranchGateway) {
-    return new UpdateBranchUsecase(branchGateway);
+  public static create(
+    branchGateway: BranchGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new UpdateBranchUsecase(branchGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-    name,
-    branchOrder,
-    companyForeignId,
-  }: UpdateBranchInputDto): Promise<UpdateBranchOutputDto> {
-    const existBranch = await this.branchGateway.findById(id);
+  async execute(
+    { id, name, branchOrder, companyForeignId }: UpdateBranchInputDto,
+    authenticatedUsername?: string,
+  ): Promise<UpdateBranchOutputDto> {
+    const [existBranch, permission] = await Promise.all([
+      this.branchGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Branch.moduleName,
+        "PUT",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existBranch) {
-      throw new ResourceNotFoundError("Not found a branch with the submitted id");
+      throw new ResourceNotFoundError(
+        "Not found a branch with the submitted id",
+      );
     }
-    
-    const updatedBranch = Branch.create(id, name, branchOrder, companyForeignId);
+
+    const updatedBranch = Branch.create(
+      id,
+      name,
+      branchOrder,
+      companyForeignId,
+    );
 
     await this.branchGateway.save(updatedBranch);
 

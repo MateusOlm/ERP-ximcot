@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Usecase } from "../usecases";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { PartnerItemGateway } from "@/domain/entities/partner-module/partner-item/partner-item.gateway";
@@ -18,24 +20,42 @@ export type findPartnerItemByIdOutputDto = {
   };
 };
 
-export class findPartnerItemByIdUsecase implements Usecase<
-  findPartnerItemByIdInputDto,
-  findPartnerItemByIdOutputDto
-> {
+export class findPartnerItemByIdUsecase
+  implements Usecase<findPartnerItemByIdInputDto, findPartnerItemByIdOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly partnerItemGateway: PartnerItemGateway,
   ) {}
 
-  public static create(partnerItemGateway: PartnerItemGateway) {
-    return new findPartnerItemByIdUsecase(partnerItemGateway);
+  public static create(
+    partnerItemGateway: PartnerItemGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new findPartnerItemByIdUsecase(partnerItemGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    id,
-  }: findPartnerItemByIdInputDto): Promise<findPartnerItemByIdOutputDto> {
+  async execute(
+    { id }: findPartnerItemByIdInputDto,
+    authenticatedUsername?: string,
+  ): Promise<findPartnerItemByIdOutputDto> {
     let partnerItem: PartnerItem;
 
-    partnerItem = await this.partnerItemGateway.findById(id);
+    let permission: boolean;
+    [partnerItem, permission] = await Promise.all([
+      this.partnerItemGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        PartnerItem.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!partnerItem) {
       throw new ResourceNotFoundError(
@@ -48,15 +68,17 @@ export class findPartnerItemByIdUsecase implements Usecase<
     return output;
   }
 
-  private presentOutput(partnerItem: PartnerItem): findPartnerItemByIdOutputDto {
+  private presentOutput(
+    partnerItem: PartnerItem,
+  ): findPartnerItemByIdOutputDto {
     const output: findPartnerItemByIdOutputDto = {
       id: partnerItem.id,
       partnerForeignId: partnerItem.partnerForeignId,
       isEnable: partnerItem.isEnable,
       partnerType: {
         id: partnerItem.partnerType.id,
-        name: partnerItem.partnerType.name
-      }
+        name: partnerItem.partnerType.name,
+      },
     };
 
     return output;

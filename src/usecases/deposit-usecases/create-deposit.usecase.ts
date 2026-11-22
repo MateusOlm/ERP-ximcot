@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { DepositGateway } from "@/domain/entities/invoice-module/deposit/deposit.gateway";
 import { Usecase } from "../usecases";
 import { Deposit } from "@/domain/entities/invoice-module/deposit/deposit";
@@ -14,10 +16,10 @@ export type CreateDepositOutputDto = {
   name: string;
 };
 
-export class CreateDepositUsecase implements Usecase<
-  CreateDepositInputDto,
-  CreateDepositOutputDto
-> {
+export class CreateDepositUsecase
+  implements Usecase<CreateDepositInputDto, CreateDepositOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly depositGateway: DepositGateway,
     private readonly branchGateway: BranchGateway,
@@ -26,15 +28,30 @@ export class CreateDepositUsecase implements Usecase<
   public static create(
     depositGateway: DepositGateway,
     branchGateway: BranchGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new CreateDepositUsecase(depositGateway, branchGateway);
+    const usecase = new CreateDepositUsecase(depositGateway, branchGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    name,
-    branchForeignId,
-  }: CreateDepositInputDto): Promise<CreateDepositOutputDto> {
-    const branch = await this.branchGateway.findById(branchForeignId);
+  async execute(
+    { name, branchForeignId }: CreateDepositInputDto,
+    authenticatedUsername?: string,
+  ): Promise<CreateDepositOutputDto> {
+    const [branch, permission] = await Promise.all([
+      this.branchGateway.findById(branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Deposit.moduleName,
+        "POST",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!branch) {
       throw new ResourceNotFoundError("Not found a branch with submitted id");

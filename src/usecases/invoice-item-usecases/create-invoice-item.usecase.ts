@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { InvoiceItemGateway } from "@/domain/entities/invoice-module/invoice-item/invoice-item.gateway";
 import { Usecase } from "../usecases";
 import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
@@ -59,10 +61,10 @@ export type CreateInvoiceItemOutputDto = {
   };
 };
 
-export class CreateInvoiceItemUsecase implements Usecase<
-  CreateInvoiceItemInputDto,
-  CreateInvoiceItemOutputDto
-> {
+export class CreateInvoiceItemUsecase
+  implements Usecase<CreateInvoiceItemInputDto, CreateInvoiceItemOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly invoiceItemGateway: InvoiceItemGateway,
     private readonly productGateway: ProductGateway,
@@ -75,25 +77,43 @@ export class CreateInvoiceItemUsecase implements Usecase<
     productGateway: ProductGateway,
     depositGateway: DepositGateway,
     invoiceGateway: InvoiceGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new CreateInvoiceItemUsecase(
+    const usecase = new CreateInvoiceItemUsecase(
       invoiceItemGateway,
       productGateway,
       depositGateway,
       invoiceGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute({
-    invoiceForeignId,
-    quantity,
-    unitPrice,
-    icms,
-    ipi,
-    depositForeignId,
-    productForeignId,
-  }: CreateInvoiceItemInputDto): Promise<CreateInvoiceItemOutputDto> {
-    const existInvoce = await this.invoiceGateway.findById(invoiceForeignId);
+  async execute(
+    {
+      invoiceForeignId,
+      quantity,
+      unitPrice,
+      icms,
+      ipi,
+      depositForeignId,
+      productForeignId,
+    }: CreateInvoiceItemInputDto,
+    authenticatedUsername?: string,
+  ): Promise<CreateInvoiceItemOutputDto> {
+    const [existInvoce, permission] = await Promise.all([
+      this.invoiceGateway.findById(invoiceForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        InvoiceItem.moduleName,
+        "POST",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existInvoce) {
       throw new ResourceNotFoundError(

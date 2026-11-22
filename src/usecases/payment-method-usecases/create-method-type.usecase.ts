@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { PaymentMethod } from "@/domain/entities/cashier-module/payment-method/payment-method";
 import { PaymentMethodGateway } from "@/domain/entities/cashier-module/payment-method/payment-method.gateway";
 import { Usecase } from "@/usecases/usecases";
@@ -11,23 +13,40 @@ export type CreatePaymentMethodOutputDTO = {
   method: string;
 };
 
-export class CreatePaymentTypeUsecase implements Usecase<
-  CreatePaymentMethodInputDTO,
-  CreatePaymentMethodOutputDTO
-> {
-  private constructor(private readonly paymentMethodGateway: PaymentMethodGateway) {}
+export class CreatePaymentTypeUsecase
+  implements Usecase<CreatePaymentMethodInputDTO, CreatePaymentMethodOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
+  private constructor(
+    private readonly paymentMethodGateway: PaymentMethodGateway,
+  ) {}
 
-  public static create(paymentMethodGateway: PaymentMethodGateway) {
-    return new CreatePaymentTypeUsecase(paymentMethodGateway);
+  public static create(
+    paymentMethodGateway: PaymentMethodGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new CreatePaymentTypeUsecase(paymentMethodGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    method
-  }: CreatePaymentMethodInputDTO): Promise<CreatePaymentMethodOutputDTO> {
-    const newPaymentMethod = PaymentMethod.create(
-      undefined,
-      method,
-    );
+  public async execute(
+    { method }: CreatePaymentMethodInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<CreatePaymentMethodOutputDTO> {
+    const newPaymentMethod = PaymentMethod.create(undefined, method);
+
+    const [permission] = await Promise.all([
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        PaymentMethod.moduleName,
+        "POST",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     await this.paymentMethodGateway.save(newPaymentMethod);
 
@@ -36,10 +55,12 @@ export class CreatePaymentTypeUsecase implements Usecase<
     return output;
   }
 
-  private presentOutput(paymentMethod: PaymentMethod): CreatePaymentMethodOutputDTO {
+  private presentOutput(
+    paymentMethod: PaymentMethod,
+  ): CreatePaymentMethodOutputDTO {
     const output: CreatePaymentMethodOutputDTO = {
       id: paymentMethod.id,
-      method: paymentMethod.method
+      method: paymentMethod.method,
     };
 
     return output;

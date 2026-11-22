@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { UserGateway } from "@/domain/entities/access-module/user/user.gateway";
 import { Usecase } from "../usecases";
 import { User } from "@/domain/entities/access-module/user/user";
@@ -32,20 +34,40 @@ export type ListUserOutputDto = {
   }[];
 };
 
-export class ListUserUsecase implements Usecase<
-  ListUserInputDto,
-  ListUserOutputDto
-> {
+export class ListUserUsecase
+  implements Usecase<ListUserInputDto, ListUserOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private userGateway: UserGateway) {}
 
-  public static create(userGateway: UserGateway) {
-    return new ListUserUsecase(userGateway);
+  public static create(
+    userGateway: UserGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListUserUsecase(userGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute(input: ListUserInputDto): Promise<ListUserOutputDto> {
+  async execute(
+    input: ListUserInputDto,
+    authenticatedUsername?: string,
+  ): Promise<ListUserOutputDto> {
     let users: User[];
 
-    users = await this.userGateway.list();
+    let permission: boolean;
+    [users, permission] = await Promise.all([
+      this.userGateway.list(),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        User.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(users);
 

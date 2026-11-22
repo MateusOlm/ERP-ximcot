@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
 import { OrderItemsGateway } from "@/domain/entities/order-module/order-item/order-item.gateway";
 import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
@@ -52,10 +54,10 @@ export type CreateOrderItemOutputDTO = {
   };
 };
 
-export class CreateOrderItemUsecase implements Usecase<
-  CreateOrderItemInputDTO,
-  CreateOrderItemOutputDTO
-> {
+export class CreateOrderItemUsecase
+  implements Usecase<CreateOrderItemInputDTO, CreateOrderItemOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly orderItemGateway: OrderItemsGateway,
     private readonly productGateway: ProductGateway,
@@ -66,26 +68,41 @@ export class CreateOrderItemUsecase implements Usecase<
     orderItemGateway: OrderItemsGateway,
     productGateway: ProductGateway,
     orderGateway: OrderGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new CreateOrderItemUsecase(
+    const usecase = new CreateOrderItemUsecase(
       orderItemGateway,
       productGateway,
       orderGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    orderForeignId,
-    sellingPrice,
-    discount,
-    quantity,
-    productCode,
-    branchForeignId,
-  }: CreateOrderItemInputDTO): Promise<CreateOrderItemOutputDTO> {
-    const order = await this.orderGateway.findById(
+  public async execute(
+    {
       orderForeignId,
+      sellingPrice,
+      discount,
+      quantity,
+      productCode,
       branchForeignId,
-    );
+    }: CreateOrderItemInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<CreateOrderItemOutputDTO> {
+    const [order, permission] = await Promise.all([
+      this.orderGateway.findById(orderForeignId, branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        OrderItem.moduleName,
+        "POST",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!order) {
       throw new ResourceNotFoundError(

@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Payment } from "@/domain/entities/cashier-module/payment/payment";
 import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment.gateway";
 import { ProductType } from "@/domain/entities/product-module/product-type/product-type";
@@ -14,22 +16,42 @@ export type ListProductTypeOutputDTO = {
   }[];
 };
 
-export class ListProductTypeUsecase implements Usecase<
-  ListProductTypeInputDTO,
-  ListProductTypeOutputDTO
-> {
+export class ListProductTypeUsecase
+  implements Usecase<ListProductTypeInputDTO, ListProductTypeOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly productTypeGateway: ProductTypeGateway,
   ) {}
 
-  public static create(productTypeGateway: ProductTypeGateway) {
-    return new ListProductTypeUsecase(productTypeGateway);
+  public static create(
+    productTypeGateway: ProductTypeGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListProductTypeUsecase(productTypeGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute(input: void): Promise<ListProductTypeOutputDTO> {
+  public async execute(
+    input: void,
+    authenticatedUsername?: string,
+  ): Promise<ListProductTypeOutputDTO> {
     let paymentTypes: ProductType[];
 
-    paymentTypes = await this.productTypeGateway.list();
+    let permission: boolean;
+    [paymentTypes, permission] = await Promise.all([
+      this.productTypeGateway.list(),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        ProductType.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(paymentTypes);
 
@@ -42,7 +64,7 @@ export class ListProductTypeUsecase implements Usecase<
         return {
           id: productType.id,
           type: productType.type,
-          isSalable: productType.isSalable
+          isSalable: productType.isSalable,
         };
       }),
     };

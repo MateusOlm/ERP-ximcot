@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { Usecase } from "../usecases";
 import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
@@ -15,24 +17,41 @@ export type ListCashierSessionOutputDto = {
   }[];
 };
 
-export class ListCashierSessionUsecase implements Usecase<
-  ListCashierSessionInputDto,
-  ListCashierSessionOutputDto
-> {
+export class ListCashierSessionUsecase
+  implements Usecase<ListCashierSessionInputDto, ListCashierSessionOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private cashierSessionGateway: CashierSessionGateway) {}
 
-  public static create(cashierSessionGateway: CashierSessionGateway) {
-    return new ListCashierSessionUsecase(cashierSessionGateway);
+  public static create(
+    cashierSessionGateway: CashierSessionGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListCashierSessionUsecase(cashierSessionGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
   async execute(
-    {
-      branchForeignId
-    }: ListCashierSessionInputDto,
+    { branchForeignId }: ListCashierSessionInputDto,
+
+    authenticatedUsername?: string,
   ): Promise<ListCashierSessionOutputDto> {
     let cashierSessions: CashierSession[];
 
-    cashierSessions = await this.cashierSessionGateway.list(branchForeignId);
+    let permission: boolean;
+    [cashierSessions, permission] = await Promise.all([
+      this.cashierSessionGateway.list(branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        CashierSession.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(cashierSessions);
 

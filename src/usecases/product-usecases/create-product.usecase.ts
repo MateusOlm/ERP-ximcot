@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { CompanyGateway } from "@/domain/entities/company-module/company/company.gateway";
 import { ManufactorGateway } from "@/domain/entities/partner-module/partner/manufactor/manufactor.gateway";
 import { ProductTypeGateway } from "@/domain/entities/product-module/product-type/product-type.gateway";
@@ -50,10 +52,10 @@ export type CreateProductOutputDto = {
   };
 };
 
-export class CreateProductUsecase implements Usecase<
-  CreateProductInputDto,
-  CreateProductOutputDto
-> {
+export class CreateProductUsecase
+  implements Usecase<CreateProductInputDto, CreateProductOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly productGateway: ProductGateway,
     private readonly manufactorGateway: ManufactorGateway,
@@ -66,32 +68,49 @@ export class CreateProductUsecase implements Usecase<
     manufactorGateway: ManufactorGateway,
     productTypeGateway: ProductTypeGateway,
     companyGateway: CompanyGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new CreateProductUsecase(
+    const usecase = new CreateProductUsecase(
       productGateway,
       manufactorGateway,
       productTypeGateway,
       companyGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    code,
-    description,
-    manufactorCode,
-    brand,
-    observation,
-    ncm,
-    manufactorForeignId,
-    productTypeForeignId,
-    companyForeignId,
-  }: CreateProductInputDto): Promise<CreateProductOutputDto> {
-    const [existProduct, manufactor, productType, company] = await Promise.all([
-      this.productGateway.findByCode(code, companyForeignId),
-      this.manufactorGateway.findById(manufactorForeignId),
-      this.productTypeGateway.findById(productTypeForeignId),
-      this.companyGateway.findById(companyForeignId),
-    ]);
+  public async execute(
+    {
+      code,
+      description,
+      manufactorCode,
+      brand,
+      observation,
+      ncm,
+      manufactorForeignId,
+      productTypeForeignId,
+      companyForeignId,
+    }: CreateProductInputDto,
+    authenticatedUsername?: string,
+  ): Promise<CreateProductOutputDto> {
+    const [existProduct, manufactor, productType, company, permission] =
+      await Promise.all([
+        this.productGateway.findByCode(code, companyForeignId),
+        this.manufactorGateway.findById(manufactorForeignId),
+        this.productTypeGateway.findById(productTypeForeignId),
+        this.companyGateway.findById(companyForeignId),
+        this.authorizationGateway.canAccessModule(
+          authenticatedUsername ?? "",
+          Product.moduleName,
+          "POST",
+        ),
+      ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!manufactor || !productType || !company) {
       throw new ResourceNotFoundError(

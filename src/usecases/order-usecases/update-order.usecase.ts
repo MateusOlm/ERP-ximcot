@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
 import { OperationGateway } from "@/domain/entities/invoice-module/operation/operation.gateway";
 import { OrderItemsGateway } from "@/domain/entities/order-module/order-item/order-item.gateway";
@@ -86,10 +88,10 @@ export type UpdateOrderOutputDTO = {
   }[];
 };
 
-export class UpdateOrderUsecase implements Usecase<
-  UpdateOrderInputDTO,
-  UpdateOrderOutputDTO
-> {
+export class UpdateOrderUsecase
+  implements Usecase<UpdateOrderInputDTO, UpdateOrderOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly orderGateway: OrderGateway,
     private readonly invoiceGateway: InvoiceGateway,
@@ -106,8 +108,10 @@ export class UpdateOrderUsecase implements Usecase<
     clientGateway: ClientGateway,
     operationGateway: OperationGateway,
     orderItemsGateway: OrderItemsGateway,
+
+    authorizationGateway: PermissionGateway,
   ) {
-    return new UpdateOrderUsecase(
+    const usecase = new UpdateOrderUsecase(
       orderGateway,
       invoiceGateway,
       sellerGateway,
@@ -115,24 +119,38 @@ export class UpdateOrderUsecase implements Usecase<
       operationGateway,
       orderItemsGateway,
     );
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    id,
-    invoiceForeignId,
-    sellerForeignId,
-    clientForeignId,
-    operationForeignId,
-    branchForeignId,
-  }: UpdateOrderInputDTO): Promise<UpdateOrderOutputDTO> {
-    const [existOrder, seller, client, operation, orderItems] =
+  public async execute(
+    {
+      id,
+      invoiceForeignId,
+      sellerForeignId,
+      clientForeignId,
+      operationForeignId,
+      branchForeignId,
+    }: UpdateOrderInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<UpdateOrderOutputDTO> {
+    const [existOrder, seller, client, operation, orderItems, permission] =
       await Promise.all([
         this.orderGateway.findById(id, branchForeignId),
         this.sellerGateway.findById(sellerForeignId),
         this.clientGateway.findById(clientForeignId),
         this.operationGateway.findById(operationForeignId),
         this.orderItemsGateway.listByOrderFk(id),
+        this.authorizationGateway.canAccessModule(
+          authenticatedUsername ?? "",
+          Order.moduleName,
+          "PUT",
+        ),
       ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!existOrder || !seller || !client || !operation) {
       throw new ResourceNotFoundError(

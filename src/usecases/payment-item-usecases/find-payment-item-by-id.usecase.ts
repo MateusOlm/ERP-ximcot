@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import PaymentItem from "@/domain/entities/cashier-module/payment-item/payment-item";
 import { PaymentItemGateway } from "@/domain/entities/cashier-module/payment-item/payment-item.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -19,24 +21,42 @@ export type FindPaymentItemByIdOutputDTO = {
   isPaid: string;
 };
 
-export class FindPaymentItemByIdUsecase implements Usecase<
-  FindPaymentItemByIdInputDTO,
-  FindPaymentItemByIdOutputDTO
-> {
+export class FindPaymentItemByIdUsecase
+  implements Usecase<FindPaymentItemByIdInputDTO, FindPaymentItemByIdOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly paymentItemGateway: PaymentItemGateway,
   ) {}
 
-  public static create(paymentItemGateway: PaymentItemGateway) {
-    return new FindPaymentItemByIdUsecase(paymentItemGateway);
+  public static create(
+    paymentItemGateway: PaymentItemGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindPaymentItemByIdUsecase(paymentItemGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    id,
-  }: FindPaymentItemByIdInputDTO): Promise<FindPaymentItemByIdOutputDTO> {
+  public async execute(
+    { id }: FindPaymentItemByIdInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<FindPaymentItemByIdOutputDTO> {
     let paymentItem: PaymentItem;
 
-    paymentItem = await this.paymentItemGateway.findById(id);
+    let permission: boolean;
+    [paymentItem, permission] = await Promise.all([
+      this.paymentItemGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        PaymentItem.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!paymentItem) {
       throw new ResourceNotFoundError(

@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { ProductType } from "@/domain/entities/product-module/product-type/product-type";
 import { ProductTypeGateway } from "@/domain/entities/product-module/product-type/product-type.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -13,25 +15,47 @@ export type FindProductTypeByIdOutputDTO = {
   isSalable: boolean;
 };
 
-export class FindProductTypeByIdUsecase implements Usecase<
-  FindProductTypeByIdInputDTO,
-  FindProductTypeByIdOutputDTO
-> {
-  private constructor(private readonly productTypeGateway: ProductTypeGateway) {}
+export class FindProductTypeByIdUsecase
+  implements Usecase<FindProductTypeByIdInputDTO, FindProductTypeByIdOutputDTO>
+{
+  private authorizationGateway!: PermissionGateway;
+  private constructor(
+    private readonly productTypeGateway: ProductTypeGateway,
+  ) {}
 
-  public static create(productTypeGateway: ProductTypeGateway) {
-    return new FindProductTypeByIdUsecase(productTypeGateway);
+  public static create(
+    productTypeGateway: ProductTypeGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new FindProductTypeByIdUsecase(productTypeGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  public async execute({
-    id,
-  }: FindProductTypeByIdInputDTO): Promise<FindProductTypeByIdOutputDTO> {
+  public async execute(
+    { id }: FindProductTypeByIdInputDTO,
+    authenticatedUsername?: string,
+  ): Promise<FindProductTypeByIdOutputDTO> {
     let productType: ProductType;
 
-    productType = await this.productTypeGateway.findById(id);
+    let permission: boolean;
+    [productType, permission] = await Promise.all([
+      this.productTypeGateway.findById(id),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        ProductType.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     if (!productType) {
-      throw new ResourceNotFoundError("Not found a product type with submitted id");
+      throw new ResourceNotFoundError(
+        "Not found a product type with submitted id",
+      );
     }
 
     const output = this.presentOutput(productType);
@@ -39,11 +63,13 @@ export class FindProductTypeByIdUsecase implements Usecase<
     return output;
   }
 
-  private presentOutput(productType: ProductType): FindProductTypeByIdOutputDTO {
+  private presentOutput(
+    productType: ProductType,
+  ): FindProductTypeByIdOutputDTO {
     const output: FindProductTypeByIdOutputDTO = {
       id: productType.id,
       type: productType.type,
-      isSalable: productType.isSalable
+      isSalable: productType.isSalable,
     };
 
     return output;

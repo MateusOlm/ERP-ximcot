@@ -1,3 +1,5 @@
+import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { CompanyGateway } from "@/domain/entities/company-module/company/company.gateway";
 import { Usecase } from "../usecases";
 import { Company } from "@/domain/entities/company-module/company/company";
@@ -12,20 +14,40 @@ export type ListCompanyOutputDto = {
   }[];
 };
 
-export class ListCompanyUsecase implements Usecase<
-  ListCompanyInputDto,
-  ListCompanyOutputDto
-> {
+export class ListCompanyUsecase
+  implements Usecase<ListCompanyInputDto, ListCompanyOutputDto>
+{
+  private authorizationGateway!: PermissionGateway;
   private constructor(private companyGateway: CompanyGateway) {}
 
-  public static create(companyGateway: CompanyGateway) {
-    return new ListCompanyUsecase(companyGateway);
+  public static create(
+    companyGateway: CompanyGateway,
+    authorizationGateway: PermissionGateway,
+  ) {
+    const usecase = new ListCompanyUsecase(companyGateway);
+    usecase.authorizationGateway = authorizationGateway;
+    return usecase;
   }
 
-  async execute(input: ListCompanyInputDto): Promise<ListCompanyOutputDto> {
+  async execute(
+    input: ListCompanyInputDto,
+    authenticatedUsername?: string,
+  ): Promise<ListCompanyOutputDto> {
     let companies: Company[];
 
-    companies = await this.companyGateway.list();
+    let permission: boolean;
+    [companies, permission] = await Promise.all([
+      this.companyGateway.list(),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Company.moduleName,
+        "GET",
+      ),
+    ]);
+
+    if (!permission) {
+      throw new PermissionDenied("The user can not access this module");
+    }
 
     const output = this.presentOutput(companies);
 
