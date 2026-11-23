@@ -8,7 +8,7 @@ import PaymentItem from "@/domain/entities/cashier-module/payment-item/payment-i
 import { PaymentMethod } from "@/domain/entities/cashier-module/payment-method/payment-method";
 import { Payment } from "@/domain/entities/cashier-module/payment/payment";
 import { TransactionMethod } from "@/domain/entities/cashier-module/transaction-method/transaction-method";
-import { BankAccount } from "@/domain/entities/company-module/bank-account/bank-account";
+import { BankAccount } from "@/domain/entities/cashier-module/bank-account/bank-account";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Company } from "@/domain/entities/company-module/company/company";
 import { Employment } from "@/domain/entities/company-module/employment/employment";

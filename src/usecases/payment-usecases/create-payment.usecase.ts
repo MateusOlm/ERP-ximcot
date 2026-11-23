@@ -1,6 +1,6 @@
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
-import { BankAccountGateway } from "@/domain/entities/company-module/bank-account/bank-account.gateway";
+import { BankAccountGateway } from "@/domain/entities/cashier-module/bank-account/bank-account.gateway";
 import { BranchGateway } from "@/domain/entities/company-module/branch/branch.gateway";
 import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
 import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";

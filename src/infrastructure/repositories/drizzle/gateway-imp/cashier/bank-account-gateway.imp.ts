@@ -1,5 +1,5 @@
-import { BankAccount } from "@/domain/entities/company-module/bank-account/bank-account";
-import { BankAccountGateway } from "@/domain/entities/company-module/bank-account/bank-account.gateway";
+import { BankAccount } from "@/domain/entities/cashier-module/bank-account/bank-account";
+import { BankAccountGateway } from "@/domain/entities/cashier-module/bank-account/bank-account.gateway";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Company } from "@/domain/entities/company-module/company/company";
 import { eq } from "drizzle-orm";

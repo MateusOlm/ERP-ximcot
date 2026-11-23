@@ -8,7 +8,7 @@ import { PaymentRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/
 import { PaymentItemRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/cashier/payment-item-gateway.imp";
 import { PaymentMethodRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/cashier/payment-method-gateway.imp";
 import { TransactionMethodRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/cashier/transaction-method-gateway.imp";
-import { BankAccountRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/company/bank-account-gateway.imp";
+import { BankAccountRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/cashier/bank-account-gateway.imp";
 import { BranchRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/company/branch-gateway.imp";
 import { CompanyRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/company/company-gateway.imp";
 import { EmploymentRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/company/employment-gateway.imp";

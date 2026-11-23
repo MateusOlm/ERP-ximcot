@@ -1,5 +1,5 @@
 import { cashierModuleName } from "@/domain/entities/cashier-module/module-name";
-import { BankAccount } from "@/domain/entities/company-module/bank-account/bank-account";
+import { BankAccount } from "@/domain/entities/cashier-module/bank-account/bank-account";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import PaymentItem from "@/domain/entities/cashier-module/payment-item/payment-item";
 

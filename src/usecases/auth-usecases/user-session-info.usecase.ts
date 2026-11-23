@@ -58,9 +58,15 @@ export class UserSessionInfoUsecase implements Usecase<
       username: user.username,
       permissions: user.permissions.map((permission) => {
         return {
-          module: permission.module,
+          module: {
+            id: permission.module.id,
+            applicationModule: permission.module.applicationModule,
+          },
           isEnable: permission.isEnable,
-          permissionMethod: permission.permissionMethod,
+          permissionMethod: {
+            id: permission.permissionMethod.id,
+            method: permission.permissionMethod.method,
+          },
         };
       }),
 

@@ -44,10 +44,10 @@ import { CreateTransactionMethodRoute } from "@/infrastructure/api/fastify/route
 import { GetTransactionMethodByIdRoute } from "@/infrastructure/api/fastify/routes/cashier-module/transaction-methods/get-transaction-method-by-id.route";
 import { GetTransactionMethodsRoute } from "@/infrastructure/api/fastify/routes/cashier-module/transaction-methods/get-transaction-methods.route";
 import { UpdateTransactionMethodRoute } from "@/infrastructure/api/fastify/routes/cashier-module/transaction-methods/update-transaction-method.route";
-import { CreateBankAccountRoute } from "@/infrastructure/api/fastify/routes/company-module/bank-accounts/create-bank-account.route";
-import { GetBankAccountByIdRoute } from "@/infrastructure/api/fastify/routes/company-module/bank-accounts/get-bank-account-by-id.route";
-import { GetBankAccountsRoute } from "@/infrastructure/api/fastify/routes/company-module/bank-accounts/get-bank-accounts.route";
-import { UpdateBankAccountRoute } from "@/infrastructure/api/fastify/routes/company-module/bank-accounts/update-bank-account.route";
+import { CreateBankAccountRoute } from "@/infrastructure/api/fastify/routes/cashier-module/bank-accounts/create-bank-account.route";
+import { GetBankAccountByIdRoute } from "@/infrastructure/api/fastify/routes/cashier-module/bank-accounts/get-bank-account-by-id.route";
+import { GetBankAccountsRoute } from "@/infrastructure/api/fastify/routes/cashier-module/bank-accounts/get-bank-accounts.route";
+import { UpdateBankAccountRoute } from "@/infrastructure/api/fastify/routes/cashier-module/bank-accounts/update-bank-account.route";
 import { CreateBranchRoute } from "@/infrastructure/api/fastify/routes/company-module/branches/create-branch.route";
 import { GetBranchByCompanyFkAndBranchOrderRoute } from "@/infrastructure/api/fastify/routes/company-module/branches/get-branch-by-company-fk-and-branch-order.route";
 import { GetBranchByIdRoute } from "@/infrastructure/api/fastify/routes/company-module/branches/get-branch-by-id.route";

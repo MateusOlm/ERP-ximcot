@@ -1,6 +1,7 @@
 import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BankAccount } from "@/domain/entities/company-module/bank-account/bank-account";
+import { BankAccount } from "@/domain/entities/cashier-module/bank-account/bank-account";
+import { cashierModuleName } from "@/domain/entities/cashier-module/module-name";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Company } from "@/domain/entities/company-module/company/company";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -20,6 +21,10 @@ describe("bank account use cases", () => {
   beforeEach(() => {
     database = InMemoryBankAccountDb.create();
     branchGateway = { findById: vi.fn().mockResolvedValue(branch) };
+  });
+
+  it("belongs to the cashier module", () => {
+    expect(BankAccount.moduleName).toBe(cashierModuleName);
   });
 
   it("creates an account for an existing branch", async () => {

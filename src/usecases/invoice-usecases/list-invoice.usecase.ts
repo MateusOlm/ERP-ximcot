@@ -252,9 +252,34 @@ export class ListInvoiceUsecase
             ? {
                 id: invoice.order.id,
                 orderNumber: invoice.order.orderNumber,
-                operation: invoice.order.operation,
-                seller: invoice.order.seller,
-                client: invoice.order.client,
+                operation: {
+                  id: invoice.order.operation.id,
+                  name: invoice.order.operation.name,
+                  isInput: invoice.order.operation.isInput,
+                },
+                seller: {
+                  id: invoice.order.seller.id,
+                  name: invoice.order.seller.name,
+                  telephone: invoice.order.seller.telephone,
+                },
+                client: {
+                  id: invoice.order.client.id,
+                  name: invoice.order.client.name,
+                  companyName: invoice.order.client.companyName,
+                  document: invoice.order.client.document,
+                  email: invoice.order.client.email,
+                  telephone: invoice.order.client.telephone,
+                  cepCode: invoice.order.client.cepCode,
+                  street: invoice.order.client.street,
+                  homeNumber: invoice.order.client.homeNumber,
+                  state: invoice.order.client.state,
+                  city: invoice.order.client.city,
+                  neighborhood: invoice.order.client.neighborhood,
+                  addressComplementInfo:
+                    invoice.order.client.addressComplementInfo,
+                  additionalAddressInfo:
+                    invoice.order.client.additionalAddressInfo,
+                },
               }
             : null,
           payment: invoice.payment
@@ -263,7 +288,14 @@ export class ListInvoiceUsecase
                 totalValue: invoice.payment.totalValue,
                 cashierSessionForeignId:
                   invoice.payment.cashierSessionForeignId,
-                paymentItems: invoice.payment.paymentItems,
+                paymentItems: invoice.payment.paymentItems.map(
+                  (paymentItem) => ({
+                    id: paymentItem.id,
+                    paymentDate: paymentItem.paymentDate,
+                    installmentPrice: paymentItem.installmentPrice,
+                    isPaid: paymentItem.isPaid,
+                  }),
+                ),
               }
             : null,
         };
