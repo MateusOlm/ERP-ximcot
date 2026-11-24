@@ -453,13 +453,11 @@ ON CONFLICT (id) DO UPDATE SET
   "transactionTypeForeignId" = EXCLUDED."transactionTypeForeignId";
 
 INSERT INTO payments (
-  id, instant, "totalValue", "cashierSessionForeignId", "invoiceForeignId",
+  id, "totalValue", "cashierSessionForeignId", "invoiceForeignId",
   "bankAccountForeignId", "branchForeignId"
 )
 SELECT
   md5('erp-seed/payment/' || seed_order.branch_no || '/' || seed_order.sale_no),
-  '2026-11-' || lpad((10 + seed_order.branch_no)::text, 2, '0') ||
-    'T' || lpad((9 + seed_order.sale_no)::text, 2, '0') || ':00:00-03:00',
   round(sum((item.selling_price - item.discount) * item.quantity)::numeric, 2)::real,
   md5('erp-seed/cashier-session/' || seed_order.branch_no),
   md5('erp-seed/invoice/' || seed_order.branch_no || '/' || seed_order.sale_no),
@@ -469,7 +467,6 @@ FROM _seed_orders AS seed_order
 JOIN _seed_order_items AS item ON item.order_id = seed_order.order_id
 GROUP BY seed_order.branch_no, seed_order.sale_no, seed_order.branch_id
 ON CONFLICT (id) DO UPDATE SET
-  instant = EXCLUDED.instant,
   "totalValue" = EXCLUDED."totalValue",
   "cashierSessionForeignId" = EXCLUDED."cashierSessionForeignId",
   "invoiceForeignId" = EXCLUDED."invoiceForeignId",

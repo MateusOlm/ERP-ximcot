@@ -2,7 +2,7 @@ import { orderModuleName } from "@/domain/entities/order-module/module-name";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Operation } from "@/domain/entities/invoice-module/operation/operation";
 import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
-import { Client } from "@/domain/errors/partner-module/partner/client/client";
+import { Client } from "@/domain/entities/partner-module/partner/client/client";
 import { Seller } from "@/domain/entities/order-module/seller/seller";
 
 export type OrderProps = {
