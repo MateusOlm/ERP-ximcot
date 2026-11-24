@@ -1,3 +1,4 @@
+import { CreateInvoiceByOrderUsecase } from "@/usecases/invoice-usecases/create-invoice-by-order.usecase";
 import { BranchTokenUsecase } from "@/usecases/auth-usecases/branch-token.usecase";
 import { UserLoginUsecase } from "@/usecases/auth-usecases/user-login.usecase";
 import { UserSessionInfoUsecase } from "@/usecases/auth-usecases/user-session-info.usecase";
@@ -290,6 +291,14 @@ export function makeUsecases(
       gateways.productGateway,
       gateways.depositGateway,
       gateways.invoiceGateway,
+      gateways.permissionGateway,
+    ),
+    createInvoiceByOrderUsecase: CreateInvoiceByOrderUsecase.create(
+      gateways.invoiceGateway,
+      gateways.partnerGateway,
+      gateways.branchGateway,
+      gateways.orderGateway,
+      gateways.cashierSessionGateway,
       gateways.permissionGateway,
     ),
     createInvoiceUsecase: CreateInvoiceUsecase.create(

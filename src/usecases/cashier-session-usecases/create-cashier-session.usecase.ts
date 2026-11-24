@@ -74,7 +74,7 @@ export class CreateCashierSessionUsecase
 
     const existSession =
       await this.cashierSessionGateway.findLastCashierByUsername(
-        user.id,
+        user.username,
         branchForeignId,
       );
 

@@ -67,7 +67,7 @@ export class FindLastCashierSessionByUserForeignIdUsecase
     }
     if (!user) throw new ResourceNotFoundError("User not found");
     cashierSession = await this.cashierSessionGateway.findLastCashierByUsername(
-      user.id,
+      user.username,
       branchForeignId,
     );
 

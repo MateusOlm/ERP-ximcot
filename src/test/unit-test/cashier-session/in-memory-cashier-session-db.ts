@@ -40,14 +40,14 @@ export class InMemoryCashierSessionDb implements CashierSessionGateway {
   }
 
   async findLastCashierByUsername(
-    userForeignId: string,
+    username: string,
     branchForeignId: string,
   ): Promise<CashierSession> {
     return [...this.items]
       .reverse()
       .find(
         (item) =>
-          item.user.id === userForeignId && item.branch.id === branchForeignId,
+          item.user.username === username && item.branch.id === branchForeignId,
       )!;
   }
 }

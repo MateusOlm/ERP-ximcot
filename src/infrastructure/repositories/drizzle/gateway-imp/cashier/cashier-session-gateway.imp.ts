@@ -57,8 +57,10 @@ export class CashierSessionRepositoryDrizzle implements CashierSessionGateway {
     const query = await this.drizzle.query.cashierSessionsTable.findFirst({ where: { id, branchForeignId, userForeignId }, with: cashierSessionWith });
     return this.presentOutput(query);
   }
-  async findLastCashierByUsername(userForeignId: string, branchForeignId: string): Promise<CashierSession> {
-    const query = await this.drizzle.query.cashierSessionsTable.findMany({ where: { userForeignId, branchForeignId }, with: cashierSessionWith });
+  async findLastCashierByUsername(username: string, branchForeignId: string): Promise<CashierSession> {
+    const user = await this.drizzle.query.usersTable.findFirst({ where: { username } });
+    if (!user) return undefined as never;
+    const query = await this.drizzle.query.cashierSessionsTable.findMany({ where: { userForeignId: user.id, branchForeignId }, with: cashierSessionWith });
     const last = query.sort((left, right) => right.openInstant.localeCompare(left.openInstant))[0];
     return this.presentOutput(last);
   }

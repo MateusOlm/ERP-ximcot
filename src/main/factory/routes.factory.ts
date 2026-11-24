@@ -1,3 +1,4 @@
+import { CreateInvoiceByOrderRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoices/create-invoice-by-order.route";
 import { GetProductByIdRoute } from "@/infrastructure/api/fastify/routes/product-module/products/get-product-by-id.route";
 import { GetUserByIdRoute } from "@/infrastructure/api/fastify/routes/access-module/users/get-user-by-id.route";
 import { CreateModuleRoute } from "@/infrastructure/api/fastify/routes/access-module/modules/create-module.route";
@@ -198,6 +199,7 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
       GetInvoiceItemByIdRoute.create(usecases.findInvoiceItemByIdUsecase),
       GetInvoiceItemsRoute.create(usecases.listInvoiceItemUsecase),
       UpdateInvoiceItemRoute.create(usecases.updateInvoiceItemUsecase),
+      CreateInvoiceByOrderRoute.create(usecases.createInvoiceByOrderUsecase),
       CreateInvoiceRoute.create(usecases.createInvoiceUsecase),
       GetInvoiceByIdRoute.create(usecases.findInvoiceByIdUsecase),
       GetInvoicesRoute.create(usecases.listInvoiceUsecase),

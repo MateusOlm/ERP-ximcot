@@ -5,5 +5,5 @@ export interface CashierSessionGateway {
   update(cashierSession: CashierSession): Promise<CashierSession>;
   list(branchForeignId: string): Promise<CashierSession[]>;
   findById(id: string, branchForeignId: string, userForeignId: string): Promise<CashierSession>;
-  findLastCashierByUsername(userForeignId: string, branchForeignId: string): Promise<CashierSession>;
+  findLastCashierByUsername(username: string, branchForeignId: string): Promise<CashierSession>;
 }
