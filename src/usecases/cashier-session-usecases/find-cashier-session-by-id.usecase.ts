@@ -17,12 +17,34 @@ export type FindCashierSessionByIdOutputDto = {
   openInstant: string;
   closeInstant: string | null;
   money: number;
+
+  payments: {
+    id: string;
+    totalValue: number;
+    invoiceForeignId: string;
+  }[];
+  cashierTransactions: {
+    id: string;
+    instant: string;
+    value: number;
+
+    transactionType: {
+      id: string;
+      name: string;
+      isIncome: boolean;
+      isNegative: boolean;
+    };
+  }[];
+  user: {
+    id: string;
+    username: string;
+  };
 };
 
-export class FindCashierSessionByIdUsecase
-  implements
-    Usecase<FindCashierSessionByIdInputDto, FindCashierSessionByIdOutputDto>
-{
+export class FindCashierSessionByIdUsecase implements Usecase<
+  FindCashierSessionByIdInputDto,
+  FindCashierSessionByIdOutputDto
+> {
   private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly cashierSessionGateway: CashierSessionGateway,
@@ -65,7 +87,6 @@ export class FindCashierSessionByIdUsecase
     cashierSession = await this.cashierSessionGateway.findById(
       id,
       branchForeignId,
-      user.id,
     );
 
     if (!cashierSession) {
@@ -87,6 +108,35 @@ export class FindCashierSessionByIdUsecase
       openInstant: cashierSession.openInstant,
       closeInstant: cashierSession.closeInstant,
       money: cashierSession.money,
+      payments: cashierSession.payments.map((payment) => ({
+        id: payment.id,
+        totalValue: payment.totalValue,
+        invoiceForeignId: payment.invoiceForeignId,
+      })),
+      cashierTransactions: cashierSession.cashierTransaction.map(
+        (cashierTransaction) => {
+          const transactionType = cashierTransaction.transactionType;
+          if (typeof transactionType === "string") {
+            throw new Error("Cashier transaction type was not loaded");
+          }
+
+          return {
+            id: cashierTransaction.id,
+            instant: cashierTransaction.instant,
+            value: cashierTransaction.value,
+            transactionType: {
+              id: transactionType.id,
+              name: transactionType.name,
+              isIncome: transactionType.isIncome,
+              isNegative: transactionType.isNegative,
+            },
+          };
+        },
+      ),
+      user: {
+        id: cashierSession.user.id,
+        username: cashierSession.user.username,
+      },
     };
 
     return output;

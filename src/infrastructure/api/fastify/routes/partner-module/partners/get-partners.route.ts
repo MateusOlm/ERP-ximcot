@@ -1,3 +1,4 @@
+import { listPartnerResponseSchema } from "../../list-response.schemas";
 import { getAuthenticatedUsername } from "../../route";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
@@ -97,10 +98,7 @@ export class GetPartnersRoute implements Route<GetPartnersRouteProps> {
           properties: { message: { type: "string" } },
           required: ["message"],
         },
-        "200": {
-          type: "object",
-          additionalProperties: true,
-        },
+        "200": listPartnerResponseSchema,
       },
     };
   }

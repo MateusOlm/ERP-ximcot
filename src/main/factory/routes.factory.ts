@@ -1,3 +1,8 @@
+import { DeletePaymentItemRoute } from "@/infrastructure/api/fastify/routes/cashier-module/payment-items/delete-payment-item.route";
+import { DeleteOrderItemRoute } from "@/infrastructure/api/fastify/routes/order-module/order-items/delete-order-item.route";
+import { DeleteInvoiceItemRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoice-items/delete-invoice-item.route";
+import { GetOrdersWithoutInvoiceRoute } from "@/infrastructure/api/fastify/routes/order-module/orders/get-orders-without-invoice.route";
+import { GetInvoicesByProductRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoices/get-invoices-by-product.route";
 import { CreateInvoiceByOrderRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoices/create-invoice-by-order.route";
 import { GetProductByIdRoute } from "@/infrastructure/api/fastify/routes/product-module/products/get-product-by-id.route";
 import { GetUserByIdRoute } from "@/infrastructure/api/fastify/routes/access-module/users/get-user-by-id.route";
@@ -172,6 +177,7 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
       GetCashierTransactionsRoute.create(usecases.listCashierTransactionsUsecase),
       UpdateCashierTransactionRoute.create(usecases.updateCashierTransactionUsecase),
       CreatePaymentItemRoute.create(usecases.createPaymentItemUsecase),
+      DeletePaymentItemRoute.create(usecases.deletePaymentItemUsecase),
       GetPaymentItemByIdRoute.create(usecases.findPaymentItemByIdUsecase),
       GetPaymentItemsRoute.create(usecases.listPaymentItemUsecase),
       UpdatePaymentItemRoute.create(usecases.updatePaymentItemUsecase),
@@ -196,12 +202,14 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
       GetDepositsRoute.create(usecases.listDepositUsecase),
       UpdateDepositRoute.create(usecases.updateDepositUsecase),
       CreateInvoiceItemRoute.create(usecases.createInvoiceItemUsecase),
+      DeleteInvoiceItemRoute.create(usecases.deleteInvoiceItemUsecase),
       GetInvoiceItemByIdRoute.create(usecases.findInvoiceItemByIdUsecase),
       GetInvoiceItemsRoute.create(usecases.listInvoiceItemUsecase),
       UpdateInvoiceItemRoute.create(usecases.updateInvoiceItemUsecase),
       CreateInvoiceByOrderRoute.create(usecases.createInvoiceByOrderUsecase),
       CreateInvoiceRoute.create(usecases.createInvoiceUsecase),
       GetInvoiceByIdRoute.create(usecases.findInvoiceByIdUsecase),
+      GetInvoicesByProductRoute.create(usecases.listInvoiceByProductUsecase),
       GetInvoicesRoute.create(usecases.listInvoiceUsecase),
       UpdateInvoiceRoute.create(usecases.updateInvoiceUsecase),
       CreateOperationRoute.create(usecases.createOperationUsecase),
@@ -209,11 +217,13 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
       GetOperationsRoute.create(usecases.listOperationUsecase),
       UpdateOperationRoute.create(usecases.updateOperationUsecase),
       CreateOrderItemRoute.create(usecases.createOrderItemUsecase),
+      DeleteOrderItemRoute.create(usecases.deleteOrderItemUsecase),
       GetOrderItemByIdRoute.create(usecases.findOrderItemByIdUsecase),
       GetOrderItemsRoute.create(usecases.listOrderItemUsecase),
       UpdateOrderItemRoute.create(usecases.updateOrderItemUsecase),
       CreateOrderRoute.create(usecases.createOrderUsecase),
       GetOrderByIdRoute.create(usecases.findOrderByIdUsecase),
+      GetOrdersWithoutInvoiceRoute.create(usecases.listOrderWithoutInvoiceUsecase),
       GetOrdersRoute.create(usecases.listOrderUsecase),
       UpdateOrderRoute.create(usecases.updateOrderUsecase),
       CreateSellerRoute.create(usecases.createSellerUsecase),

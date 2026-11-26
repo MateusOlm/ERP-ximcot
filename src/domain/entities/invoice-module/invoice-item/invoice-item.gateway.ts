@@ -5,4 +5,5 @@ export interface InvoiceItemGateway {
   update(invoiceItem: InvoiceItem): Promise<InvoiceItem>;
   list(): Promise<InvoiceItem[]>;
   findById(id: string): Promise<InvoiceItem>;
+  deleteInvoiceItem(id: string): Promise<boolean>;
 }

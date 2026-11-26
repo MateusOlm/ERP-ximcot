@@ -10,18 +10,7 @@ export type ListPartnerOutputDTO = {
   partners: {
     id: string;
     name: string;
-    companyName: string;
     document: string;
-    email: string | null;
-    telephone: string | null;
-    cepCode: string;
-    street: string;
-    homeNumber: string;
-    state: string;
-    city: string;
-    neighborhood: string;
-    addressComplementInfo: string | null;
-    additionalAddressInfo: string | null;
     isEnable: boolean;
     partnerItems: {
       id: string;
@@ -74,34 +63,21 @@ export class ListPartnerUsecase
 
   private presentOutput(partners: Partner[]): ListPartnerOutputDTO {
     return {
-      partners: partners.map((partner) => {
-        return {
-          id: partner.id,
-          name: partner.name,
-          companyName: partner.companyName,
-          document: partner.document,
-          email: partner.email,
-          telephone: partner.telephone,
-          cepCode: partner.cepCode,
-          street: partner.street,
-          homeNumber: partner.homeNumber,
-          state: partner.state,
-          city: partner.city,
-          neighborhood: partner.neighborhood,
-          addressComplementInfo: partner.addressComplementInfo,
-          additionalAddressInfo: partner.additionalAddressInfo,
-          isEnable: partner.isEnable,
-          partnerItems: partner.partnerItems.map((item) => ({
-            id: item.id,
-            partnerForeignId: partner.id,
-            isEnable: item.isEnable,
-            partnerType: {
-              id: item.partnerType.id,
-              name: item.partnerType.name,
-            },
-          })),
-        };
-      }),
+      partners: partners.map((partner) => ({
+        id: partner.id,
+        name: partner.name,
+        document: partner.document,
+        isEnable: partner.isEnable,
+        partnerItems: partner.partnerItems.map((partnerItem) => ({
+          id: partnerItem.id,
+          partnerForeignId: partner.id,
+          isEnable: partnerItem.isEnable,
+          partnerType: {
+            id: partnerItem.partnerType.id,
+            name: partnerItem.partnerType.name,
+          },
+        })),
+      })),
     };
   }
 }

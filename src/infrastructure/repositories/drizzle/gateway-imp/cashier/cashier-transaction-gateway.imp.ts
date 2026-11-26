@@ -10,12 +10,13 @@ type QueryProps = CashierTransactionQueryProps;
 export class CashierTransactionRepositoryDrizzle implements CashierTransactionGateway {
   private constructor(private readonly drizzle: DrizzleDB) {}
   public static create(drizzle: DrizzleDB) { return new CashierTransactionRepositoryDrizzle(drizzle); }
-  async save(entity: CashierTransaction): Promise<CashierTransaction> {
+  async save(entity: CashierTransaction, cashierSessionForeignId?: string): Promise<CashierTransaction> {
     await this.drizzle.insert(cashierTransactionsTable).values({
       id: entity.id,
       instant: entity.instant,
       value: entity.value,
       transactionTypeForeignId: entity.transactionTypeForeignId,
+      cashierSessionForeignId,
     });
     return entity;
   }

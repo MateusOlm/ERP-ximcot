@@ -1,5 +1,7 @@
+import { DeleteInvoiceItemUsecase } from "@/usecases/invoice-item-usecases/delete-invoice-item.usecase";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { CreateInvoiceItemUsecase } from "@/usecases/invoice-item-usecases/create-invoice-item.usecase";
@@ -134,4 +136,34 @@ describe("invoice item use cases", () => {
     expect(output).toMatchObject({ id: item.id, quantity: 3, unitPrice: 110 });
     expect(database.items[0].quantity).toBe(3);
   });
+
+  it("deletes only the requested item and reports a repeated deletion as missing", async () => {
+    const item = InvoiceItem.create("item-1", "invoice-1", 2, 100, 18, 5, deposit, product);
+    const otherItem = InvoiceItem.create("item-2", "invoice-1", 2, 100, 18, 5, deposit, product);
+    database = InMemoryInvoiceItemDb.create([item, otherItem]);
+    const usecase = DeleteInvoiceItemUsecase.create(database, allowAllPermissionGateway);
+
+    await expect(usecase.execute({ id: item.id }, "qa-user")).resolves.toBeUndefined();
+    expect(await database.findById(item.id)).toBeUndefined();
+    expect(database.items).toEqual([otherItem]);
+    await expect(usecase.execute({ id: item.id }, "qa-user"))
+      .rejects.toBeInstanceOf(ResourceNotFoundError);
+  });
+
+  it("rejects deletion of an unknown item", async () => {
+    await expect(DeleteInvoiceItemUsecase.create(database, allowAllPermissionGateway)
+      .execute({ id: "missing" })).rejects.toBeInstanceOf(ResourceNotFoundError);
+  });
+
+  it("checks DELETE permission before calling the gateway", async () => {
+    const canAccessModule = vi.fn().mockResolvedValue(false);
+    const permissionGateway = { ...allowAllPermissionGateway, canAccessModule };
+    const deletion = vi.spyOn(database, "deleteInvoiceItem");
+
+    await expect(DeleteInvoiceItemUsecase.create(database, permissionGateway)
+      .execute({ id: "item-1" }, "qa-user")).rejects.toBeInstanceOf(PermissionDenied);
+    expect(canAccessModule).toHaveBeenCalledWith("qa-user", InvoiceItem.moduleName, "DELETE");
+    expect(deletion).not.toHaveBeenCalled();
+  });
+
 });

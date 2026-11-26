@@ -1,3 +1,4 @@
+import type { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
 import { CashierTransaction } from "@/domain/entities/cashier-module/cashier-transaction/cashier-transaction";
 import { CashierTransactionGateway } from "@/domain/entities/cashier-module/cashier-transaction/cashier-transaction.gateway";
 
@@ -33,3 +34,7 @@ export class InMemoryCashierTransactionDb implements CashierTransactionGateway {
     )!;
   }
 }
+
+export const openCashierSessionGateway = {
+  findLastCashierByUsername: async () => ({ id: "session-1", closeInstant: null }) as CashierSession,
+};

@@ -1,3 +1,4 @@
+import { ListOrderWithoutInvoiceUsecase } from "@/usecases/order-usecases/list-order-without-invoice.usecase";
 import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
@@ -43,6 +44,53 @@ describe("order use cases", () => {
 
   beforeEach(() => {
     database = InMemoryOrderDb.create();
+  });
+
+  it("lists only uninvoiced orders in the authenticated branch", async () => {
+    database = InMemoryOrderDb.create([
+      Order.create("pending", 1, null, seller, client, operation, [], branch),
+      Order.create(
+        "billed",
+        2,
+        "invoice-1",
+        seller,
+        client,
+        operation,
+        [],
+        branch,
+      ),
+      Order.create(
+        "other",
+        1,
+        null,
+        seller,
+        client,
+        operation,
+        [],
+        otherBranch,
+      ),
+    ]);
+    const output = await ListOrderWithoutInvoiceUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute({ branchForeignId: branch.id }, "qa-user");
+    expect(output.orders).toEqual([
+      {
+        id: "pending",
+        orderNumber: 1,
+        invoiceForeignId: null,
+        seller: { id: seller.id, name: seller.name },
+        client: { id: client.id, name: client.name },
+        operation: { id: operation.id, name: operation.name },
+        orderItems: [],
+      },
+    ]);
+    await expect(
+      ListOrderWithoutInvoiceUsecase.create(database, {
+        ...allowAllPermissionGateway,
+        canAccessModule: async () => false,
+      }).execute({ branchForeignId: branch.id }, "denied"),
+    ).rejects.toBeInstanceOf(PermissionDenied);
   });
 
   it("creates an order with the next branch sequence number", async () => {

@@ -38,6 +38,12 @@ export class InvoiceItemRepositoryDrizzle implements InvoiceItemGateway {
     const query = await this.drizzle.query.invoiceItemsTable.findFirst({ where: { id }, with: invoiceItemWith });
     return this.presentOutput(query);
   }
+  async deleteInvoiceItem(id: string): Promise<boolean> {
+    const deleted = await this.drizzle.delete(invoiceItemsTable)
+      .where(eq(invoiceItemsTable.id, id))
+      .returning({ id: invoiceItemsTable.id });
+    return deleted.length > 0;
+  }
   private presentOutput(query: QueryProps | undefined): InvoiceItem {
     if (!query) return query as never;
     return mapInvoiceItem(query);

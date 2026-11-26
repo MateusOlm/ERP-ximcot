@@ -1,5 +1,7 @@
+import { DeletePaymentItemUsecase } from "@/usecases/payment-item-usecases/delete-payment-item.usecase";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import PaymentItem from "@/domain/entities/cashier-module/payment-item/payment-item";
 import { PaymentMethod } from "@/domain/entities/cashier-module/payment-method/payment-method";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
@@ -103,4 +105,34 @@ describe("payment item use cases", () => {
     });
     expect(database.items[0].installmentPrice).toBe(120);
   });
+
+  it("deletes only the requested item and reports a repeated deletion as missing", async () => {
+    const item = PaymentItem.create("item-1", "payment-1", "2026-09-19", 100, "Y", paymentMethod);
+    const otherItem = PaymentItem.create("item-2", "payment-1", "2026-09-19", 100, "Y", paymentMethod);
+    database = InMemoryPaymentItemDb.create([item, otherItem]);
+    const usecase = DeletePaymentItemUsecase.create(database, allowAllPermissionGateway);
+
+    await expect(usecase.execute({ id: item.id }, "qa-user")).resolves.toBeUndefined();
+    expect(await database.findById(item.id)).toBeUndefined();
+    expect(database.items).toEqual([otherItem]);
+    await expect(usecase.execute({ id: item.id }, "qa-user"))
+      .rejects.toBeInstanceOf(ResourceNotFoundError);
+  });
+
+  it("rejects deletion of an unknown item", async () => {
+    await expect(DeletePaymentItemUsecase.create(database, allowAllPermissionGateway)
+      .execute({ id: "missing" })).rejects.toBeInstanceOf(ResourceNotFoundError);
+  });
+
+  it("checks DELETE permission before calling the gateway", async () => {
+    const canAccessModule = vi.fn().mockResolvedValue(false);
+    const permissionGateway = { ...allowAllPermissionGateway, canAccessModule };
+    const deletion = vi.spyOn(database, "deletePayment");
+
+    await expect(DeletePaymentItemUsecase.create(database, permissionGateway)
+      .execute({ id: "item-1" }, "qa-user")).rejects.toBeInstanceOf(PermissionDenied);
+    expect(canAccessModule).toHaveBeenCalledWith("qa-user", PaymentItem.moduleName, "DELETE");
+    expect(deletion).not.toHaveBeenCalled();
+  });
+
 });

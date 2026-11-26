@@ -32,4 +32,11 @@ export class InMemoryPaymentItemDb implements PaymentItemGateway {
       values.every((value, index) => (item as any)[keys[index]] === value),
     )!;
   }
+
+  async deletePayment(id: string): Promise<boolean> {
+    const index = this.items.findIndex((item) => item.id === id);
+    if (index < 0) return false;
+    this.items.splice(index, 1);
+    return true;
+  }
 }

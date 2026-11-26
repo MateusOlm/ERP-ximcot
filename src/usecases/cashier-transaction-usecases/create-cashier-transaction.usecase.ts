@@ -3,11 +3,14 @@ import { PermissionDenied } from "@/domain/errors/global-errors/permission-denie
 import { CashierTransactionGateway } from "@/domain/entities/cashier-module/cashier-transaction/cashier-transaction.gateway";
 import { Usecase } from "../usecases";
 import { CashierTransaction } from "@/domain/entities/cashier-module/cashier-transaction/cashier-transaction";
+import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
+import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 
 export type CreateCashierTransactionInputDto = {
   instant: string;
   value: number;
   transactionMethodForeignId: string;
+  branchForeignId: string;
 };
 
 export type CreateCashierTransactionOutputDto = {
@@ -24,14 +27,17 @@ export class CreateCashierTransactionUsecase
   private authorizationGateway!: PermissionGateway;
   private constructor(
     private cashierTransactionGateway: CashierTransactionGateway,
+    private cashierSessionGateway: Pick<CashierSessionGateway, "findLastCashierByUsername">,
   ) {}
 
   public static create(
     cashierTransactionGateway: CashierTransactionGateway,
     authorizationGateway: PermissionGateway,
+    cashierSessionGateway: Pick<CashierSessionGateway, "findLastCashierByUsername">,
   ) {
     const usecase = new CreateCashierTransactionUsecase(
       cashierTransactionGateway,
+      cashierSessionGateway,
     );
     usecase.authorizationGateway = authorizationGateway;
     return usecase;
@@ -42,6 +48,7 @@ export class CreateCashierTransactionUsecase
       instant,
       value,
       transactionMethodForeignId,
+      branchForeignId,
     }: CreateCashierTransactionInputDto,
     authenticatedUsername?: string,
   ): Promise<CreateCashierTransactionOutputDto> {
@@ -64,7 +71,14 @@ export class CreateCashierTransactionUsecase
       throw new PermissionDenied("The user can not access this module");
     }
 
-    await this.cashierTransactionGateway.save(newCashierTransaction);
+    const session = await this.cashierSessionGateway.findLastCashierByUsername(
+      authenticatedUsername ?? "",
+      branchForeignId,
+    );
+    if (!session || session.closeInstant) {
+      throw new IllegalOperationError("An open cashier session is required");
+    }
+    await this.cashierTransactionGateway.save(newCashierTransaction, session.id);
 
     const output = this.presentOutput(newCashierTransaction);
 

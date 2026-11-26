@@ -10,6 +10,7 @@ import { CredentialInvalidError } from "@/domain/errors/global-errors/credential
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
+import { findCashierSessionByIdResponseSchema } from "../../list-response.schemas";
 
 type GetCashierSessionByIdRouteProps = {
   Body: { auth: RequestAuth };
@@ -20,9 +21,7 @@ type GetCashierSessionByIdRouteProps = {
   >;
 } & RouteGenericInterface;
 
-export class GetCashierSessionByIdRoute
-  implements Route<GetCashierSessionByIdRouteProps>
-{
+export class GetCashierSessionByIdRoute implements Route<GetCashierSessionByIdRouteProps> {
   private constructor(
     private readonly path: string,
     private readonly method: HttpMethod,
@@ -134,10 +133,7 @@ export class GetCashierSessionByIdRoute
           properties: { message: { type: "string" } },
           required: ["message"],
         },
-        "200": {
-          type: "object",
-          additionalProperties: true,
-        },
+        "200": findCashierSessionByIdResponseSchema,
       },
     };
   }

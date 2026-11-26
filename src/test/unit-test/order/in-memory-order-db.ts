@@ -26,6 +26,10 @@ export class InMemoryOrderDb implements OrderGateway {
     return this.items.filter((item) => item.branch.id === branchForeignId);
   }
 
+  async listOrderWithoutInvoice(branchForeignId: string): Promise<Order[]> {
+    return this.items.filter((item) => item.branch.id === branchForeignId && item.invoiceForeignId === null);
+  }
+
   async findById(id: string, branchForeignId: string): Promise<Order> {
     return this.items.find(
       (item) => item.id === id && item.branch.id === branchForeignId,

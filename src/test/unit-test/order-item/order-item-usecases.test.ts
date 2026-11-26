@@ -1,5 +1,7 @@
+import { DeleteOrderItemUsecase } from "@/usecases/order-item-usescases/delete-order-item.usecase";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { CreateOrderItemUsecase } from "@/usecases/order-item-usescases/create-order-item.usecase";
@@ -116,4 +118,34 @@ describe("order item use cases", () => {
     });
     expect(database.items[0].sellingPrice).toBe(130);
   });
+
+  it("deletes only the requested item and reports a repeated deletion as missing", async () => {
+    const item = OrderItem.create("item-1", "order-1", 120, 10, 2, product);
+    const otherItem = OrderItem.create("item-2", "order-1", 120, 10, 2, product);
+    database = InMemoryOrderItemDb.create([item, otherItem]);
+    const usecase = DeleteOrderItemUsecase.create(database, allowAllPermissionGateway);
+
+    await expect(usecase.execute({ id: item.id }, "qa-user")).resolves.toBeUndefined();
+    expect(await database.findById(item.id)).toBeUndefined();
+    expect(database.items).toEqual([otherItem]);
+    await expect(usecase.execute({ id: item.id }, "qa-user"))
+      .rejects.toBeInstanceOf(ResourceNotFoundError);
+  });
+
+  it("rejects deletion of an unknown item", async () => {
+    await expect(DeleteOrderItemUsecase.create(database, allowAllPermissionGateway)
+      .execute({ id: "missing" })).rejects.toBeInstanceOf(ResourceNotFoundError);
+  });
+
+  it("checks DELETE permission before calling the gateway", async () => {
+    const canAccessModule = vi.fn().mockResolvedValue(false);
+    const permissionGateway = { ...allowAllPermissionGateway, canAccessModule };
+    const deletion = vi.spyOn(database, "deleteOrderItem");
+
+    await expect(DeleteOrderItemUsecase.create(database, permissionGateway)
+      .execute({ id: "item-1" }, "qa-user")).rejects.toBeInstanceOf(PermissionDenied);
+    expect(canAccessModule).toHaveBeenCalledWith("qa-user", OrderItem.moduleName, "DELETE");
+    expect(deletion).not.toHaveBeenCalled();
+  });
+
 });

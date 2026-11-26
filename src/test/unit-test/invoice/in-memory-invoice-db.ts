@@ -22,8 +22,12 @@ export class InMemoryInvoiceDb implements InvoiceGateway {
     return entity;
   }
 
-  async list(filter?: string): Promise<Invoice[]> {
-    return [...this.items];
+  async list(branchForeignId: string): Promise<Invoice[]> {
+    return this.items.filter((item) => item.branch.id === branchForeignId);
+  }
+
+  async listInvoiceByProduct(productForeignId: string, branchForeignId: string): Promise<Invoice[]> {
+    return this.items.filter((item) => item.branch.id === branchForeignId && item.invoiceItems.some((line) => line.product.id === productForeignId));
   }
 
   async findById(...values: string[]): Promise<Invoice> {

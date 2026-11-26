@@ -30,4 +30,11 @@ export class InMemoryOrderItemDb implements OrderItemsGateway {
   async listByOrderFk(id: string): Promise<OrderItem[]> {
     return this.items.filter((item) => item.orderForeignId === id);
   }
+
+  async deleteOrderItem(id: string): Promise<boolean> {
+    const index = this.items.findIndex((item) => item.id === id);
+    if (index < 0) return false;
+    this.items.splice(index, 1);
+    return true;
+  }
 }

@@ -6,4 +6,5 @@ export interface OrderItemsGateway {
   list(): Promise<OrderItem[]>;
   listByOrderFk(id: string): Promise<OrderItem[]>; 
   findById(id: string): Promise<OrderItem>;
+  deleteOrderItem(id: string): Promise<boolean>;
 }

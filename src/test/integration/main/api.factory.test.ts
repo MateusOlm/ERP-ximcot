@@ -1,3 +1,8 @@
+import { PaymentItemRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/cashier/payment-item-gateway.imp";
+import { OrderItemRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/order/order-item-gateway.imp";
+import { InvoiceItemRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/invoice/invoice-item-gateway.imp";
+import { InvoiceRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/invoice/invoice-gateway.imp";
+import { OrderRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/order/order-gateway.imp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { makeApi } from "@/main/factory/api.factory";
@@ -39,9 +44,71 @@ describe("API composition", () => {
     const response = await app.inject({ method: "GET", url: "/docs/json" });
     expect(response.statusCode).toBe(200);
     const operations = Object.values(response.json().paths).flatMap((path) =>
-      Object.keys(path as object),
+      Object.keys(path as object).filter((method) => ["get", "post", "put", "delete"].includes(method)),
     );
-    expect(operations).toHaveLength(118);
+    expect(operations).toHaveLength(124);
+  });
+
+  describe.each([
+    { path: "/invoice-items/item-1", spyDelete: () => vi.spyOn(InvoiceItemRepositoryDrizzle.prototype, "deleteInvoiceItem") },
+    { path: "/order-items/item-1", spyDelete: () => vi.spyOn(OrderItemRepositoryDrizzle.prototype, "deleteOrderItem") },
+    { path: "/payment-items/item-1", spyDelete: () => vi.spyOn(PaymentItemRepositoryDrizzle.prototype, "deletePayment") },
+  ])("DELETE $path", ({ path, spyDelete }) => {
+    it("requires authentication and deletes without a request body", async () => {
+      const deletion = spyDelete().mockResolvedValue(true);
+      expect((await app.inject({ method: "DELETE", url: path })).statusCode).toBe(401);
+      expect(deletion).not.toHaveBeenCalled();
+
+      const response = await app.inject({
+        method: "DELETE", url: path,
+        cookies: { token: app.jwt.sign({ username: "qa-user" }) },
+        headers: { company: app.jwt.sign({ id: "branch-id", company: "company-id" }) },
+      });
+      expect(response.statusCode).toBe(204);
+      expect(response.body).toBe("");
+      expect(deletion).toHaveBeenCalledExactlyOnceWith("item-1");
+      expect(PermissionRepositoryDrizzle.prototype.canAccessModule)
+        .toHaveBeenCalledWith("qa-user", expect.any(String), "DELETE");
+    });
+
+    it("returns 404 when the gateway cannot find the item", async () => {
+      spyDelete().mockResolvedValue(false);
+      const response = await app.inject({
+        method: "DELETE", url: path,
+        cookies: { token: app.jwt.sign({ username: "qa-user" }) },
+        headers: { company: app.jwt.sign({ id: "branch-id", company: "company-id" }) },
+      });
+      expect(response.statusCode).toBe(404);
+    });
+
+    it("returns 403 and does not delete when permission is denied", async () => {
+      vi.mocked(PermissionRepositoryDrizzle.prototype.canAccessModule).mockResolvedValue(false);
+      const deletion = spyDelete();
+      const response = await app.inject({
+        method: "DELETE", url: path,
+        cookies: { token: app.jwt.sign({ username: "qa-user" }) },
+        headers: { company: app.jwt.sign({ id: "branch-id", company: "company-id" }) },
+      });
+      expect(response.statusCode).toBe(403);
+      expect(deletion).not.toHaveBeenCalled();
+    });
+  });
+
+  it("uses the authenticated branch for invoice and uninvoiced order lists", async () => {
+    const invoices = vi.spyOn(InvoiceRepositoryDrizzle.prototype, "list").mockResolvedValue([]);
+    const history = vi.spyOn(InvoiceRepositoryDrizzle.prototype, "listInvoiceByProduct").mockResolvedValue([]);
+    const orders = vi.spyOn(OrderRepositoryDrizzle.prototype, "listOrderWithoutInvoice").mockResolvedValue([]);
+    const cookies = { token: app.jwt.sign({ username: "qa-user" }) };
+    const headers = { company: app.jwt.sign({ id: "branch-id", company: "company-id" }) };
+    for (const url of ["/invoices", "/invoices/product/product-1", "/orders/without-invoice"]) {
+      expect((await app.inject({ method: "GET", url, cookies })).statusCode).toBe(401);
+      const response = await app.inject({ method: "GET", url, cookies, headers });
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual(url.startsWith("/invoices") ? { invoices: [] } : { orders: [] });
+    }
+    expect(invoices).toHaveBeenCalledWith("branch-id");
+    expect(history).toHaveBeenCalledWith("product-1", "branch-id");
+    expect(orders).toHaveBeenCalledWith("branch-id");
   });
 
   it("returns session info for the user from the authenticated token", async () => {

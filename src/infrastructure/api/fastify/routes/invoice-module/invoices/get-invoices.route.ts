@@ -1,14 +1,15 @@
+import { listInvoiceResponseSchema } from "../../list-response.schemas";
 import { getAuthenticatedUsername } from "../../route";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import { ListInvoiceUsecase } from "@/usecases/invoice-usecases/list-invoice.usecase";
 import { CredentialInvalidError } from "@/domain/errors/global-errors/credential-invalid-error";
 import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-operation-error";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
-type GetInvoicesRouteProps = {} & RouteGenericInterface;
+type GetInvoicesRouteProps = { Body: { auth: RequestAuth } } & RouteGenericInterface;
 
 export class GetInvoicesRoute implements Route<GetInvoicesRouteProps> {
   private constructor(
@@ -25,7 +26,7 @@ export class GetInvoicesRoute implements Route<GetInvoicesRouteProps> {
     return async (request, reply) => {
       try {
         const usecaseResponse = await this.usecase.execute(
-          undefined,
+          { branchForeignId: request.body.auth.branchId },
           getAuthenticatedUsername(request.body),
         );
         return reply.status(200).send(usecaseResponse);
@@ -97,10 +98,7 @@ export class GetInvoicesRoute implements Route<GetInvoicesRouteProps> {
           properties: { message: { type: "string" } },
           required: ["message"],
         },
-        "200": {
-          type: "object",
-          additionalProperties: true,
-        },
+        "200": listInvoiceResponseSchema,
       },
     };
   }

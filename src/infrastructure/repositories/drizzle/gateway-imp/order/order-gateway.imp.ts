@@ -47,6 +47,13 @@ export class OrderRepositoryDrizzle implements OrderGateway {
     const query = await this.drizzle.query.ordersTable.findMany({ where: { branchForeignId }, with: orderWith });
     return query.map((item) => this.presentOutput(item));
   }
+  async listOrderWithoutInvoice(branchForeignId: string): Promise<Order[]> {
+    const query = await this.drizzle.query.ordersTable.findMany({
+      where: { branchForeignId, invoice: false },
+      with: orderWith,
+    });
+    return query.map((item) => this.presentOutput(item));
+  }
   async findByOrderNumber(orderNumber: number, branchForeignId: string): Promise<Order> {
     const query = await this.drizzle.query.ordersTable.findFirst({ where: { orderNumber, branchForeignId }, with: orderWith });
     return this.presentOutput(query);

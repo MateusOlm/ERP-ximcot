@@ -1,3 +1,8 @@
+import { DeletePaymentItemUsecase } from "@/usecases/payment-item-usecases/delete-payment-item.usecase";
+import { DeleteOrderItemUsecase } from "@/usecases/order-item-usescases/delete-order-item.usecase";
+import { DeleteInvoiceItemUsecase } from "@/usecases/invoice-item-usecases/delete-invoice-item.usecase";
+import { ListOrderWithoutInvoiceUsecase } from "@/usecases/order-usecases/list-order-without-invoice.usecase";
+import { ListInvoiceByProductUsecase } from "@/usecases/invoice-usecases/list-invoice-by-product.usecase";
 import { CreateInvoiceByOrderUsecase } from "@/usecases/invoice-usecases/create-invoice-by-order.usecase";
 import { BranchTokenUsecase } from "@/usecases/auth-usecases/branch-token.usecase";
 import { UserLoginUsecase } from "@/usecases/auth-usecases/user-login.usecase";
@@ -201,6 +206,7 @@ export function makeUsecases(
     createCashierTransactionUsecase: CreateCashierTransactionUsecase.create(
       gateways.cashierTransactionGateway,
       gateways.permissionGateway,
+      gateways.cashierSessionGateway,
     ),
     findCashierTransactionByIdUsecase: FindCashierTransactionByIdUsecase.create(
       gateways.cashierTransactionGateway,
@@ -271,6 +277,10 @@ export function makeUsecases(
       gateways.branchGateway,
       gateways.permissionGateway,
     ),
+    deleteInvoiceItemUsecase: DeleteInvoiceItemUsecase.create(
+      gateways.invoiceItemGateway,
+      gateways.permissionGateway,
+    ),
     createInvoiceItemUsecase: CreateInvoiceItemUsecase.create(
       gateways.invoiceItemGateway,
       gateways.productGateway,
@@ -314,6 +324,7 @@ export function makeUsecases(
       gateways.invoiceGateway,
       gateways.permissionGateway,
     ),
+    listInvoiceByProductUsecase: ListInvoiceByProductUsecase.create(gateways.invoiceGateway, gateways.permissionGateway),
     listInvoiceUsecase: ListInvoiceUsecase.create(
       gateways.invoiceGateway,
       gateways.permissionGateway,
@@ -359,6 +370,10 @@ export function makeUsecases(
       gateways.operationGateway,
       gateways.permissionGateway,
     ),
+    deleteOrderItemUsecase: DeleteOrderItemUsecase.create(
+      gateways.orderItemsGateway,
+      gateways.permissionGateway,
+    ),
     createOrderItemUsecase: CreateOrderItemUsecase.create(
       gateways.orderItemsGateway,
       gateways.productGateway,
@@ -392,6 +407,7 @@ export function makeUsecases(
       gateways.orderGateway,
       gateways.permissionGateway,
     ),
+    listOrderWithoutInvoiceUsecase: ListOrderWithoutInvoiceUsecase.create(gateways.orderGateway, gateways.permissionGateway),
     listOrderUsecase: ListOrderUsecase.create(
       gateways.orderGateway,
       gateways.permissionGateway,
@@ -460,6 +476,10 @@ export function makeUsecases(
     ),
     updatePartnerUsecase: UpdatePartnerUsecase.create(
       gateways.partnerGateway,
+      gateways.permissionGateway,
+    ),
+    deletePaymentItemUsecase: DeletePaymentItemUsecase.create(
+      gateways.paymentItemGateway,
       gateways.permissionGateway,
     ),
     createPaymentItemUsecase: CreatePaymentItemUsecase.create(

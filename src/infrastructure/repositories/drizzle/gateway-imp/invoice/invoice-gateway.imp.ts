@@ -68,8 +68,18 @@ export class InvoiceRepositoryDrizzle implements InvoiceGateway {
     }).where(eq(invoicesTable.id, entity.id));
     return entity;
   }
-  async list(): Promise<Invoice[]> {
-    const query = await this.drizzle.query.invoicesTable.findMany({ with: invoiceWith });
+  async list(branchForeignId: string): Promise<Invoice[]> {
+    const query = await this.drizzle.query.invoicesTable.findMany({ where: { branchForeignId }, with: invoiceWith });
+    return query.map((item) => this.presentOutput(item));
+  }
+  async listInvoiceByProduct(productForeignId: string, branchForeignId: string): Promise<Invoice[]> {
+    const query = await this.drizzle.query.invoicesTable.findMany({
+      where: { branchForeignId, invoiceItems: { productForeignId } },
+      with: {
+        ...invoiceWith,
+        invoiceItems: { ...invoiceWith.invoiceItems, where: { productForeignId } },
+      },
+    });
     return query.map((item) => this.presentOutput(item));
   }
   async findById(id: string): Promise<Invoice> {

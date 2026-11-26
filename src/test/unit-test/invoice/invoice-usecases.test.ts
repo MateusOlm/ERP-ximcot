@@ -1,3 +1,5 @@
+import { ListInvoiceByProductUsecase } from "@/usecases/invoice-usecases/list-invoice-by-product.usecase";
+import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { allowAllPermissionGateway } from "@/test/helpers/allow-all-permission-gateway";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Branch } from "@/domain/entities/company-module/branch/branch";
@@ -63,6 +65,129 @@ describe("invoice use cases", () => {
 
   beforeEach(() => {
     database = InMemoryInvoiceDb.create();
+  });
+
+  it("returns product movements as single items and isolates the branch", async () => {
+    const product = {
+      id: "product-1",
+      code: "P1",
+      description: "Product",
+      manufactor: partner,
+    };
+    const item = {
+      id: "item-1",
+      invoiceForeignId: "input",
+      quantity: 2,
+      unitPrice: 10,
+      deposit: { id: "deposit-1", name: "Stock" },
+      product,
+    };
+    const other = {
+      ...item,
+      id: "other-item",
+      product: { ...product, id: "product-2" },
+    };
+    const otherBranch = Branch.create("branch-2", "Other", "2", company);
+    database = InMemoryInvoiceDb.create([
+      Invoice.create(
+        "input",
+        1,
+        "CIF",
+        operation,
+        null,
+        partner,
+        branch,
+        transporter,
+        [other, item] as any,
+        null,
+        branch,
+      ),
+      Invoice.create(
+        "output",
+        2,
+        "CIF",
+        { ...operation, isInput: false },
+        null,
+        branch,
+        partner,
+        transporter,
+        [{ ...item, id: "output-item", invoiceForeignId: "output" }] as any,
+        null,
+        branch,
+      ),
+      Invoice.create(
+        "other-branch",
+        1,
+        "CIF",
+        operation,
+        null,
+        partner,
+        otherBranch,
+        transporter,
+        [item] as any,
+        null,
+        otherBranch,
+      ),
+      Invoice.create(
+        "other-product",
+        3,
+        "CIF",
+        operation,
+        null,
+        partner,
+        branch,
+        transporter,
+        [other] as any,
+        null,
+        branch,
+      ),
+    ]);
+    const input = { branchForeignId: branch.id, productForeignId: product.id };
+    const output = await ListInvoiceByProductUsecase.create(
+      database,
+      allowAllPermissionGateway,
+    ).execute(input, "qa-user");
+    expect(output.invoices.map((invoice) => invoice.id)).toEqual([
+      "input",
+      "output",
+    ]);
+    expect(output.invoices.map((invoice) => invoice.operation.isInput)).toEqual(
+      [true, false],
+    );
+    expect(output.invoices[0].invoiceItems).toEqual({
+      ...item,
+      product: {
+        id: product.id,
+        code: product.code,
+        description: product.description,
+        manufactor: { id: partner.id, name: partner.name },
+      },
+    });
+    expect(output.invoices[0].partner).toEqual({
+      id: partner.id,
+      name: partner.name,
+    });
+    expect(output.invoices[0]).not.toHaveProperty("transporter");
+    expect(
+      (
+        await ListInvoiceUsecase.create(
+          database,
+          allowAllPermissionGateway,
+        ).execute(input)
+      ).invoices,
+    ).toHaveLength(3);
+    expect(
+      await ListInvoiceByProductUsecase.create(
+        database,
+        allowAllPermissionGateway,
+      ).execute({ ...input, productForeignId: "missing" }),
+    ).toEqual({ invoices: [] });
+    await expect(
+      ListInvoiceByProductUsecase.create(database, {
+        ...allowAllPermissionGateway,
+        canAccessModule: async () => false,
+      }).execute(input, "denied"),
+    ).rejects.toBeInstanceOf(PermissionDenied);
   });
 
   it("creates an input invoice with valid partner roles", async () => {
@@ -173,7 +298,7 @@ describe("invoice use cases", () => {
     const listed = await ListInvoiceUsecase.create(
       database,
       allowAllPermissionGateway,
-    ).execute();
+    ).execute({ branchForeignId: branch.id });
     expect(listed.invoices).toHaveLength(1);
     expect(listed.invoices[0].id).toBe(invoice.id);
   });

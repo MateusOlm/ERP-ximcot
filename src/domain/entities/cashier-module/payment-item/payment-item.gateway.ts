@@ -5,4 +5,5 @@ export interface PaymentItemGateway {
   update(paymentItem: PaymentItem): Promise<PaymentItem>;
   list(): Promise<PaymentItem[]>;
   findById(id: string): Promise<PaymentItem>;
+  deletePayment(id: string): Promise<boolean>;
 }

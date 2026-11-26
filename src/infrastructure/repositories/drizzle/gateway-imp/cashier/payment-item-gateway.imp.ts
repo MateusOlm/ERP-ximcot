@@ -39,6 +39,12 @@ export class PaymentItemRepositoryDrizzle implements PaymentItemGateway {
     const query = await this.drizzle.query.paymentItemsTable.findFirst({ where: { id }, with: { paymentMethod: true } });
     return this.presentOutput(query);
   }
+  async deletePayment(id: string): Promise<boolean> {
+    const deleted = await this.drizzle.delete(paymentItemsTable)
+      .where(eq(paymentItemsTable.id, id))
+      .returning({ id: paymentItemsTable.id });
+    return deleted.length > 0;
+  }
   private presentOutput(query: QueryProps | undefined): PaymentItem {
     if (!query) return query as never;
     return mapPaymentItem(query);

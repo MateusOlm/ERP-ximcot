@@ -46,6 +46,12 @@ export class OrderItemRepositoryDrizzle implements OrderItemsGateway {
     const query = await this.drizzle.query.orderItemsTable.findFirst({ where: { id }, with: itemWith });
     return this.presentOutput(query);
   }
+  async deleteOrderItem(id: string): Promise<boolean> {
+    const deleted = await this.drizzle.delete(orderItemsTable)
+      .where(eq(orderItemsTable.id, id))
+      .returning({ id: orderItemsTable.id });
+    return deleted.length > 0;
+  }
   private presentOutput(query: QueryProps | undefined): OrderItem {
     if (!query) return query as never;
     return mapOrderItem(query);

@@ -1,7 +1,7 @@
 import { getAuthenticatedUsername } from "../../route";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
-import { HttpMethod, Route, TypedRouteHandler } from "../../route";
+import { HttpMethod, Route, TypedRouteHandler, RequestAuth } from "../../route";
 import {
   CreateCashierTransactionUsecase,
   CreateCashierTransactionInputDto,
@@ -12,7 +12,7 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 type CreateCashierTransactionRouteProps = {
-  Body: CreateCashierTransactionInputDto;
+  Body: Omit<CreateCashierTransactionInputDto, "branchForeignId"> & { auth: RequestAuth };
 } & RouteGenericInterface;
 
 export class CreateCashierTransactionRoute
@@ -36,7 +36,7 @@ export class CreateCashierTransactionRoute
     return async (request, reply) => {
       try {
         const usecaseResponse = await this.usecase.execute(
-          { ...request.body },
+          { ...request.body, branchForeignId: request.body.auth.branchId },
           getAuthenticatedUsername(request.body),
         );
         return reply.status(201).send(usecaseResponse);

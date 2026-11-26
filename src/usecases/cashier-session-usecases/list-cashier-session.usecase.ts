@@ -14,12 +14,17 @@ export type ListCashierSessionOutputDto = {
     openInstant: string;
     closeInstant: string | null;
     money: number;
+    user: {
+      id: string;
+      username: string;
+    };
   }[];
 };
 
-export class ListCashierSessionUsecase
-  implements Usecase<ListCashierSessionInputDto, ListCashierSessionOutputDto>
-{
+export class ListCashierSessionUsecase implements Usecase<
+  ListCashierSessionInputDto,
+  ListCashierSessionOutputDto
+> {
   private authorizationGateway!: PermissionGateway;
   private constructor(private cashierSessionGateway: CashierSessionGateway) {}
 
@@ -68,6 +73,10 @@ export class ListCashierSessionUsecase
           openInstant: cashierSession.openInstant,
           closeInstant: cashierSession.closeInstant,
           money: cashierSession.money,
+          user: {
+            id: cashierSession.user.id,
+            username: cashierSession.user.username,
+          },
         };
       }),
     };

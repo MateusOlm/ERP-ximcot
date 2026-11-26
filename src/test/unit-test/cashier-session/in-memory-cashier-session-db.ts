@@ -29,13 +29,13 @@ export class InMemoryCashierSessionDb implements CashierSessionGateway {
   async findById(
     id: string,
     branchForeignId: string,
-    userForeignId: string,
+    userForeignId?: string,
   ): Promise<CashierSession> {
     return this.items.find(
       (item) =>
         item.id === id &&
         item.branch.id === branchForeignId &&
-        item.user.id === userForeignId,
+        (userForeignId === undefined || item.user.id === userForeignId),
     )!;
   }
 
