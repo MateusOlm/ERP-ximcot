@@ -1,10 +1,12 @@
+import { validateListQuery } from "@/domain/list-query";
+import { OrderListFilters } from "@/domain/entities/order-module/order/order.gateway";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Order } from "@/domain/entities/order-module/order/order";
 import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
 import { Usecase } from "@/usecases/usecases";
 
-export type ListOrderInputDTO = {
+export type ListOrderInputDTO = OrderListFilters & {
   branchForeignId: string;
 };
 
@@ -40,7 +42,7 @@ export type ListOrderOutputDTO = {
         manufactor: {
           id: string;
           name: string;
-        };
+        } | null;
       };
     }[];
   }[];
@@ -62,14 +64,15 @@ export class ListOrderUsecase
   }
 
   public async execute(
-    { branchForeignId }: ListOrderInputDTO,
+    { branchForeignId, ...filters }: ListOrderInputDTO,
     authenticatedUsername?: string,
   ): Promise<ListOrderOutputDTO> {
+    validateListQuery(filters);
     let orders: Order[];
 
     let permission: boolean;
     [orders, permission] = await Promise.all([
-      this.orderGateway.list(branchForeignId),
+      this.orderGateway.list(branchForeignId, filters),
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         Order.moduleName,
@@ -116,10 +119,10 @@ export class ListOrderUsecase
             id: orderItem.product.id,
             code: orderItem.product.code,
             description: orderItem.product.description,
-            manufactor: {
+            manufactor: orderItem.product.manufactor ? {
               id: orderItem.product.manufactor.id,
               name: orderItem.product.manufactor.name,
-            },
+            } : null,
           },
         })),
       })),

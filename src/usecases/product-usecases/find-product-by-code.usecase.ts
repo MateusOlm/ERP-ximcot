@@ -14,10 +14,10 @@ export type FindProductByCodeOutputDTO = {
   id: string;
   code: string;
   description: string;
-  manufactorCode: string;
+  manufactorCode: string | null;
   brand: string | null;
   observation: string | null;
-  ncm: string;
+  ncm: string | null;
   isEnable: boolean;
 
   manufactor: {
@@ -26,7 +26,7 @@ export type FindProductByCodeOutputDTO = {
     document: string;
     email: string | null;
     telephone: string | null;
-  };
+  } | null;
   tax: {
     id: string;
     aliquotaIcms: number;
@@ -97,13 +97,13 @@ export class FindProductByCodeUsecase
       observation: product.observation,
       ncm: product.ncm,
       isEnable: product.isEnable,
-      manufactor: {
+      manufactor: product.manufactor ? {
         id: product.manufactor.id,
         name: product.manufactor.name,
         document: product.manufactor.document,
         email: product.manufactor.email,
         telephone: product.manufactor.telephone,
-      },
+      } : null,
       tax: product.optionalTax
         ? {
             id: product.optionalTax.id,

@@ -22,6 +22,7 @@ export class BranchRepositoryDrizzle implements BranchGateway {
       id: branch.id,
       name: branch.name,
       branchOrder: branch.branchOrder,
+      document: branch.document,
       companyForeignId: branch.companyForeignId,
     });
     return branch;
@@ -33,6 +34,7 @@ export class BranchRepositoryDrizzle implements BranchGateway {
       .set({
         name: branch.name,
         branchOrder: branch.branchOrder,
+        document: branch.document,
         companyForeignId: branch.companyForeignId,
       })
       .where(eq(branchesTable.id, branch.id));
@@ -68,6 +70,6 @@ export class BranchRepositoryDrizzle implements BranchGateway {
   private presentOutput(query: QueryProps | undefined): Branch {
     if (!query || !query.company) return undefined as never;
     const company = Company.create(query.company.id, query.company.name, query.company.root);
-    return Branch.create(query.id, query.name, query.branchOrder, company);
+    return Branch.create(query.id, query.name, query.branchOrder, company, query.document);
   }
 }

@@ -24,6 +24,7 @@ import { GetUsersRoute } from "@/infrastructure/api/fastify/routes/access-module
 import { UpdateUserRoute } from "@/infrastructure/api/fastify/routes/access-module/users/update-user.route";
 import { BranchTokenRoute } from "@/infrastructure/api/fastify/routes/auth-module/branch-token";
 import { SignInRoute } from "@/infrastructure/api/fastify/routes/auth-module/sign-in.route";
+import { LogoutRoute } from "@/infrastructure/api/fastify/routes/auth-module/logout.route";
 import { UserSessionInfoRoute } from "@/infrastructure/api/fastify/routes/auth-module/user-session-info.route";
 import { CreateCashierSessionRoute } from "@/infrastructure/api/fastify/routes/cashier-module/cashier-sessions/create-cashier-session.route";
 import { GetCashierSessionByIdRoute } from "@/infrastructure/api/fastify/routes/cashier-module/cashier-sessions/get-cashier-session-by-id.route";
@@ -130,6 +131,7 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
   return {
     UNAUTHENTICATED: [
       SignInRoute.create(usecases.userLoginUsecase),
+      LogoutRoute.create(),
     ],
     USERAUTHENTICATED: [
       UserSessionInfoRoute.create(usecases.userSessionInfoUsecase),

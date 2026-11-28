@@ -12,7 +12,7 @@ import { UpdateBankAccountUsecase } from "@/usecases/bank-account-usecases/updat
 import { InMemoryBankAccountDb } from "./in-memory-bank-account-db";
 
 describe("bank account use cases", () => {
-  const company = Company.create("company-1", "Ximcot", "123");
+  const company = Company.create("company-1", "Ximcot", "12345678");
   const branch = Branch.create("branch-1", "Main", "1", company);
   const otherBranch = Branch.create("branch-2", "Other", "2", company);
   let database: InMemoryBankAccountDb;

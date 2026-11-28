@@ -40,7 +40,7 @@ export type ListOrderWithoutInvoiceOutputDTO = {
         manufactor: {
           id: string;
           name: string;
-        };
+        } | null;
       };
     }[];
   }[];
@@ -117,10 +117,10 @@ export class ListOrderWithoutInvoiceUsecase
             id: orderItem.product.id,
             code: orderItem.product.code,
             description: orderItem.product.description,
-            manufactor: {
+            manufactor: orderItem.product.manufactor ? {
               id: orderItem.product.manufactor.id,
               name: orderItem.product.manufactor.name,
-            },
+            } : null,
           },
         })),
       })),

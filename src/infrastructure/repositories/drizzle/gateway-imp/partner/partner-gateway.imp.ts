@@ -1,5 +1,6 @@
+import { listPagination, searchPattern } from "../../list-pagination";
 import { Partner } from "@/domain/entities/partner-module/partner/partner";
-import { PartnerGateway } from "@/domain/entities/partner-module/partner/partner.gateway";
+import { PartnerGateway, PartnerListFilters } from "@/domain/entities/partner-module/partner/partner.gateway";
 import { eq } from "drizzle-orm";
 import { DrizzleDB } from "../../drizzle";
 import { partnersTable } from "../../schema/partner.schema";
@@ -25,8 +26,22 @@ export class PartnerRepositoryDrizzle implements PartnerGateway {
     return partner;
   }
 
-  async list(): Promise<Partner[]> {
+  async list(filters: PartnerListFilters = {}): Promise<Partner[]> {
     const query = await this.drizzle.query.partnersTable.findMany({
+      ...listPagination(filters),
+      orderBy: { id: "asc" },
+      where: {
+        ...(filters.isEnable !== undefined ? { isEnable: filters.isEnable } : {}),
+        ...(filters.name ? { name: { ilike: searchPattern(filters.name) } } : {}),
+        ...(filters.document ? { document: { ilike: searchPattern(filters.document) } } : {}),
+        ...(filters.partnerTypeForeignId ? { partnerItems: { partnerTypeForeignId: filters.partnerTypeForeignId } } : {}),
+        ...(filters.search ? { OR: [
+          { name: { ilike: searchPattern(filters.search) } },
+          { companyName: { ilike: searchPattern(filters.search) } },
+          { document: { ilike: searchPattern(filters.search) } },
+          { email: { ilike: searchPattern(filters.search) } },
+        ] } : {}),
+      },
       with: { partnerItems: { with: { partnerType: true } } },
     });
     return query.map((partner) => this.presentOutput(partner));

@@ -10,13 +10,13 @@ import { Partner } from "../../partner-module/partner/partner";
 export type InvoiceProps = {
   id: string;
   invoiceNumber: number;
-  freight_type: string;
+  freight_type: string | null;
 
   operation: Operation;
   order: Order | null;
   emitter: Partner | Branch;
   addressee: Partner | Branch;
-  transporter: Transporter;
+  transporter: Transporter | null;
   invoiceItems: InvoiceItem[];
   payment: Payment | null;
   branch: Branch;
@@ -29,12 +29,12 @@ export class Invoice {
   public static create(
     id: string = crypto.randomUUID().toString(),
     invoiceNumber: number,
-    freight_type: string,
+    freight_type: string | null,
     operation: Operation,
     order: Order | null,
     emitter: Partner | Branch,
     addressee: Partner | Branch,
-    transporter: Transporter,
+    transporter: Transporter | null,
     invoiceItems: InvoiceItem[] = [],
     payment: Payment | null,
     branch: Branch,
@@ -62,7 +62,7 @@ export class Invoice {
     return this.props.invoiceNumber;
   }
 
-  public get freight_type(): string {
+  public get freight_type(): string | null {
     return this.props.freight_type;
   }
 
@@ -88,7 +88,7 @@ export class Invoice {
     ) as Partner;
   }
 
-  public get transporter(): Transporter {
+  public get transporter(): Transporter | null {
     return this.props.transporter;
   }
 

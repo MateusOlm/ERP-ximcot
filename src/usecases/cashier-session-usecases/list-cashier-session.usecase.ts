@@ -1,10 +1,12 @@
+import { validateListQuery } from "@/domain/list-query";
+import { CashierSessionListFilters } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { Usecase } from "../usecases";
 import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
 
-export type ListCashierSessionInputDto = {
+export type ListCashierSessionInputDto = CashierSessionListFilters & {
   branchForeignId: string;
 };
 
@@ -38,15 +40,16 @@ export class ListCashierSessionUsecase implements Usecase<
   }
 
   async execute(
-    { branchForeignId }: ListCashierSessionInputDto,
+    { branchForeignId, ...filters }: ListCashierSessionInputDto,
 
     authenticatedUsername?: string,
   ): Promise<ListCashierSessionOutputDto> {
+    validateListQuery(filters);
     let cashierSessions: CashierSession[];
 
     let permission: boolean;
     [cashierSessions, permission] = await Promise.all([
-      this.cashierSessionGateway.list(branchForeignId),
+      this.cashierSessionGateway.list(branchForeignId, filters),
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         CashierSession.moduleName,

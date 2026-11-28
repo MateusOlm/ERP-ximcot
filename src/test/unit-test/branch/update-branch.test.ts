@@ -13,6 +13,7 @@ describe("update branch usecase test", () => {
     ).execute({
       name: "Matriz",
       branchOrder: "1",
+      document: "11.000.000/0001-00",
       companyForeignId: "company-1",
     });
 
@@ -23,6 +24,7 @@ describe("update branch usecase test", () => {
       id: database.items[0].id,
       name: "Filial",
       branchOrder: "2",
+      document: "11.000.000/0002-00",
       companyForeignId: "company-1",
     });
 

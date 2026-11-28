@@ -82,13 +82,13 @@ export class UpdateUserRoute implements Route<UpdateUserRouteProps> {
             type: "string",
           },
           document: {
-            type: "string",
+            type: "string", nullable: true,
           },
           email: {
-            type: "string",
+            type: "string", nullable: true,
           },
           telephone: {
-            type: "string",
+            type: "string", nullable: true,
           },
           password: {
             type: "string",
@@ -97,9 +97,6 @@ export class UpdateUserRoute implements Route<UpdateUserRouteProps> {
         required: [
           "id",
           "username",
-          "document",
-          "email",
-          "telephone",
           "password",
         ],
       },

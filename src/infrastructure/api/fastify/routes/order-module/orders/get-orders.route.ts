@@ -79,8 +79,16 @@ export class GetOrdersRoute implements Route<GetOrdersRouteProps> {
       querystring: {
         type: "object",
         additionalProperties: false,
-        properties: {},
-        required: [],
+        properties: {
+          search: { type: "string" },
+          page: { type: "integer", minimum: 1 },
+          size: { type: "integer", minimum: 1, maximum: 100 },
+          limit: { type: "integer", minimum: 1, maximum: 100 },
+          orderNumber: { type: "integer" },
+          clientForeignId: { type: "string" },
+          sellerForeignId: { type: "string" },
+          operationForeignId: { type: "string" },
+        },
       },
       response: {
         403: {

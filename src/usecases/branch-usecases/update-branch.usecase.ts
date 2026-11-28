@@ -9,6 +9,7 @@ export type UpdateBranchInputDto = {
   id: string;
   name: string;
   branchOrder: string;
+  document: string;
   companyForeignId: string;
 };
 
@@ -16,6 +17,7 @@ export type UpdateBranchOutputDto = {
   id: string;
   name: string;
   branchOrder: string;
+  document: string | null;
   companyForeignId: string;
 };
 
@@ -35,7 +37,7 @@ export class UpdateBranchUsecase
   }
 
   async execute(
-    { id, name, branchOrder, companyForeignId }: UpdateBranchInputDto,
+    { id, name, branchOrder, document, companyForeignId }: UpdateBranchInputDto,
     authenticatedUsername?: string,
   ): Promise<UpdateBranchOutputDto> {
     const [existBranch, permission] = await Promise.all([
@@ -62,6 +64,7 @@ export class UpdateBranchUsecase
       name,
       branchOrder,
       companyForeignId,
+      document,
     );
 
     await this.branchGateway.save(updatedBranch);
@@ -76,6 +79,7 @@ export class UpdateBranchUsecase
       id: branch.id,
       name: branch.name,
       branchOrder: branch.branchOrder,
+      document: branch.document,
       companyForeignId: branch.companyForeignId,
     };
 

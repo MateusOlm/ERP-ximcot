@@ -12,9 +12,9 @@ export type FindUserByUsernameInputDto = {
 export type FindUserByUsernameOutputDto = {
   id: string;
   username: string;
-  document: string;
-  email: string;
-  telephone: string;
+  document: string | null;
+  email: string | null;
+  telephone: string | null;
   permissions: {
     isEnable: boolean;
     module: {

@@ -9,13 +9,12 @@ export const productsTable = pgTable("products", {
   id: char({ length: 36 }).primaryKey(),
   code: varchar({ length: 51 }).notNull(),
   description: varchar({ length: 150 }).notNull(),
-  manufactorCode: varchar({ length: 80 }).notNull(),
+  manufactorCode: varchar({ length: 80 }),
   brand: varchar({ length: 80 }),
   observation: varchar({ length: 255 }),
-  ncm: char({ length: 8 }).notNull(),
+  ncm: char({ length: 8 }),
   isEnable: boolean().notNull(),
   manufactorForeignId: char({ length: 36 })
-    .notNull()
     .references(() => partnersTable.id),
   productTypeForeignId: char({ length: 36 })
     .notNull()

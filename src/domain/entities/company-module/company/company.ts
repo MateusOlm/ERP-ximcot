@@ -1,4 +1,5 @@
 import { companyModuleName } from "@/domain/entities/company-module/module-name";
+import { cnpjRoot } from "@/domain/entities/field-format";
 export type CompanyProps = {
   id: string;
   name: string;
@@ -14,7 +15,7 @@ export class Company {
     name: string,
     root: string,
   ) {
-    return new Company({ id, name, root });
+    return new Company({ id, name, root: cnpjRoot(root) });
   }
 
   public get id() {

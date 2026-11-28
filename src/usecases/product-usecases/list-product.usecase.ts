@@ -1,10 +1,12 @@
+import { validateListQuery } from "@/domain/list-query";
+import { ProductListFilters } from "@/domain/entities/product-module/product/product.gateway";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Product } from "@/domain/entities/product-module/product/product";
 import { ProductGateway } from "@/domain/entities/product-module/product/product.gateway";
 import { Usecase } from "@/usecases/usecases";
 
-export type ListProductInputDto = {
+export type ListProductInputDto = ProductListFilters & {
   companyForeignId: string;
 };
 
@@ -13,13 +15,13 @@ export type ListProductOutputDto = {
     id: string;
     code: string;
     description: string;
-    manufactorCode: string;
+    manufactorCode: string | null;
     isEnable: boolean;
 
     manufactor: {
       id: string;
       name: string;
-    };
+    } | null;
     productType: {
       id: string;
       type: string;
@@ -44,14 +46,15 @@ export class ListProductUsecase
   }
 
   public async execute(
-    { companyForeignId }: ListProductInputDto,
+    { companyForeignId, ...filters }: ListProductInputDto,
     authenticatedUsername?: string,
   ): Promise<ListProductOutputDto> {
+    validateListQuery(filters);
     let products: Product[];
 
     let permission: boolean;
     [products, permission] = await Promise.all([
-      this.productGateway.list(companyForeignId),
+      this.productGateway.list(companyForeignId, filters),
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         Product.moduleName,
@@ -76,10 +79,10 @@ export class ListProductUsecase
         description: product.description,
         manufactorCode: product.manufactorCode,
         isEnable: product.isEnable,
-        manufactor: {
+        manufactor: product.manufactor ? {
           id: product.manufactor.id,
           name: product.manufactor.name,
-        },
+        } : null,
         productType: {
           id: product.productType.id,
           type: product.productType.type,

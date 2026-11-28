@@ -17,7 +17,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 
 describe("cashier session use cases", () => {
-  const company = Company.create("company-1", "Ximcot", "123");
+  const company = Company.create("company-1", "Ximcot", "12345678");
   const branch = Branch.create("branch-1", "Main", "1", company);
   const otherBranch = Branch.create("branch-2", "Other", "2", company);
   const user = User.create(
@@ -150,8 +150,8 @@ describe("cashier session use cases", () => {
     });
     expect(selected).toEqual({
       id: session.id,
-      openInstant: "2026-01-01",
-      closeInstant: "2026-01-02",
+      openInstant: "2026-01-01T00:00:00.000Z",
+      closeInstant: "2026-01-02T00:00:00.000Z",
       money: 100,
       payments: [
         {
@@ -185,7 +185,7 @@ describe("cashier session use cases", () => {
         username: user.username,
         branchForeignId: branch.id,
       }),
-    ).resolves.toMatchObject({ id: session.id, closeInstant: "2026-01-02" });
+    ).resolves.toMatchObject({ id: session.id, closeInstant: "2026-01-02T00:00:00.000Z" });
   });
 
   it("lists only sessions from the selected branch", async () => {
@@ -221,7 +221,7 @@ describe("cashier session use cases", () => {
     expect(output.cashierSessions).toHaveLength(1);
     expect(output.cashierSessions[0]).toEqual({
       id: "session-1",
-      openInstant: "2026-01-01",
+      openInstant: "2026-01-01T00:00:00.000Z",
       closeInstant: null,
       money: 100,
       user: { id: user.id, username: user.username },
@@ -249,7 +249,7 @@ describe("cashier session use cases", () => {
     ).execute({
       id: session.id,
       openInstant: session.openInstant,
-      closeInstant: "2026-01-02",
+      closeInstant: "2026-01-02T00:00:00.000Z",
       money: 150,
       username: user.username,
       branchForeignId: branch.id,
@@ -257,7 +257,7 @@ describe("cashier session use cases", () => {
 
     expect(output).toMatchObject({
       id: session.id,
-      closeInstant: "2026-01-02",
+      closeInstant: "2026-01-02T00:00:00.000Z",
       money: 150,
     });
   });

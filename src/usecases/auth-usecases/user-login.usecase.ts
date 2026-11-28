@@ -32,18 +32,18 @@ export class UserLoginUsecase implements Usecase<
     username,
     password,
   }: UserLoginUsecaseInputDto): Promise<UserLoginUsecaseOutputDto> {
-    const existUser = await this.useGateway.findByUsername(username);
+    const existUser = await this.useGateway.findCredentialsByUsername(username);
 
     if (!existUser) {
-      throw new CredentialInvalidError("Invalid usename or password");
+      throw new CredentialInvalidError("Invalid username or password");
     }
 
     const isEqual = await this.encryptPassword.compare(password, existUser.password);
 
     if (!isEqual) {
-      throw new CredentialInvalidError("Invalid usename or password");
+      throw new CredentialInvalidError("Invalid username or password");
     }
-    
-    return { username };
+
+    return { username: existUser.username };
   }
 }

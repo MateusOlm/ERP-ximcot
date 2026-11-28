@@ -1,3 +1,4 @@
+import { ListPartnerInputDTO } from "@/usecases/partner-usecases/list-partner.usecase";
 import { listPartnerResponseSchema } from "../../list-response.schemas";
 import { getAuthenticatedUsername } from "../../route";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
@@ -9,7 +10,9 @@ import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-ope
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
-type GetPartnersRouteProps = {} & RouteGenericInterface;
+type GetPartnersRouteProps = {
+  Querystring: ListPartnerInputDTO;
+} & RouteGenericInterface;
 
 export class GetPartnersRoute implements Route<GetPartnersRouteProps> {
   private constructor(
@@ -26,7 +29,7 @@ export class GetPartnersRoute implements Route<GetPartnersRouteProps> {
     return async (request, reply) => {
       try {
         const usecaseResponse = await this.usecase.execute(
-          undefined,
+          request.query,
           getAuthenticatedUsername(request.body),
         );
         return reply.status(200).send(usecaseResponse);
@@ -67,6 +70,20 @@ export class GetPartnersRoute implements Route<GetPartnersRouteProps> {
     return {
       tags: ["partner"],
       summary: "List Partner",
+      querystring: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          search: { type: "string" },
+          page: { type: "integer", minimum: 1 },
+          size: { type: "integer", minimum: 1, maximum: 100 },
+          limit: { type: "integer", minimum: 1, maximum: 100 },
+          name: { type: "string" },
+          document: { type: "string" },
+          isEnable: { type: "boolean" },
+          partnerTypeForeignId: { type: "string" },
+        },
+      },
       response: {
         403: {
           type: "object",

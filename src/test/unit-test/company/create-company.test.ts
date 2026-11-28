@@ -9,9 +9,9 @@ describe("create company usecase test", () => {
     const output = await CreateCompanyUsecase.create(
       database,
       allowAllPermissionGateway,
-    ).execute({ name: "Ximcot", root: "12345678000199" });
+    ).execute({ name: "Ximcot", root: "12345678" });
 
-    expect(output).toMatchObject({ name: "Ximcot", root: "12345678000199" });
+    expect(output).toMatchObject({ name: "Ximcot", root: "12345678" });
     expect(database.items).toHaveLength(1);
   });
 });

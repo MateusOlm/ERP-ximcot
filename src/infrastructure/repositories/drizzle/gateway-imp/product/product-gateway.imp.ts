@@ -1,5 +1,6 @@
+import { listPagination, searchPattern } from "../../list-pagination";
 import { Product } from "@/domain/entities/product-module/product/product";
-import { ProductGateway } from "@/domain/entities/product-module/product/product.gateway";
+import { ProductGateway, ProductListFilters } from "@/domain/entities/product-module/product/product.gateway";
 import { productsTable } from "../../schema/product.schema";
 import { eq } from "drizzle-orm";
 import { DrizzleDB } from "../../drizzle";
@@ -24,7 +25,7 @@ export class ProductRepositoryDrizzle implements ProductGateway {
       observation: product.observation,
       ncm: product.ncm,
       isEnable: product.isEnable,
-      manufactorForeignId: product.manufactor.id,
+      manufactorForeignId: product.manufactor?.id ?? null,
       productTypeForeignId: product.productType.id,
       companyForeignId: product.company.id,
     });
@@ -43,7 +44,7 @@ export class ProductRepositoryDrizzle implements ProductGateway {
         observation: product.observation,
         ncm: product.ncm,
         isEnable: product.isEnable,
-        manufactorForeignId: product.manufactor.id,
+        manufactorForeignId: product.manufactor?.id ?? null,
         productTypeForeignId: product.productType.id,
         companyForeignId: product.company.id,
       })
@@ -52,10 +53,22 @@ export class ProductRepositoryDrizzle implements ProductGateway {
     return product;
   }
 
-  async list(companyForeignId: string): Promise<Product[]> {
+  async list(companyForeignId: string, filters: ProductListFilters = {}): Promise<Product[]> {
     const query = await this.drizzle.query.productsTable.findMany({
+      ...listPagination(filters),
+      orderBy: { id: "asc" },
       where: {
-        companyForeignId
+        companyForeignId,
+        ...(filters.isEnable !== undefined ? { isEnable: filters.isEnable } : {}),
+        ...(filters.manufactorForeignId !== undefined ? { manufactorForeignId: filters.manufactorForeignId } : {}),
+        ...(filters.productTypeForeignId !== undefined ? { productTypeForeignId: filters.productTypeForeignId } : {}),
+        ...(filters.code ? { code: { ilike: searchPattern(filters.code) } } : {}),
+        ...(filters.description ? { description: { ilike: searchPattern(filters.description) } } : {}),
+        ...(filters.search ? { OR: [
+          { code: { ilike: searchPattern(filters.search) } },
+          { description: { ilike: searchPattern(filters.search) } },
+          { manufactorCode: { ilike: searchPattern(filters.search) } },
+        ] } : {}),
       },
       with: {
         company: true,
@@ -63,8 +76,7 @@ export class ProductRepositoryDrizzle implements ProductGateway {
         productType: true,
         tax: true,
       },
-    })
-
+    });
     return query.map((product) => {
       return this.presentOutput(product);
     })

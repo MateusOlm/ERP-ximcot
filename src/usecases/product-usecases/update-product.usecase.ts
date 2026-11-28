@@ -11,12 +11,12 @@ export type UpdateProductInputDto = {
   id: string;
   code: string;
   description: string;
-  manufactorCode: string;
+  manufactorCode?: string | null;
   brand: string | null;
   observation: string | null;
-  ncm: string;
+  ncm?: string | null;
   isEnable: boolean;
-  manufactorForeignId: string;
+  manufactorForeignId?: string | null;
   productTypeForeignId: string;
   companyForeignId: string;
 };
@@ -25,10 +25,10 @@ export type UpdateProductOutputDto = {
   id: string;
   code: string;
   description: string;
-  manufactorCode: string;
+  manufactorCode: string | null;
   brand: string | null;
   observation: string | null;
-  ncm: string;
+  ncm: string | null;
   isEnable: boolean;
 
   manufactor: {
@@ -37,7 +37,7 @@ export type UpdateProductOutputDto = {
     document: string;
     email: string | null;
     telephone: string | null;
-  };
+  } | null;
   tax: {
     id: string;
     aliquotaIcms: number;
@@ -82,13 +82,13 @@ export class UpdateProductUsecase
     {
       id,
       code,
-      manufactorCode,
+      manufactorCode = null,
       description,
       brand,
       observation,
-      ncm,
+      ncm = null,
       isEnable,
-      manufactorForeignId,
+      manufactorForeignId = null,
       productTypeForeignId,
       companyForeignId,
     }: UpdateProductInputDto,
@@ -97,7 +97,7 @@ export class UpdateProductUsecase
     const [existProduct, manufactor, productType, permission] =
       await Promise.all([
         this.productGateway.findByCode(code, companyForeignId),
-        this.manufactorGateway.findById(manufactorForeignId),
+        manufactorForeignId ? this.manufactorGateway.findById(manufactorForeignId) : null,
         this.productTypeGateway.findById(productTypeForeignId),
         this.authorizationGateway.canAccessModule(
           authenticatedUsername ?? "",
@@ -148,13 +148,13 @@ export class UpdateProductUsecase
       observation: product.observation,
       ncm: product.ncm,
       isEnable: product.isEnable,
-      manufactor: {
+      manufactor: product.manufactor ? {
         id: product.manufactor.id,
         name: product.manufactor.name,
         document: product.manufactor.document,
         email: product.manufactor.email,
         telephone: product.manufactor.telephone,
-      },
+      } : null,
       tax: product.optionalTax
         ? {
             id: product.optionalTax.id,

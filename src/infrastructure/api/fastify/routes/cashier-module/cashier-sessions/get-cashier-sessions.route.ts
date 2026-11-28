@@ -83,8 +83,15 @@ export class GetCashierSessionsRoute implements Route<GetCashierSessionsRoutePro
       querystring: {
         type: "object",
         additionalProperties: false,
-        properties: {},
-        required: [],
+        properties: {
+          search: { type: "string" },
+          page: { type: "integer", minimum: 1 },
+          size: { type: "integer", minimum: 1, maximum: 100 },
+          limit: { type: "integer", minimum: 1, maximum: 100 },
+          isOpen: { type: "boolean" },
+          dateFrom: { type: "string", format: "date-time" },
+          dateTo: { type: "string", format: "date-time" },
+        },
       },
       response: {
         403: {

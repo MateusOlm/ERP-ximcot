@@ -1,5 +1,6 @@
 import { cashierModuleName } from "@/domain/entities/cashier-module/module-name";
 import { PaymentMethod } from "@/domain/entities/cashier-module/payment-method/payment-method";
+import { isoDate } from "@/domain/entities/field-format";
 
 export type PaymentItemProps = {
   id: string;
@@ -26,7 +27,7 @@ export default class PaymentItem {
     return new PaymentItem({
       id,
       paymentForeignId,
-      paymentDate,
+      paymentDate: isoDate(paymentDate),
       installmentPrice,
       isPaid,
       paymentMethod,

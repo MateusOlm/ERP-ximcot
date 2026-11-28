@@ -9,18 +9,18 @@ import { EncryptPassword } from "@/infrastructure/security/encrypt-password";
 export type UpdateUserInputDto = {
   id: string;
   username: string;
-  document: string;
-  email: string;
-  telephone: string;
+  document?: string | null;
+  email?: string | null;
+  telephone?: string | null;
   password: string;
 };
 
 export type UpdateUserOutputDto = {
   id: string;
   username: string;
-  document: string;
-  email: string;
-  telephone: string;
+  document: string | null;
+  email: string | null;
+  telephone: string | null;
   permissions: {
     isEnable: boolean;
     module: {
@@ -62,7 +62,7 @@ export class UpdateUserUsecase
   }
 
   async execute(
-    { id, username, document, email, telephone, password }: UpdateUserInputDto,
+    { id, username, document = null, email = null, telephone = null, password }: UpdateUserInputDto,
     authenticatedUsername?: string,
   ): Promise<UpdateUserOutputDto> {
     const [permissionAwaitedResult, permission] = await Promise.all([

@@ -1,3 +1,4 @@
+import { digitsOnly } from "@/domain/entities/field-format";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { PartnerType } from "@/domain/entities/partner-module/partner-type/partner-type";
@@ -91,7 +92,7 @@ export class CreatePartnerUsecase
     authenticatedUsername?: string,
   ): Promise<CreatePartnerOutputDTO> {
     const [existPartner, permission] = await Promise.all([
-      this.partnerGateway.findByDocument(document),
+      this.partnerGateway.findByDocument(digitsOnly(document, "document")),
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         Partner.moduleName,

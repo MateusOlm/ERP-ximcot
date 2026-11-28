@@ -33,10 +33,10 @@ export type CreateInvoiceItemOutputDto = {
     id: string;
     code: string;
     description: string;
-    manufactorCode: string;
+    manufactorCode: string | null;
     brand: string | null;
     observation: string | null;
-    ncm: string;
+    ncm: string | null;
     isEnable: boolean;
 
     manufactor: {
@@ -45,7 +45,7 @@ export type CreateInvoiceItemOutputDto = {
       document: string;
       email: string | null;
       telephone: string | null;
-    };
+    } | null;
     tax: {
       id: string;
       aliquotaIcms: number;
@@ -174,13 +174,13 @@ export class CreateInvoiceItemUsecase
         observation: invoiceItem.product.observation,
         ncm: invoiceItem.product.ncm,
         isEnable: invoiceItem.product.isEnable,
-        manufactor: {
+        manufactor: invoiceItem.product.manufactor ? {
           id: invoiceItem.product.manufactor.id,
           name: invoiceItem.product.manufactor.name,
           document: invoiceItem.product.manufactor.document,
           email: invoiceItem.product.manufactor.email,
           telephone: invoiceItem.product.manufactor.telephone,
-        },
+        } : null,
         tax: {
           id: invoiceItem.product.tax.id,
           aliquotaIcms: invoiceItem.product.tax.aliquotaIcms,

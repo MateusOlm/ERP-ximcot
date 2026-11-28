@@ -79,7 +79,7 @@ export class CreateSellerRoute implements Route<CreateSellerRouteProps> {
             type: "string",
           },
           document: {
-            type: "string",
+            type: "string", nullable: true,
           },
           email: {
             type: "string",
@@ -90,7 +90,7 @@ export class CreateSellerRoute implements Route<CreateSellerRouteProps> {
             nullable: true,
           },
         },
-        required: ["name", "document", "email", "telephone"],
+        required: ["name", "email", "telephone"],
       },
       response: {
         403: {

@@ -41,7 +41,7 @@ export type ListInvoiceByProductOutputDto = {
         manufactor: {
           id: string;
           name: string;
-        };
+        } | null;
       };
     };
   }[];
@@ -132,10 +132,10 @@ export class ListInvoiceByProductUsecase
                 id: invoiceItem.product.id,
                 code: invoiceItem.product.code,
                 description: invoiceItem.product.description,
-                manufactor: {
+                manufactor: invoiceItem.product.manufactor ? {
                   id: invoiceItem.product.manufactor.id,
                   name: invoiceItem.product.manufactor.name,
-                },
+                } : null,
               },
             },
           })),

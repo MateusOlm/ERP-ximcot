@@ -12,8 +12,8 @@ import { UpdateProductUsecase } from "@/usecases/product-usecases/update-product
 import { InMemoryProductDb } from "./in-memory-product-db";
 
 describe("product use cases", () => {
-  const company = Company.create("company-1", "Ximcot", "123");
-  const otherCompany = Company.create("company-2", "Other", "456");
+  const company = Company.create("company-1", "Ximcot", "12345678");
+  const otherCompany = Company.create("company-2", "Other", "87654321");
   const manufactor = {
     id: "manufactor-1",
     name: "ACME",
@@ -61,6 +61,26 @@ describe("product use cases", () => {
       productType: { id: productType.id },
     });
     expect(database.items[0].company).toBe(company);
+  });
+
+  it("creates a product without optional manufacturer details", async () => {
+    const output = await CreateProductUsecase.create(
+      database,
+      dependencies[0] as any,
+      dependencies[1] as any,
+      { findById: async () => company } as any,
+      allowAllPermissionGateway,
+    ).execute({
+      code: "P002",
+      description: "Product without manufacturer",
+      brand: null,
+      observation: null,
+      productTypeForeignId: productType.id,
+      companyForeignId: company.id,
+    });
+
+    expect(output).toMatchObject({ manufactorCode: null, ncm: null, manufactor: null });
+    expect(database.items[0].manufactor).toBeNull();
   });
 
   it("rejects a duplicated code within the same company", async () => {

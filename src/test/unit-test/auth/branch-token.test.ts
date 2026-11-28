@@ -7,7 +7,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 import { BranchTokenUsecase } from "@/usecases/auth-usecases/branch-token.usecase";
 import { describe, expect, it, vi } from "vitest";
 
-const company = Company.create("company-1", "Ximcot", "123");
+const company = Company.create("company-1", "Ximcot", "12345678");
 const branch = Branch.create("branch-1", "Matriz", "1", company);
 
 function makeUser(employments: Employment[]) {

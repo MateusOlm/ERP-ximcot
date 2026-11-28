@@ -11,7 +11,7 @@ import { UpdatePaymentUsecase } from "@/usecases/payment-usecases/update-payment
 import { InMemoryPaymentDb } from "./in-memory-payment-db";
 
 describe("payment use cases", () => {
-  const company = Company.create("company-1", "Ximcot", "123");
+  const company = Company.create("company-1", "Ximcot", "12345678");
   const branch = Branch.create("branch-1", "Main", "1", company);
   const otherBranch = Branch.create("branch-2", "Other", "2", company);
   const bankAccount = { id: "bank-1", bank: "001", branch } as any;

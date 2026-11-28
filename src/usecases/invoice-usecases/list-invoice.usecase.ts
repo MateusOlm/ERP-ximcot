@@ -1,10 +1,12 @@
+import { validateListQuery } from "@/domain/list-query";
+import { InvoiceListFilters } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
 import { Usecase } from "../usecases";
 import { Invoice } from "@/domain/entities/invoice-module/invoice/invoice";
 
-export type ListInvoiceInputDto = {
+export type ListInvoiceInputDto = InvoiceListFilters & {
   branchForeignId: string;
 };
 
@@ -12,7 +14,7 @@ export type ListInvoiceOutputDto = {
   invoices: {
     id: string;
     invoiceNumber: number;
-    freight_type: string;
+    freight_type: string | null;
     operation: {
       isInput: boolean;
       id: string;
@@ -27,7 +29,7 @@ export type ListInvoiceOutputDto = {
     transporter: {
       id: string;
       name: string;
-    };
+    } | null;
     invoiceItems: {
       id: string;
       invoiceForeignId: string;
@@ -45,7 +47,7 @@ export type ListInvoiceOutputDto = {
         manufactor: {
           id: string;
           name: string;
-        };
+        } | null;
       };
     }[];
     order: {
@@ -88,14 +90,15 @@ export class ListInvoiceUsecase
   }
 
   async execute(
-    { branchForeignId }: ListInvoiceInputDto,
+    { branchForeignId, ...filters }: ListInvoiceInputDto,
     authenticatedUsername?: string,
   ): Promise<ListInvoiceOutputDto> {
+    validateListQuery(filters);
     let invoices: Invoice[];
 
     let permission: boolean;
     [invoices, permission] = await Promise.all([
-      this.invoiceGateway.list(branchForeignId),
+      this.invoiceGateway.list(branchForeignId, filters),
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         Invoice.moduleName,
@@ -135,10 +138,10 @@ export class ListInvoiceUsecase
           id: invoice.externalParty.id,
           name: invoice.externalParty.name,
         },
-        transporter: {
+        transporter: invoice.transporter ? {
           id: invoice.transporter.id,
           name: invoice.transporter.name,
-        },
+        } : null,
         invoiceItems: invoice.invoiceItems.map((invoiceItem) => ({
           id: invoiceItem.id,
           invoiceForeignId: invoiceItem.invoiceForeignId,
@@ -152,10 +155,10 @@ export class ListInvoiceUsecase
             id: invoiceItem.product.id,
             code: invoiceItem.product.code,
             description: invoiceItem.product.description,
-            manufactor: {
+            manufactor: invoiceItem.product.manufactor ? {
               id: invoiceItem.product.manufactor.id,
               name: invoiceItem.product.manufactor.name,
-            },
+            } : null,
           },
         })),
         order: invoice.order

@@ -10,7 +10,7 @@ describe("list company usecase test", () => {
     await CreateCompanyUsecase.create(
       database,
       allowAllPermissionGateway,
-    ).execute({ name: "Ximcot", root: "12345678000199" });
+    ).execute({ name: "Ximcot", root: "12345678" });
 
     const output = await ListCompanyUsecase.create(
       database,
@@ -20,7 +20,7 @@ describe("list company usecase test", () => {
     expect(output.companies).toHaveLength(1);
     expect(output.companies[0]).toMatchObject({
       name: "Ximcot",
-      root: "12345678000199",
+      root: "12345678",
     });
   });
 });

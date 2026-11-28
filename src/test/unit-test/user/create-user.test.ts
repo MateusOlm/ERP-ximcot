@@ -24,4 +24,16 @@ describe("create user usecase test", () => {
     });
     expect(database.items).toHaveLength(1);
   });
+
+  it("stores omitted contact fields as null", async () => {
+    const database = InMemoryUserDb.create();
+    const output = await CreateUserUsecase.create(
+      database,
+      fakeEncryptPassword,
+      allowAllPermissionGateway,
+    ).execute({ username: "minimal-user", password: "secret" });
+
+    expect(output).toMatchObject({ document: null, email: null, telephone: null });
+    expect(database.items[0].document).toBeNull();
+  });
 });

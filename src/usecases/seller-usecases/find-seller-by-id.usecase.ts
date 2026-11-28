@@ -12,7 +12,7 @@ export type FindSellerByIdInputDTO = {
 export type FindSellerByIdOutputDTO = {
   id: string;
   name: string;
-  document: string;
+  document: string | null;
   email: string | null;
   telephone: string | null;
   isEnable: boolean;

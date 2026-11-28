@@ -13,6 +13,7 @@ describe("list branch usecase test", () => {
     ).execute({
       name: "Matriz",
       branchOrder: "1",
+      document: "11.000.000/0001-00",
       companyForeignId: "company-1",
     });
 

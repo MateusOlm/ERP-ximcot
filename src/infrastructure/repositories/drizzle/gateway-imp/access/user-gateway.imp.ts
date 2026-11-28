@@ -77,6 +77,25 @@ export class UserRepositoryDrizzle implements UserGateway {
     return query.map((user) => this.presentOutput(user));
   }
 
+  async findCredentialsByUsername(username: string): Promise<User> {
+    const query = await this.drizzle.query.usersTable.findFirst({
+      where: { username },
+    });
+
+    if (!query) return query as never;
+
+    return User.create(
+      query.id,
+      query.username,
+      query.document,
+      query.email,
+      query.telephone,
+      query.password,
+      [],
+      [],
+    );
+  }
+
   async findByUsername(username: string): Promise<User> {
     const query = await this.drizzle.query.usersTable.findFirst({
       where: { username },
@@ -118,6 +137,7 @@ export class UserRepositoryDrizzle implements UserGateway {
         employment.branch.name,
         employment.branch.branchOrder,
         company,
+        employment.branch.document,
       );
       return [Employment.create(employment.userForeignId, employment.isEnable, branch)];
     });

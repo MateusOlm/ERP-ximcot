@@ -21,7 +21,7 @@ export type ListOrderItemOutputDTO = {
       manufactor: {
         id: string;
         name: string;
-      };
+      } | null;
     };
   }[];
 };
@@ -78,10 +78,10 @@ export class ListOrderItemUsecase
           id: orderItem.product.id,
           code: orderItem.product.code,
           description: orderItem.product.description,
-          manufactor: {
+          manufactor: orderItem.product.manufactor ? {
             id: orderItem.product.manufactor.id,
             name: orderItem.product.manufactor.name,
-          },
+          } : null,
         },
       })),
     };

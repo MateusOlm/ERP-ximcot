@@ -77,11 +77,11 @@ export class CreateInvoiceByOrderRoute implements Route<CreateInvoiceByOrderRout
         type: "object",
         additionalProperties: false,
         properties: {
-          freight_type: { type: "string", minLength: 1, maxLength: 30 },
-          transporterForeignId: { type: "string", minLength: 1 },
+          freight_type: { type: "string", nullable: true, minLength: 1, maxLength: 30 },
+          transporterForeignId: { type: "string", nullable: true, minLength: 1 },
           orderForeignId: { type: "string", minLength: 1 },
         },
-        required: ["freight_type", "transporterForeignId", "orderForeignId"],
+        required: ["orderForeignId"],
       },
       response: {
         403: {

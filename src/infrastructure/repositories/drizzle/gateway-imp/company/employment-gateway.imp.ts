@@ -79,6 +79,7 @@ export class EmploymentRepositoryDrizzle implements EmploymentGateway {
       query.branch.name,
       query.branch.branchOrder,
       company,
+      query.branch.document,
     );
     return Employment.create(query.userForeignId, query.isEnable, branch);
   }

@@ -1,13 +1,14 @@
 import { accessModuleName } from "@/domain/entities/access-module/module-name";
 import { Employment } from "@/domain/entities/company-module/employment/employment";
 import { Permission } from "@/domain/entities/access-module/permission/permission";
+import { optionalDigits, optionalEmail } from "@/domain/entities/field-format";
 
 export type UserProps = {
   id: string;
   username: string;
-  document: string;
-  email: string;
-  telephone: string;
+  document: string | null;
+  email: string | null;
+  telephone: string | null;
   password: string;
 
   permissions: Permission[];
@@ -21,9 +22,9 @@ export class User {
   public static create(
     id: string = crypto.randomUUID().toString(),
     username: string,
-    document: string,
-    email: string,
-    telephone: string,
+    document: string | null,
+    email: string | null,
+    telephone: string | null,
     password: string,
     permissions: Permission[],
     employments: Employment[],
@@ -31,9 +32,9 @@ export class User {
     return new User({
       id,
       username,
-      document,
-      email,
-      telephone,
+      document: optionalDigits(document, "document"),
+      email: optionalEmail(email),
+      telephone: optionalDigits(telephone, "telephone"),
       password,
       permissions,
       employments,

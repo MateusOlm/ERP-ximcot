@@ -6,6 +6,7 @@ export const branchesTable = pgTable("branches", {
   id: char({ length: 36 }).primaryKey(),
   name: varchar({ length: 150 }).notNull(),
   branchOrder: varchar({ length: 20 }).notNull(),
+  document: varchar({ length: 14 }),
   companyForeignId: char({ length: 36 })
     .notNull()
     .references(() => companiesTable.id),

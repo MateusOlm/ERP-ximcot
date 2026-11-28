@@ -79,8 +79,17 @@ export class GetProductsRoute implements Route<GetProductsRouteProps> {
       querystring: {
         type: "object",
         additionalProperties: false,
-        properties: {},
-        required: [],
+        properties: {
+          search: { type: "string" },
+          page: { type: "integer", minimum: 1 },
+          size: { type: "integer", minimum: 1, maximum: 100 },
+          limit: { type: "integer", minimum: 1, maximum: 100 },
+          code: { type: "string" },
+          description: { type: "string" },
+          isEnable: { type: "boolean" },
+          manufactorForeignId: { type: "string" },
+          productTypeForeignId: { type: "string" },
+        },
       },
       response: {
         403: {

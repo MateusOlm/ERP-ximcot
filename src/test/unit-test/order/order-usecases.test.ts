@@ -13,7 +13,7 @@ import { UpdateOrderUsecase } from "@/usecases/order-usecases/update-order.useca
 import { InMemoryOrderDb } from "./in-memory-order-db";
 
 describe("order use cases", () => {
-  const company = Company.create("company-1", "Ximcot", "123");
+  const company = Company.create("company-1", "Ximcot", "12345678");
   const branch = Branch.create("branch-1", "Main", "1", company);
   const otherBranch = Branch.create("branch-2", "Other", "2", company);
   const seller = { id: "seller-1", name: "Seller", telephone: null } as any;

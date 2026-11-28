@@ -1,5 +1,6 @@
+import { listPagination, searchPattern } from "../../list-pagination";
 import { Payment } from "@/domain/entities/cashier-module/payment/payment";
-import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment.gateway";
+import { PaymentGateway, PaymentListFilters } from "@/domain/entities/cashier-module/payment/payment.gateway";
 import { eq } from "drizzle-orm";
 import { DrizzleDB } from "../../drizzle";
 import { paymentsTable } from "../../schema/payment.schema";
@@ -37,8 +38,23 @@ export class PaymentRepositoryDrizzle implements PaymentGateway {
     }).where(eq(paymentsTable.id, entity.id));
     return entity;
   }
-  async list(branchForeignId: string): Promise<Payment[]> {
-    const query = await this.drizzle.query.paymentsTable.findMany({ where: { branchForeignId }, with: paymentWith });
+  async list(branchForeignId: string, filters: PaymentListFilters = {}): Promise<Payment[]> {
+    const query = await this.drizzle.query.paymentsTable.findMany({
+      ...listPagination(filters),
+      orderBy: { id: "asc" },
+      where: {
+        branchForeignId,
+        ...(filters.invoiceForeignId !== undefined ? { invoiceForeignId: filters.invoiceForeignId } : {}),
+        ...(filters.bankAccountForeignId !== undefined ? { bankAccountForeignId: filters.bankAccountForeignId } : {}),
+        ...(filters.cashierSessionForeignId !== undefined ? { cashierSessionForeignId: filters.cashierSessionForeignId } : {}),
+        ...(filters.search ? { bankAccount: { bank: { ilike: searchPattern(filters.search) } } } : {}),
+        ...(filters.isPaid !== undefined || filters.dateFrom || filters.dateTo ? { paymentItems: {
+          ...(filters.isPaid !== undefined ? { isPaid: filters.isPaid } : {}),
+          ...(filters.dateFrom || filters.dateTo ? { paymentDate: { ...(filters.dateFrom ? { gte: filters.dateFrom } : {}), ...(filters.dateTo ? { lte: filters.dateTo } : {}) } } : {}),
+        } } : {}),
+      },
+      with: paymentWith,
+    });
     return query.map((item) => this.presentOutput(item));
   }
   async findById(id: string): Promise<Payment> {

@@ -13,7 +13,7 @@ export type FindInvoiceByIdOutputDto = {
   id: string;
   branchForeignId: string;
   invoiceNumber: number;
-  freight_type: string;
+  freight_type: string | null;
   operation: {
     isInput: boolean;
     id: string;
@@ -43,7 +43,7 @@ export type FindInvoiceByIdOutputDto = {
     neighborhood: string;
     addressComplementInfo: string | null;
     additionalAddressInfo: string | null;
-  };
+  } | null;
   invoiceItems: {
     id: string;
     invoiceForeignId: string;
@@ -59,10 +59,10 @@ export type FindInvoiceByIdOutputDto = {
       id: string;
       code: string;
       description: string;
-      manufactorCode: string;
+      manufactorCode: string | null;
       brand: string | null;
       observation: string | null;
-      ncm: string;
+      ncm: string | null;
       isEnable: boolean;
 
       manufactor: {
@@ -71,7 +71,7 @@ export type FindInvoiceByIdOutputDto = {
         document: string;
         email: string | null;
         telephone: string | null;
-      };
+      } | null;
       tax: {
         id: string;
         aliquotaIcms: number;
@@ -194,7 +194,7 @@ export class FindInvoiceByIdUsecase
         email: invoice.externalParty.email,
         telephone: invoice.externalParty.telephone,
       },
-      transporter: {
+      transporter: invoice.transporter ? {
         id: invoice.transporter.id,
         name: invoice.transporter.name,
         companyName: invoice.transporter.companyName,
@@ -209,7 +209,7 @@ export class FindInvoiceByIdUsecase
         neighborhood: invoice.transporter.neighborhood,
         addressComplementInfo: invoice.transporter.addressComplementInfo,
         additionalAddressInfo: invoice.transporter.additionalAddressInfo,
-      },
+      } : null,
       invoiceItems: invoice.invoiceItems.map((invoiceItem) => {
         return {
           id: invoiceItem.id,
@@ -231,13 +231,13 @@ export class FindInvoiceByIdUsecase
             observation: invoiceItem.product.observation,
             ncm: invoiceItem.product.ncm,
             isEnable: invoiceItem.product.isEnable,
-            manufactor: {
+            manufactor: invoiceItem.product.manufactor ? {
               id: invoiceItem.product.manufactor.id,
               name: invoiceItem.product.manufactor.name,
               document: invoiceItem.product.manufactor.document,
               email: invoiceItem.product.manufactor.email,
               telephone: invoiceItem.product.manufactor.telephone,
-            },
+            } : null,
             tax: {
               id: invoiceItem.product.tax.id,
               aliquotaIcms: invoiceItem.product.tax.aliquotaIcms,

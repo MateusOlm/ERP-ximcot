@@ -1,3 +1,4 @@
+import { ListPaymentInputDTO } from "@/usecases/payment-usecases/list-payment.usecase";
 import { getAuthenticatedUsername } from "../../route";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { FastifySchema, RouteGenericInterface } from "fastify";
@@ -10,6 +11,7 @@ import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-no
 
 type GetPaymentsRouteProps = {
   Body: { auth: RequestAuth };
+  Querystring: Omit<ListPaymentInputDTO, "branchForeignId">;
 } & RouteGenericInterface;
 
 export class GetPaymentsRoute implements Route<GetPaymentsRouteProps> {
@@ -27,7 +29,7 @@ export class GetPaymentsRoute implements Route<GetPaymentsRouteProps> {
     return async (request, reply) => {
       try {
         const usecaseResponse = await this.usecase.execute(
-          { branchForeignId: request.body.auth.branchId },
+          { ...request.query, branchForeignId: request.body.auth.branchId },
           getAuthenticatedUsername(request.body),
         );
         return reply.status(200).send(usecaseResponse);
@@ -68,6 +70,22 @@ export class GetPaymentsRoute implements Route<GetPaymentsRouteProps> {
     return {
       tags: ["payment"],
       summary: "List Payment",
+      querystring: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          search: { type: "string" },
+          page: { type: "integer", minimum: 1 },
+          size: { type: "integer", minimum: 1, maximum: 100 },
+          limit: { type: "integer", minimum: 1, maximum: 100 },
+          invoiceForeignId: { type: "string" },
+          bankAccountForeignId: { type: "string" },
+          cashierSessionForeignId: { type: "string" },
+          isPaid: { type: "string" },
+          dateFrom: { type: "string", format: "date" },
+          dateTo: { type: "string", format: "date" },
+        },
+      },
       response: {
         403: {
           type: "object",

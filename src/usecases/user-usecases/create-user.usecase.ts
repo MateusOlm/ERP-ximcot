@@ -8,18 +8,18 @@ import { EncryptPassword } from "@/infrastructure/security/encrypt-password";
 
 export type CreateUserInputDto = {
   username: string;
-  document: string;
-  email: string;
-  telephone: string;
+  document?: string | null;
+  email?: string | null;
+  telephone?: string | null;
   password: string;
 };
 
 export type CreateUserOutputDto = {
   id: string;
   username: string;
-  document: string;
-  email: string;
-  telephone: string;
+  document: string | null;
+  email: string | null;
+  telephone: string | null;
   permissions: {
     isEnable: boolean;
     module: {
@@ -61,7 +61,7 @@ export class CreateUserUsecase
   }
 
   async execute(
-    { username, document, email, telephone, password }: CreateUserInputDto,
+    { username, document = null, email = null, telephone = null, password }: CreateUserInputDto,
     authenticatedUsername?: string,
   ): Promise<CreateUserOutputDto> {
     const [existUser, permission] = await Promise.all([

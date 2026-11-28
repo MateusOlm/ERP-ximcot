@@ -17,10 +17,10 @@ export type ProductQueryProps = typeof productsTable.$inferSelect & {
 };
 
 export function mapProduct(query: ProductQueryProps): Product {
-  if (!query.manufactor || !query.productType || !query.company) {
+  if (!query.productType || !query.company) {
     return undefined as never;
   }
-  const manufactor = Manufactor.create(
+  const manufactor = query.manufactor ? Manufactor.create(
     query.manufactor.id,
     query.manufactor.name,
     query.manufactor.companyName,
@@ -37,7 +37,7 @@ export function mapProduct(query: ProductQueryProps): Product {
     query.manufactor.additionalAddressInfo,
     query.manufactor.isEnable,
     [],
-  );
+  ) : null;
   const tax = query.tax
     ? Tax.create(
         query.tax.id,

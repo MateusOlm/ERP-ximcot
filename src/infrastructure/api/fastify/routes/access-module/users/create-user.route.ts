@@ -79,19 +79,19 @@ export class CreateUserRoute implements Route<CreateUserRouteProps> {
             type: "string",
           },
           document: {
-            type: "string",
+            type: "string", nullable: true,
           },
           email: {
-            type: "string",
+            type: "string", nullable: true,
           },
           telephone: {
-            type: "string",
+            type: "string", nullable: true,
           },
           password: {
             type: "string",
           },
         },
-        required: ["username", "document", "email", "telephone", "password"],
+        required: ["username", "password"],
       },
       response: {
         403: {

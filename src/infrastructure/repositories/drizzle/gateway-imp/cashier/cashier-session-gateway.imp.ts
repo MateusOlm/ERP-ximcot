@@ -1,5 +1,6 @@
+import { listPagination, searchPattern } from "../../list-pagination";
 import { CashierSession } from "@/domain/entities/cashier-module/cashier-session/cashier-session";
-import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
+import { CashierSessionGateway, CashierSessionListFilters } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { eq } from "drizzle-orm";
 import { DrizzleDB } from "../../drizzle";
 import { cashierSessionsTable } from "../../schema/cashier-session.schema";
@@ -49,8 +50,18 @@ export class CashierSessionRepositoryDrizzle implements CashierSessionGateway {
     }).where(eq(cashierSessionsTable.id, entity.id));
     return entity;
   }
-  async list(branchForeignId: string): Promise<CashierSession[]> {
-    const query = await this.drizzle.query.cashierSessionsTable.findMany({ where: { branchForeignId }, with: cashierSessionWith });
+  async list(branchForeignId: string, filters: CashierSessionListFilters = {}): Promise<CashierSession[]> {
+    const query = await this.drizzle.query.cashierSessionsTable.findMany({
+      ...listPagination(filters),
+      orderBy: { id: "asc" },
+      where: {
+        branchForeignId,
+        ...(filters.isOpen !== undefined ? { closeInstant: filters.isOpen ? { isNull: true as const } : { isNotNull: true as const } } : {}),
+        ...(filters.dateFrom || filters.dateTo ? { openInstant: { ...(filters.dateFrom ? { gte: filters.dateFrom } : {}), ...(filters.dateTo ? { lte: filters.dateTo } : {}) } } : {}),
+        ...(filters.search ? { user: { username: { ilike: searchPattern(filters.search) } } } : {}),
+      },
+      with: cashierSessionWith,
+    });
     return query.map((item) => this.presentOutput(item));
   }
   async findById(id: string, branchForeignId: string, userForeignId?: string): Promise<CashierSession> {

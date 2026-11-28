@@ -1,8 +1,9 @@
 import { orderModuleName } from "@/domain/entities/order-module/module-name";
+import { optionalDigits, optionalEmail } from "@/domain/entities/field-format";
 export type SellerProps = {
   id: string;
   name: string;
-  document: string;
+  document: string | null;
   email: string | null;
   telephone: string | null;
   isEnable: boolean;
@@ -15,7 +16,7 @@ export class Seller {
   public static create(
     id: string = crypto.randomUUID().toString(),
     name: string,
-    document: string,
+    document: string | null,
     email: string | null,
     telephone: string | null,
     isEnable: boolean = true,
@@ -23,9 +24,9 @@ export class Seller {
     return new Seller({
       id,
       name,
-      document,
-      email,
-      telephone,
+      document: optionalDigits(document, "document"),
+      email: optionalEmail(email),
+      telephone: optionalDigits(telephone, "telephone"),
       isEnable,
     });
   }
@@ -38,7 +39,7 @@ export class Seller {
     return this.props.name;
   }
 
-  public get document(): string {
+  public get document(): string | null {
     return this.props.document;
   }
 

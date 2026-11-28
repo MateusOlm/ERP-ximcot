@@ -46,6 +46,7 @@ export function mapBranch(query: BranchQueryProps): Branch {
     query.name,
     query.branchOrder,
     Company.create(query.company.id, query.company.name, query.company.root),
+    query.document,
   );
 }
 
@@ -88,7 +89,7 @@ export function mapInvoice(query: InvoiceQueryProps): Invoice {
     query.order ? mapOrder(query.order, query.id) : null,
     operation.isInput ? partner : branch,
     operation.isInput ? branch : partner,
-    mapTransporter(query.transporter),
+    query.transporter ? mapTransporter(query.transporter) : null,
     query.invoiceItems.map(mapInvoiceItem),
     query.payment ? mapPayment(query.payment) : null,
     branch,

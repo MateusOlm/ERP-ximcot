@@ -3,6 +3,7 @@ import { PermissionDenied } from "@/domain/errors/global-errors/permission-denie
 import { CompanyGateway } from "@/domain/entities/company-module/company/company.gateway";
 import { Usecase } from "../usecases";
 import { Company } from "@/domain/entities/company-module/company/company";
+import { cnpjRoot } from "@/domain/entities/field-format";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
 export type FindCompanyByRootInputDto = {
@@ -38,7 +39,7 @@ export class FindCompanyByRootUsecase
 
     let permission: boolean;
     [company, permission] = await Promise.all([
-      this.companyGateway.findById(root),
+      this.companyGateway.findByRoot(cnpjRoot(root)),
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         Company.moduleName,

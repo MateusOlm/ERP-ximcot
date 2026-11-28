@@ -3,6 +3,7 @@ import { PermissionDenied } from "@/domain/errors/global-errors/permission-denie
 import { CompanyGateway } from "@/domain/entities/company-module/company/company.gateway";
 import { Usecase } from "../usecases";
 import { Company } from "@/domain/entities/company-module/company/company";
+import { cnpjRoot } from "@/domain/entities/field-format";
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 
 export type CreateCompanyInputDto = {
@@ -36,7 +37,7 @@ export class CreateCompanyUsecase
     authenticatedUsername?: string,
   ): Promise<CreateCompanyOutputDto> {
     const [existCompany, permission] = await Promise.all([
-      this.companyGateway.findByRoot(root),
+      this.companyGateway.findByRoot(cnpjRoot(root)),
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         Company.moduleName,

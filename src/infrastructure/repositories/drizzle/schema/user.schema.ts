@@ -6,9 +6,9 @@ import { employmentsTable } from "./employment.schema";
 export const usersTable = pgTable("users", {
   id: char({ length: 36 }).primaryKey(),
   username: varchar({ length: 80 }).notNull(),
-  document: varchar({ length: 14 }).notNull(),
-  email: varchar({ length: 255 }).notNull(),
-  telephone: varchar({ length: 20 }).notNull(),
+  document: varchar({ length: 14 }),
+  email: varchar({ length: 255 }),
+  telephone: varchar({ length: 20 }),
   password: varchar({ length: 255 }).notNull(),
 });
 

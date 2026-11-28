@@ -1,5 +1,6 @@
+import { listPagination, searchPattern } from "../../list-pagination";
 import { Order } from "@/domain/entities/order-module/order/order";
-import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
+import { OrderGateway, OrderListFilters } from "@/domain/entities/order-module/order/order.gateway";
 import { eq } from "drizzle-orm";
 import { DrizzleDB } from "../../drizzle";
 import { ordersTable } from "../../schema/order.schema";
@@ -43,8 +44,24 @@ export class OrderRepositoryDrizzle implements OrderGateway {
     }).where(eq(ordersTable.id, entity.id));
     return entity;
   }
-  async list(branchForeignId: string): Promise<Order[]> {
-    const query = await this.drizzle.query.ordersTable.findMany({ where: { branchForeignId }, with: orderWith });
+  async list(branchForeignId: string, filters: OrderListFilters = {}): Promise<Order[]> {
+    const query = await this.drizzle.query.ordersTable.findMany({
+      ...listPagination(filters),
+      orderBy: { id: "asc" },
+      where: {
+        branchForeignId,
+        ...(filters.orderNumber !== undefined ? { orderNumber: filters.orderNumber } : {}),
+        ...(filters.clientForeignId !== undefined ? { clientForeignId: filters.clientForeignId } : {}),
+        ...(filters.sellerForeignId !== undefined ? { sellerForeignId: filters.sellerForeignId } : {}),
+        ...(filters.operationForeignId !== undefined ? { operationForeignId: filters.operationForeignId } : {}),
+        ...(filters.search ? { OR: [
+          { client: { name: { ilike: searchPattern(filters.search) } } },
+          { seller: { name: { ilike: searchPattern(filters.search) } } },
+          ...(Number.isSafeInteger(Number(filters.search)) ? [{ orderNumber: Number(filters.search) }] : []),
+        ] } : {}),
+      },
+      with: orderWith,
+    });
     return query.map((item) => this.presentOutput(item));
   }
   async listOrderWithoutInvoice(branchForeignId: string): Promise<Order[]> {

@@ -90,7 +90,7 @@ export class UpdateSellerRoute implements Route<UpdateSellerRouteProps> {
             type: "string",
           },
           document: {
-            type: "string",
+            type: "string", nullable: true,
           },
           email: {
             type: "string",
@@ -104,7 +104,7 @@ export class UpdateSellerRoute implements Route<UpdateSellerRouteProps> {
             type: "boolean",
           },
         },
-        required: ["name", "document", "email", "telephone", "isEnable"],
+        required: ["name", "email", "telephone", "isEnable"],
       },
       response: {
         403: {

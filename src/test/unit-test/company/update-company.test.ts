@@ -10,7 +10,7 @@ describe("update company usecase test", () => {
     await CreateCompanyUsecase.create(
       database,
       allowAllPermissionGateway,
-    ).execute({ name: "Ximcot", root: "12345678000199" });
+    ).execute({ name: "Ximcot", root: "12345678" });
 
     const output = await UpdateCompanyUsecase.create(
       database,
@@ -18,7 +18,7 @@ describe("update company usecase test", () => {
     ).execute({
       id: database.items[0].id,
       name: "Ximcot ERP",
-      root: "12345678000199",
+      root: "12345678",
     });
 
     expect(output).toMatchObject({ name: "Ximcot ERP" });

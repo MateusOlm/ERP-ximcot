@@ -1,5 +1,6 @@
 import { partnerModuleName } from "@/domain/entities/partner-module/module-name";
 import { PartnerItem } from "@/domain/entities/partner-module/partner-item/partner-item";
+import { digitsOnly, optionalDigits, optionalEmail } from "@/domain/entities/field-format";
 
 export type PartnerProps = {
   id: string;
@@ -24,7 +25,11 @@ export type PartnerProps = {
 export class Partner {
   private static readonly applicationModuleName = partnerModuleName;
 
-  protected constructor(private props: PartnerProps) {}
+  protected constructor(private props: PartnerProps) {
+    this.props.document = digitsOnly(props.document, "document");
+    this.props.telephone = optionalDigits(props.telephone, "telephone");
+    this.props.email = optionalEmail(props.email);
+  }
 
   public static create(
     id: string = crypto.randomUUID().toString(),

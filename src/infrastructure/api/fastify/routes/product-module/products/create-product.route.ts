@@ -82,7 +82,7 @@ export class CreateProductRoute implements Route<CreateProductRouteProps> {
             type: "string",
           },
           manufactorCode: {
-            type: "string",
+            type: "string", nullable: true,
           },
           brand: {
             type: "string",
@@ -93,10 +93,10 @@ export class CreateProductRoute implements Route<CreateProductRouteProps> {
             nullable: true,
           },
           ncm: {
-            type: "string",
+            type: "string", nullable: true,
           },
           manufactorForeignId: {
-            type: "string",
+            type: "string", nullable: true,
           },
           productTypeForeignId: {
             type: "string",
@@ -105,11 +105,8 @@ export class CreateProductRoute implements Route<CreateProductRouteProps> {
         required: [
           "code",
           "description",
-          "manufactorCode",
           "brand",
           "observation",
-          "ncm",
-          "manufactorForeignId",
           "productTypeForeignId",
         ],
       },

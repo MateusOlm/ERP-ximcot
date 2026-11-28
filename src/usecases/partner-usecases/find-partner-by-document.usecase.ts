@@ -1,3 +1,4 @@
+import { digitsOnly } from "@/domain/entities/field-format";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Partner } from "@/domain/entities/partner-module/partner/partner";
@@ -57,7 +58,7 @@ export class FindPartnerByDocumentUsecase
 
     let permission: boolean;
     [partner, permission] = await Promise.all([
-      this.partnerGateway.findByDocument(document),
+      this.partnerGateway.findByDocument(digitsOnly(document, "document")),
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         Partner.moduleName,

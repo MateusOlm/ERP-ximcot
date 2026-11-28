@@ -1,10 +1,12 @@
+import { validateListQuery } from "@/domain/list-query";
+import { PartnerListFilters } from "@/domain/entities/partner-module/partner/partner.gateway";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Partner } from "@/domain/entities/partner-module/partner/partner";
 import { PartnerGateway } from "@/domain/entities/partner-module/partner/partner.gateway";
 import { Usecase } from "@/usecases/usecases";
 
-export type ListPartnerInputDTO = void;
+export type ListPartnerInputDTO = PartnerListFilters;
 
 export type ListPartnerOutputDTO = {
   partners: {
@@ -37,14 +39,15 @@ export class ListPartnerUsecase
   }
 
   public async execute(
-    _input: void,
+    filters: ListPartnerInputDTO = {},
     authenticatedUsername?: string,
   ): Promise<ListPartnerOutputDTO> {
+    validateListQuery(filters);
     let partner: Partner[];
 
     let permission: boolean;
     [partner, permission] = await Promise.all([
-      this.partnerGateway.list(),
+      this.partnerGateway.list(filters),
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         Partner.moduleName,

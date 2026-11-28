@@ -38,4 +38,8 @@ export class InMemoryUserDb implements UserGateway {
       values.every((value, index) => (item as any)[keys[index]] === value),
     )!;
   }
+
+  async findCredentialsByUsername(username: string): Promise<User> {
+    return this.findByUsername(username);
+  }
 }

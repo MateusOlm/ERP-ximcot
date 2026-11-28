@@ -10,7 +10,7 @@ import { invoiceItemsTable } from "./invoice-item.schema";
 export const invoicesTable = pgTable("invoices", {
   id: char({ length: 36 }).primaryKey(),
   invoiceNumber: integer().notNull(),
-  freight_type: varchar({ length: 30 }).notNull(),
+  freight_type: varchar({ length: 30 }),
   orderForeignId: char({length: 36}).references(() => ordersTable.id),
   operationForeignId: char({ length: 36 })
     .notNull()
@@ -19,7 +19,6 @@ export const invoicesTable = pgTable("invoices", {
     .notNull()
     .references(() => partnersTable.id),
   transporterForeignId: char({ length: 36 })
-    .notNull()
     .references(() => partnersTable.id),
   branchForeignId: char({ length: 36 })
     .notNull()

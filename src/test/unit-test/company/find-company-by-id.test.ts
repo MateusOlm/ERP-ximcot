@@ -10,13 +10,13 @@ describe("find company usecase test", () => {
     await CreateCompanyUsecase.create(
       database,
       allowAllPermissionGateway,
-    ).execute({ name: "Ximcot", root: "12345678000199" });
+    ).execute({ name: "Ximcot", root: "12345678" });
 
     const output = await FindCompanyByIdUsecase.create(
       database,
       allowAllPermissionGateway,
     ).execute({ id: database.items[0].id });
 
-    expect(output).toMatchObject({ name: "Ximcot", root: "12345678000199" });
+    expect(output).toMatchObject({ name: "Ximcot", root: "12345678" });
   });
 });

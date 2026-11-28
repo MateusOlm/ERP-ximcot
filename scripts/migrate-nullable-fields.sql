@@ -1,0 +1,16 @@
+ALTER TABLE users
+  ALTER COLUMN document DROP NOT NULL,
+  ALTER COLUMN email DROP NOT NULL,
+  ALTER COLUMN telephone DROP NOT NULL;
+
+ALTER TABLE sellers
+  ALTER COLUMN document DROP NOT NULL;
+
+ALTER TABLE products
+  ALTER COLUMN "manufactorCode" DROP NOT NULL,
+  ALTER COLUMN ncm DROP NOT NULL,
+  ALTER COLUMN "manufactorForeignId" DROP NOT NULL;
+
+ALTER TABLE invoices
+  ALTER COLUMN freight_type DROP NOT NULL,
+  ALTER COLUMN "transporterForeignId" DROP NOT NULL;

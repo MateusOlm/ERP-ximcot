@@ -66,6 +66,7 @@ export class BankAccountRepositoryDrizzle implements BankAccountGateway {
       query.branch.name,
       query.branch.branchOrder,
       company,
+      query.branch.document,
     );
     return BankAccount.create(query.id, query.bank, branch);
   }

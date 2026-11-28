@@ -9,7 +9,7 @@ import { Usecase } from "@/usecases/usecases";
 export type UpdateSellerInputDTO = {
   id: string;
   name: string;
-  document: string;
+  document?: string | null;
   email: string | null;
   telephone: string | null;
   isEnable: boolean;
@@ -18,7 +18,7 @@ export type UpdateSellerInputDTO = {
 export type UpdateSellerOutputDTO = {
   id: string;
   name: string;
-  document: string;
+  document: string | null;
   email: string | null;
   telephone: string | null;
   isEnable: boolean;
@@ -40,7 +40,7 @@ export class UpdateSellerUsecase
   }
 
   public async execute(
-    { id, name, document, email, telephone, isEnable }: UpdateSellerInputDTO,
+    { id, name, document = null, email, telephone, isEnable }: UpdateSellerInputDTO,
     authenticatedUsername?: string,
   ): Promise<UpdateSellerOutputDTO> {
     const [existSeller, permission] = await Promise.all([

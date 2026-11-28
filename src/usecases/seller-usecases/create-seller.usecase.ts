@@ -1,3 +1,4 @@
+import { digitsOnly } from "@/domain/entities/field-format";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Seller } from "@/domain/entities/order-module/seller/seller";
@@ -7,7 +8,7 @@ import { Usecase } from "@/usecases/usecases";
 
 export type CreateSellerInputDto = {
   name: string;
-  document: string;
+  document?: string | null;
   email: string | null;
   telephone: string | null;
 };
@@ -15,7 +16,7 @@ export type CreateSellerInputDto = {
 export type CreateSellerOutputDto = {
   id: string;
   name: string;
-  document: string;
+  document: string | null;
   email: string | null;
   telephone: string | null;
   isEnable: boolean;
@@ -37,11 +38,11 @@ export class CreateSellerUsecase
   }
 
   public async execute(
-    { name, document, email, telephone }: CreateSellerInputDto,
+    { name, document = null, email, telephone }: CreateSellerInputDto,
     authenticatedUsername?: string,
   ): Promise<CreateSellerOutputDto> {
     const [existSeller, permission] = await Promise.all([
-      this.sellerGateway.findByDocument(document),
+      document ? this.sellerGateway.findByDocument(digitsOnly(document, "document")) : null,
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         Seller.moduleName,

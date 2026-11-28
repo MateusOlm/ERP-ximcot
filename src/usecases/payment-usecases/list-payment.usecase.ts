@@ -1,10 +1,12 @@
+import { validateListQuery } from "@/domain/list-query";
+import { PaymentListFilters } from "@/domain/entities/cashier-module/payment/payment.gateway";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { Payment } from "@/domain/entities/cashier-module/payment/payment";
 import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment.gateway";
 import { Usecase } from "@/usecases/usecases";
 
-export type ListPaymentInputDTO = {
+export type ListPaymentInputDTO = PaymentListFilters & {
   branchForeignId: string;
 };
 
@@ -42,14 +44,15 @@ export class ListPaymentUsecase
   }
 
   public async execute(
-    { branchForeignId }: ListPaymentInputDTO,
+    { branchForeignId, ...filters }: ListPaymentInputDTO,
     authenticatedUsername?: string,
   ): Promise<ListPaymentOutputDTO> {
+    validateListQuery(filters);
     let payment: Payment[];
 
     let permission: boolean;
     [payment, permission] = await Promise.all([
-      this.paymentGateway.list(branchForeignId),
+      this.paymentGateway.list(branchForeignId, filters),
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         Payment.moduleName,

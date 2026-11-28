@@ -12,11 +12,11 @@ import { Usecase } from "@/usecases/usecases";
 export type CreateProductInputDto = {
   code: string;
   description: string;
-  manufactorCode: string;
+  manufactorCode?: string | null;
   brand: string | null;
   observation: string | null;
-  ncm: string;
-  manufactorForeignId: string;
+  ncm?: string | null;
+  manufactorForeignId?: string | null;
   productTypeForeignId: string;
   companyForeignId: string;
 };
@@ -25,10 +25,10 @@ export type CreateProductOutputDto = {
   id: string;
   code: string;
   description: string;
-  manufactorCode: string;
+  manufactorCode: string | null;
   brand: string | null;
   observation: string | null;
-  ncm: string;
+  ncm: string | null;
   isEnable: boolean;
 
   manufactor: {
@@ -37,7 +37,7 @@ export type CreateProductOutputDto = {
     document: string;
     email: string | null;
     telephone: string | null;
-  };
+  } | null;
   tax: {
     id: string;
     aliquotaIcms: number;
@@ -85,11 +85,11 @@ export class CreateProductUsecase
     {
       code,
       description,
-      manufactorCode,
+      manufactorCode = null,
       brand,
       observation,
-      ncm,
-      manufactorForeignId,
+      ncm = null,
+      manufactorForeignId = null,
       productTypeForeignId,
       companyForeignId,
     }: CreateProductInputDto,
@@ -98,7 +98,7 @@ export class CreateProductUsecase
     const [existProduct, manufactor, productType, company, permission] =
       await Promise.all([
         this.productGateway.findByCode(code, companyForeignId),
-        this.manufactorGateway.findById(manufactorForeignId),
+        manufactorForeignId ? this.manufactorGateway.findById(manufactorForeignId) : null,
         this.productTypeGateway.findById(productTypeForeignId),
         this.companyGateway.findById(companyForeignId),
         this.authorizationGateway.canAccessModule(
@@ -112,7 +112,7 @@ export class CreateProductUsecase
       throw new PermissionDenied("The user can not access this module");
     }
 
-    if (!manufactor || !productType || !company) {
+    if ((manufactorForeignId && !manufactor) || !productType || !company) {
       throw new ResourceNotFoundError(
         "Not found a manufactor or a product type or company with submitted id",
       );
@@ -156,13 +156,13 @@ export class CreateProductUsecase
       observation: product.observation,
       ncm: product.ncm,
       isEnable: product.isEnable,
-      manufactor: {
+      manufactor: product.manufactor ? {
         id: product.manufactor.id,
         name: product.manufactor.name,
         document: product.manufactor.document,
         email: product.manufactor.email,
         telephone: product.manufactor.telephone,
-      },
+      } : null,
       tax: null,
       productType: {
         id: product.productType.id,

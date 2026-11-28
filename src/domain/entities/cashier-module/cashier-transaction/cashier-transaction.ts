@@ -1,5 +1,6 @@
 import { cashierModuleName } from "@/domain/entities/cashier-module/module-name";
 import { TransactionMethod } from "@/domain/entities/cashier-module/transaction-method/transaction-method";
+import { isoDate } from "@/domain/entities/field-format";
 
 export type CashierTransactionProps = {
   id: string;
@@ -15,7 +16,7 @@ export class CashierTransaction {
 
   public static create(
     id: string = crypto.randomUUID().toString(),
-    instant: string = Date.now().toString(),
+    instant: string = new Date().toISOString(),
     value: number,
     transactionType: TransactionMethod | string,
   ) {
@@ -23,7 +24,7 @@ export class CashierTransaction {
       throw new RangeError("The transaction value cannot be negative");
     }
 
-    return new CashierTransaction({ id, instant, value, transactionType });
+    return new CashierTransaction({ id, instant: isoDate(instant), value, transactionType });
   }
 
   public get id() {

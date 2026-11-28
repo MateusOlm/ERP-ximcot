@@ -59,10 +59,10 @@ export type UpdateOrderOutputDTO = {
       id: string;
       code: string;
       description: string;
-      manufactorCode: string;
+      manufactorCode: string | null;
       brand: string | null;
       observation: string | null;
-      ncm: string;
+      ncm: string | null;
       isEnable: boolean;
 
       manufactor: {
@@ -71,7 +71,7 @@ export type UpdateOrderOutputDTO = {
         document: string;
         email: string | null;
         telephone: string | null;
-      };
+      } | null;
       tax: {
         id: string;
         aliquotaIcms: number;
@@ -222,13 +222,13 @@ export class UpdateOrderUsecase
             observation: orderItem.product.observation,
             ncm: orderItem.product.ncm,
             isEnable: orderItem.product.isEnable,
-            manufactor: {
+            manufactor: orderItem.product.manufactor ? {
               id: orderItem.product.manufactor.id,
               name: orderItem.product.manufactor.name,
               document: orderItem.product.manufactor.document,
               email: orderItem.product.manufactor.email,
               telephone: orderItem.product.manufactor.telephone,
-            },
+            } : null,
             tax: {
               id: orderItem.product.tax.id,
               aliquotaIcms: orderItem.product.tax.aliquotaIcms,

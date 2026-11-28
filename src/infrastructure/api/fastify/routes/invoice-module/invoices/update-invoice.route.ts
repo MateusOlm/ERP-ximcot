@@ -97,7 +97,7 @@ export class UpdateInvoiceRoute implements Route<UpdateInvoiceRouteProps> {
             type: "number",
           },
           freight_type: {
-            type: "string",
+            type: "string", nullable: true,
           },
           operationForeignId: {
             type: "string",
@@ -106,7 +106,7 @@ export class UpdateInvoiceRoute implements Route<UpdateInvoiceRouteProps> {
             type: "string",
           },
           transporterForeignId: {
-            type: "string",
+            type: "string", nullable: true,
           },
           orderForeignId: {
             type: "string",
@@ -119,10 +119,8 @@ export class UpdateInvoiceRoute implements Route<UpdateInvoiceRouteProps> {
         },
         required: [
           "invoiceNumber",
-          "freight_type",
           "operationForeignId",
           "partnerForeignId",
-          "transporterForeignId",
           "orderForeignId",
           "paymentForeignId",
         ],

@@ -1,5 +1,6 @@
+import { listPagination, searchPattern } from "../../list-pagination";
 import { Invoice } from "@/domain/entities/invoice-module/invoice/invoice";
-import { InvoiceGateway } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
+import { InvoiceGateway, InvoiceListFilters } from "@/domain/entities/invoice-module/invoice/invoice.gateway";
 import { eq } from "drizzle-orm";
 import { DrizzleDB } from "../../drizzle";
 import { invoicesTable } from "../../schema/invoice.schema";
@@ -49,7 +50,7 @@ export class InvoiceRepositoryDrizzle implements InvoiceGateway {
       partnerForeignId: entity.operation.isInput
         ? entity.emitter.id
         : entity.addressee.id,
-      transporterForeignId: entity.transporter.id,
+      transporterForeignId: entity.transporter?.id ?? null,
       branchForeignId: entity.branch.id,
     });
     return entity;
@@ -63,13 +64,28 @@ export class InvoiceRepositoryDrizzle implements InvoiceGateway {
       partnerForeignId: entity.operation.isInput
         ? entity.emitter.id
         : entity.addressee.id,
-      transporterForeignId: entity.transporter.id,
+      transporterForeignId: entity.transporter?.id ?? null,
       branchForeignId: entity.branch.id,
     }).where(eq(invoicesTable.id, entity.id));
     return entity;
   }
-  async list(branchForeignId: string): Promise<Invoice[]> {
-    const query = await this.drizzle.query.invoicesTable.findMany({ where: { branchForeignId }, with: invoiceWith });
+  async list(branchForeignId: string, filters: InvoiceListFilters = {}): Promise<Invoice[]> {
+    const query = await this.drizzle.query.invoicesTable.findMany({
+      ...listPagination(filters),
+      orderBy: { id: "asc" },
+      where: {
+        branchForeignId,
+        ...(filters.invoiceNumber !== undefined ? { invoiceNumber: filters.invoiceNumber } : {}),
+        ...(filters.partnerForeignId !== undefined ? { partnerForeignId: filters.partnerForeignId } : {}),
+        ...(filters.operationForeignId !== undefined ? { operationForeignId: filters.operationForeignId } : {}),
+        ...(filters.transporterForeignId !== undefined ? { transporterForeignId: filters.transporterForeignId } : {}),
+        ...(filters.search ? { OR: [
+          { partner: { name: { ilike: searchPattern(filters.search) } } },
+          ...(Number.isSafeInteger(Number(filters.search)) ? [{ invoiceNumber: Number(filters.search) }] : []),
+        ] } : {}),
+      },
+      with: invoiceWith,
+    });
     return query.map((item) => this.presentOutput(item));
   }
   async listInvoiceByProduct(productForeignId: string, branchForeignId: string): Promise<Invoice[]> {

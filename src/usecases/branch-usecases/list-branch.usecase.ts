@@ -11,6 +11,7 @@ export type ListBranchOutputDto = {
     id: string;
     name: string;
     branchOrder: string;
+  document: string | null;
     companyForeignId: string;
   }[];
 };
@@ -62,6 +63,7 @@ export class ListBranchUsecase
           id: branch.id,
           name: branch.name,
           branchOrder: branch.branchOrder,
+      document: branch.document,
           companyForeignId: branch.companyForeignId,
         };
       }),

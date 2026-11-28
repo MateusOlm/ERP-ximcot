@@ -100,7 +100,7 @@ export class UpdateProductRoute implements Route<UpdateProductRouteProps> {
             type: "string",
           },
           manufactorCode: {
-            type: "string",
+            type: "string", nullable: true,
           },
           brand: {
             type: "string",
@@ -111,13 +111,13 @@ export class UpdateProductRoute implements Route<UpdateProductRouteProps> {
             nullable: true,
           },
           ncm: {
-            type: "string",
+            type: "string", nullable: true,
           },
           isEnable: {
             type: "boolean",
           },
           manufactorForeignId: {
-            type: "string",
+            type: "string", nullable: true,
           },
           productTypeForeignId: {
             type: "string",
@@ -126,12 +126,9 @@ export class UpdateProductRoute implements Route<UpdateProductRouteProps> {
         required: [
           "code",
           "description",
-          "manufactorCode",
           "brand",
           "observation",
-          "ncm",
           "isEnable",
-          "manufactorForeignId",
           "productTypeForeignId",
         ],
       },

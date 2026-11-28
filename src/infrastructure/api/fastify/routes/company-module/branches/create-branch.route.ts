@@ -81,11 +81,14 @@ export class CreateBranchRoute implements Route<CreateBranchRouteProps> {
           branchOrder: {
             type: "string",
           },
+          document: {
+            type: "string",
+          },
           companyForeignId: {
             type: "string",
           },
         },
-        required: ["name", "branchOrder", "companyForeignId"],
+        required: ["name", "branchOrder", "document", "companyForeignId"],
       },
       response: {
         403: {

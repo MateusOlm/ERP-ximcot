@@ -14,6 +14,7 @@ export type FindBranchByCompanyFkAndBranchOrderOutputDto = {
   id: string;
   name: string;
   branchOrder: string;
+  document: string | null;
   companyForeignId: string;
 };
 
@@ -82,6 +83,7 @@ export class FindBranchByCompanyFkAndBranchOrderUsecase
       id: branch.id,
       name: branch.name,
       branchOrder: branch.branchOrder,
+      document: branch.document,
       companyForeignId: branch.companyForeignId,
     };
 

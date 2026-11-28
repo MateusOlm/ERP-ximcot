@@ -13,10 +13,10 @@ import { PaymentGateway } from "@/domain/entities/cashier-module/payment/payment
 
 export type CreateInvoiceInputDto = {
   invoiceNumber: number;
-  freight_type: string;
+  freight_type?: string | null;
   operationForeignId: string;
   partnerForeignId: string;
-  transporterForeignId: string;
+  transporterForeignId?: string | null;
   branchForeignId: string;
   orderForeignId: string | null;
   paymentForeignId: string | null;
@@ -25,7 +25,7 @@ export type CreateInvoiceInputDto = {
 export type CreateInvoiceOutputDto = {
   id: string;
   invoiceNumber: number;
-  freight_type: string;
+  freight_type: string | null;
   operation: {
     isInput: boolean;
     id: string;
@@ -55,7 +55,7 @@ export type CreateInvoiceOutputDto = {
     neighborhood: string;
     addressComplementInfo: string | null;
     additionalAddressInfo: string | null;
-  };
+  } | null;
   invoiceItems: {
     id: string;
     invoiceForeignId: string;
@@ -71,10 +71,10 @@ export type CreateInvoiceOutputDto = {
       id: string;
       code: string;
       description: string;
-      manufactorCode: string;
+      manufactorCode: string | null;
       brand: string | null;
       observation: string | null;
-      ncm: string;
+      ncm: string | null;
       isEnable: boolean;
 
       manufactor: {
@@ -83,7 +83,7 @@ export type CreateInvoiceOutputDto = {
         document: string;
         email: string | null;
         telephone: string | null;
-      };
+      } | null;
       tax: {
         id: string;
         aliquotaIcms: number;
@@ -180,10 +180,10 @@ export class CreateInvoiceUsecase
   async execute(
     {
       invoiceNumber,
-      freight_type,
+      freight_type = null,
       operationForeignId,
       partnerForeignId,
-      transporterForeignId,
+      transporterForeignId = null,
       branchForeignId,
       orderForeignId,
       paymentForeignId,
@@ -194,7 +194,7 @@ export class CreateInvoiceUsecase
       await Promise.all([
         this.operationGateway.findById(operationForeignId),
         this.partnerGateway.findById(partnerForeignId),
-        this.partnerGateway.findById(transporterForeignId),
+        transporterForeignId ? this.partnerGateway.findById(transporterForeignId) : null,
         this.branchGateway.findById(branchForeignId),
         this.authorizationGateway.canAccessModule(
           authenticatedUsername ?? "",
@@ -207,7 +207,7 @@ export class CreateInvoiceUsecase
       throw new PermissionDenied("The user can not access this module");
     }
 
-    if (!operation || !partner || !transporter || !branch) {
+    if (!operation || !partner || (transporterForeignId && !transporter) || !branch) {
       throw new ResourceNotFoundError(
         "Not found a operation or a partner or a transporte or a branch with submitted id",
       );
@@ -215,7 +215,7 @@ export class CreateInvoiceUsecase
 
     let isInputOperation: boolean = operation.isInput;
 
-    let transporterTypes = transporter.partnerItems
+    let transporterTypes = transporter?.partnerItems
       .filter((partnerItem) => partnerItem.isEnable)
       .map((partnerItem) => partnerItem.partnerType.name);
 
@@ -223,7 +223,7 @@ export class CreateInvoiceUsecase
       .filter((partnerItem) => partnerItem.isEnable)
       .map((partnerItem) => partnerItem.partnerType.name);
 
-    if (!transporterTypes.includes("TRANSPORTER")) {
+    if (transporter && !transporterTypes?.includes("TRANSPORTER")) {
       throw new IllegalOperationError(
         "Invalid operation. The submitted partner is not a transporter",
       );
@@ -319,7 +319,7 @@ export class CreateInvoiceUsecase
         email: invoice.externalParty.email,
         telephone: invoice.externalParty.telephone,
       },
-      transporter: {
+      transporter: invoice.transporter ? {
         id: invoice.transporter.id,
         name: invoice.transporter.name,
         companyName: invoice.transporter.companyName,
@@ -334,7 +334,7 @@ export class CreateInvoiceUsecase
         neighborhood: invoice.transporter.neighborhood,
         addressComplementInfo: invoice.transporter.addressComplementInfo,
         additionalAddressInfo: invoice.transporter.additionalAddressInfo,
-      },
+      } : null,
       invoiceItems: invoice.invoiceItems.map((invoiceItem) => {
         return {
           id: invoiceItem.id,
@@ -356,13 +356,13 @@ export class CreateInvoiceUsecase
             observation: invoiceItem.product.observation,
             ncm: invoiceItem.product.ncm,
             isEnable: invoiceItem.product.isEnable,
-            manufactor: {
+            manufactor: invoiceItem.product.manufactor ? {
               id: invoiceItem.product.manufactor.id,
               name: invoiceItem.product.manufactor.name,
               document: invoiceItem.product.manufactor.document,
               email: invoiceItem.product.manufactor.email,
               telephone: invoiceItem.product.manufactor.telephone,
-            },
+            } : null,
             tax: {
               id: invoiceItem.product.tax.id,
               aliquotaIcms: invoiceItem.product.tax.aliquotaIcms,

@@ -10,9 +10,9 @@ export type ListUserOutputDto = {
   users: {
     id: string;
     username: string;
-    document: string;
-    email: string;
-    telephone: string;
+    document: string | null;
+    email: string | null;
+    telephone: string | null;
   }[];
 };
 

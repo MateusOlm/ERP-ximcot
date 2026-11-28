@@ -13,7 +13,7 @@ import { UpdateInvoiceUsecase } from "@/usecases/invoice-usecases/update-invoice
 import { InMemoryInvoiceDb } from "./in-memory-invoice-db";
 
 describe("invoice use cases", () => {
-  const company = Company.create("company-1", "Ximcot", "123");
+  const company = Company.create("company-1", "Ximcot", "12345678");
   const branch = Branch.create("branch-1", "Main", "1", company);
   const operation = {
     id: "operation-1",

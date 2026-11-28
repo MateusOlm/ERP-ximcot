@@ -3,6 +3,7 @@ import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { CashierTransaction } from "@/domain/entities/cashier-module/cashier-transaction/cashier-transaction";
 import { Payment } from "@/domain/entities/cashier-module/payment/payment";
 import { User } from "@/domain/entities/access-module/user/user";
+import { isoDate, optionalIsoDate } from "@/domain/entities/field-format";
 
 export type CashierSessionProps = {
   id: string;
@@ -32,29 +33,14 @@ export class CashierSession {
   ) {
     return new CashierSession({
       id,
-      openInstant,
-      closeInstant,
+      openInstant: isoDate(openInstant),
+      closeInstant: optionalIsoDate(closeInstant),
       money,
       payments,
       cashierTransaction,
       branch,
       user,
     });
-  }
-
-  private formatDate(date: Date): string {
-    const pad = (n: number) => String(n).padStart(2, "0");
-  
-    const offset = -date.getTimezoneOffset();
-    const sign = offset >= 0 ? "+" : "-";
-    const hours = pad(Math.floor(Math.abs(offset) / 60));
-    const minutes = pad(Math.abs(offset) % 60);
-  
-    return (
-      `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-      `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}` +
-      `${sign}${hours}:${minutes}`
-    );
   }
 
   public get id() {

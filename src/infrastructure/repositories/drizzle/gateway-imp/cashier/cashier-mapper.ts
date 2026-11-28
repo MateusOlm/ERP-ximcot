@@ -68,7 +68,7 @@ function mapCompany(query: CompanyQueryProps): Company {
 
 export function mapBranch(query: BranchQueryProps): Branch {
   if (!query.company) return undefined as never;
-  return Branch.create(query.id, query.name, query.branchOrder, mapCompany(query.company));
+  return Branch.create(query.id, query.name, query.branchOrder, mapCompany(query.company), query.document);
 }
 
 export function mapCashierTransaction(query: CashierTransactionQueryProps): CashierTransaction {

@@ -8,13 +8,13 @@ export type ProductProps = {
   id: string;
   code: string;
   description: string;
-  manufactorCode: string;
+  manufactorCode: string | null;
   brand: string | null;
   observation: string | null;
-  ncm: string;
+  ncm: string | null;
   isEnable: boolean;
 
-  manufactor: Manufactor;
+  manufactor: Manufactor | null;
   tax: Tax | null;
   productType: ProductType;
   company: Company;
@@ -29,12 +29,12 @@ export class Product {
     id: string = crypto.randomUUID().toString(),
     code: string,
     description: string,
-    manufactorCode: string,
+    manufactorCode: string | null,
     brand: string | null = null,
     observation: string | null = null,
-    ncm: string,
+    ncm: string | null,
     isEnable: boolean = true,
-    manufactor: Manufactor,
+    manufactor: Manufactor | null,
     tax: Tax | null,
     productType: ProductType,
     company: Company,
@@ -67,7 +67,7 @@ export class Product {
     return this.props.description;
   }
 
-  public get manufactorCode(): string {
+  public get manufactorCode(): string | null {
     return this.props.manufactorCode;
   }
 
@@ -79,7 +79,7 @@ export class Product {
     return this.props.observation;
   }
 
-  public get ncm(): string {
+  public get ncm(): string | null {
     return this.props.ncm;
   }
 
@@ -87,7 +87,7 @@ export class Product {
     return this.props.isEnable;
   }
 
-  public get manufactor(): Manufactor {
+  public get manufactor(): Manufactor | null {
     return this.props.manufactor;
   }
 

@@ -25,20 +25,23 @@ VALUES
 
 INSERT INTO companies (id, name, root)
 VALUES
-  (md5('erp-seed/company/1'), 'Ximcot Comércio e Distribuição', '11000000000101'),
-  (md5('erp-seed/company/2'), 'Nordeste Atacado', '22000000000102'),
-  (md5('erp-seed/company/3'), 'Potiguar Utilidades', '33000000000103')
+  (md5('erp-seed/company/1'), 'Ximcot Comércio e Distribuição', '11000000'),
+  (md5('erp-seed/company/2'), 'Nordeste Atacado', '22000000'),
+  (md5('erp-seed/company/3'), 'Potiguar Utilidades', '33000000')
 ON CONFLICT (id) DO UPDATE SET
   name = EXCLUDED.name,
   root = EXCLUDED.root;
 
-INSERT INTO branches (id, name, "branchOrder", "companyForeignId")
-SELECT branch_id, branch_name, branch_order::text, company_id
-FROM _seed_branches
+INSERT INTO branches (id, name, "branchOrder", "companyForeignId", document)
+SELECT b.branch_id, b.branch_name, b.branch_order::text, b.company_id,
+       c.root || lpad(b.branch_order::text, 4, '0') || '00'
+FROM _seed_branches b
+JOIN companies c ON c.id = b.company_id
 ON CONFLICT (id) DO UPDATE SET
   name = EXCLUDED.name,
   "branchOrder" = EXCLUDED."branchOrder",
-  "companyForeignId" = EXCLUDED."companyForeignId";
+  "companyForeignId" = EXCLUDED."companyForeignId",
+  document = EXCLUDED.document;
 
 -- Login: admin / Senha: admin (bcrypt, cost 12).
 INSERT INTO users (id, username, document, email, telephone, password)

@@ -1,3 +1,4 @@
+import { ListInvoiceInputDto } from "@/usecases/invoice-usecases/list-invoice.usecase";
 import { listInvoiceResponseSchema } from "../../list-response.schemas";
 import { getAuthenticatedUsername } from "../../route";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
@@ -9,7 +10,10 @@ import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-ope
 import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resource-already-exist-error";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 
-type GetInvoicesRouteProps = { Body: { auth: RequestAuth } } & RouteGenericInterface;
+type GetInvoicesRouteProps = {
+  Body: { auth: RequestAuth };
+  Querystring: Omit<ListInvoiceInputDto, "branchForeignId">;
+} & RouteGenericInterface;
 
 export class GetInvoicesRoute implements Route<GetInvoicesRouteProps> {
   private constructor(
@@ -26,7 +30,7 @@ export class GetInvoicesRoute implements Route<GetInvoicesRouteProps> {
     return async (request, reply) => {
       try {
         const usecaseResponse = await this.usecase.execute(
-          { branchForeignId: request.body.auth.branchId },
+          { ...request.query, branchForeignId: request.body.auth.branchId },
           getAuthenticatedUsername(request.body),
         );
         return reply.status(200).send(usecaseResponse);
@@ -67,6 +71,20 @@ export class GetInvoicesRoute implements Route<GetInvoicesRouteProps> {
     return {
       tags: ["invoice"],
       summary: "List Invoice",
+      querystring: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          search: { type: "string" },
+          page: { type: "integer", minimum: 1 },
+          size: { type: "integer", minimum: 1, maximum: 100 },
+          limit: { type: "integer", minimum: 1, maximum: 100 },
+          invoiceNumber: { type: "integer" },
+          partnerForeignId: { type: "string" },
+          operationForeignId: { type: "string" },
+          transporterForeignId: { type: "string" },
+        },
+      },
       response: {
         403: {
           type: "object",

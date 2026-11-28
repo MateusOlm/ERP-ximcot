@@ -1,3 +1,4 @@
+import { digitsOnly } from "@/domain/entities/field-format";
 import { PermissionGateway } from "@/domain/entities/access-module/permission/permission.gateway";
 import { PermissionDenied } from "@/domain/errors/global-errors/permission-denied-error";
 import { SellerGateway } from "@/domain/entities/order-module/seller/seller.gateway";
@@ -12,7 +13,7 @@ export type FindSellerByDocumentInputDTO = {
 export type FindSellerByDocumentOutputDTO = {
   id: string;
   name: string;
-  document: string;
+  document: string | null;
   email: string | null;
   telephone: string | null;
   isEnable: boolean;
@@ -42,7 +43,7 @@ export class FindSellerByDocumentUsecase
 
     let permission: boolean;
     [seller, permission] = await Promise.all([
-      this.sellerGateway.findByDocument(document),
+      this.sellerGateway.findByDocument(digitsOnly(document, "document")),
       this.authorizationGateway.canAccessModule(
         authenticatedUsername ?? "",
         Seller.moduleName,

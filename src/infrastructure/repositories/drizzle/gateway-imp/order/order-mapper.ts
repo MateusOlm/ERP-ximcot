@@ -34,7 +34,7 @@ export type OrderQueryProps = typeof ordersTable.$inferSelect & {
 function mapBranch(query: BranchQueryProps): Branch {
   if (!query.company) return undefined as never;
   const company = Company.create(query.company.id, query.company.name, query.company.root);
-  return Branch.create(query.id, query.name, query.branchOrder, company);
+  return Branch.create(query.id, query.name, query.branchOrder, company, query.document);
 }
 
 export function mapOrderItem(query: OrderItemQueryProps): OrderItem {

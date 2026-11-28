@@ -1,3 +1,6 @@
+import { PaymentRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/cashier/payment-gateway.imp";
+import { CashierSessionRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/cashier/cashier-session-gateway.imp";
+import { PartnerRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/partner/partner-gateway.imp";
 import { PaymentItemRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/cashier/payment-item-gateway.imp";
 import { OrderItemRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/order/order-item-gateway.imp";
 import { InvoiceItemRepositoryDrizzle } from "@/infrastructure/repositories/drizzle/gateway-imp/invoice/invoice-item-gateway.imp";
@@ -46,7 +49,8 @@ describe("API composition", () => {
     const operations = Object.values(response.json().paths).flatMap((path) =>
       Object.keys(path as object).filter((method) => ["get", "post", "put", "delete"].includes(method)),
     );
-    expect(operations).toHaveLength(124);
+    expect(operations).toHaveLength(125);
+    expect(response.json().paths["/logout"].post).toBeDefined();
   });
 
   describe.each([
@@ -106,9 +110,31 @@ describe("API composition", () => {
       expect(response.statusCode).toBe(200);
       expect(response.json()).toEqual(url.startsWith("/invoices") ? { invoices: [] } : { orders: [] });
     }
-    expect(invoices).toHaveBeenCalledWith("branch-id");
+    expect(invoices).toHaveBeenCalledWith("branch-id", {});
     expect(history).toHaveBeenCalledWith("product-1", "branch-id");
     expect(orders).toHaveBeenCalledWith("branch-id");
+  });
+
+  it("passes list filters through the six use cases and keeps session scope", async () => {
+    const cases = [
+      { url: "/invoices?search=123&invoiceNumber=123&page=2&size=5", spy: vi.spyOn(InvoiceRepositoryDrizzle.prototype, "list").mockResolvedValue([]), args: ["branch-id", { search: "123", invoiceNumber: 123, page: 2, size: 5 }] },
+      { url: "/orders?search=client&sellerForeignId=seller-1&limit=10", spy: vi.spyOn(OrderRepositoryDrizzle.prototype, "list").mockResolvedValue([]), args: ["branch-id", { search: "client", sellerForeignId: "seller-1", limit: 10 }] },
+      { url: "/products?search=coffee&isEnable=false&companyForeignId=other", spy: vi.spyOn(ProductRepositoryDrizzle.prototype, "list").mockResolvedValue([]), args: ["company-id", { search: "coffee", isEnable: false }] },
+      { url: "/payments?dateFrom=2026-01-01&dateTo=2026-12-31&isPaid=paid", spy: vi.spyOn(PaymentRepositoryDrizzle.prototype, "list").mockResolvedValue([]), args: ["branch-id", { dateFrom: "2026-01-01", dateTo: "2026-12-31", isPaid: "paid" }] },
+      { url: "/cashier-sessions?isOpen=true&search=qa-user&branchForeignId=other", spy: vi.spyOn(CashierSessionRepositoryDrizzle.prototype, "list").mockResolvedValue([]), args: ["branch-id", { isOpen: true, search: "qa-user" }] },
+      { url: "/partners?name=Acme&isEnable=true", spy: vi.spyOn(PartnerRepositoryDrizzle.prototype, "list").mockResolvedValue([]), args: [{ name: "Acme", isEnable: true }] },
+    ];
+    const cookies = { token: app.jwt.sign({ username: "qa-user" }) };
+    const headers = { company: app.jwt.sign({ id: "branch-id", company: "company-id" }) };
+    for (const entry of cases) {
+      const response = await app.inject({ method: "GET", url: entry.url, cookies, headers });
+      expect(response.statusCode, response.body).toBe(200);
+      expect(entry.spy).toHaveBeenCalledWith(...entry.args);
+    }
+    for (const query of ["page=0", "size=101", "size=5&limit=10", "page=1.5"]) {
+      expect((await app.inject({ method: "GET", url: `/products?${query}`, cookies, headers })).statusCode).toBe(400);
+    }
+    expect((await app.inject({ method: "GET", url: "/payments?dateFrom=2026-12-31&dateTo=2026-01-01", cookies, headers })).statusCode).toBe(400);
   });
 
   it("returns session info for the user from the authenticated token", async () => {
@@ -161,8 +187,12 @@ describe("API composition", () => {
     );
     vi.spyOn(
       UserRepositoryDrizzle.prototype,
-      "findByUsername",
+      "findCredentialsByUsername",
     ).mockResolvedValue(user);
+    const hydratedLookup = vi.spyOn(
+      UserRepositoryDrizzle.prototype,
+      "findByUsername",
+    );
 
     const response = await app.inject({
       method: "POST",
@@ -175,6 +205,7 @@ describe("API composition", () => {
       name: "token",
       httpOnly: true,
     });
+    expect(hydratedLookup).not.toHaveBeenCalled();
 
     const invalid = await app.inject({
       method: "POST",
@@ -218,7 +249,7 @@ describe("API composition", () => {
       },
     });
     expect(products.statusCode).toBe(200);
-    expect(listProducts).toHaveBeenCalledWith("company-id");
+    expect(listProducts).toHaveBeenCalledWith("company-id", {});
   });
 
   it("issues a branch token only through the branch token use case", async () => {

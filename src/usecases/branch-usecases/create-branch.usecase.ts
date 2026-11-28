@@ -8,6 +8,7 @@ import { ResourceAlreadyExistError } from "@/domain/errors/global-errors/resourc
 export type CreateBranchInputDto = {
   name: string;
   branchOrder: string;
+  document: string;
   companyForeignId: string;
 };
 
@@ -15,6 +16,7 @@ export type CreateBranchOutputDto = {
   id: string;
   name: string;
   branchOrder: string;
+  document: string | null;
   companyForeignId: string;
 };
 
@@ -34,7 +36,7 @@ export class CreateBranchUsecase
   }
 
   async execute(
-    { name, branchOrder, companyForeignId }: CreateBranchInputDto,
+    { name, branchOrder, document, companyForeignId }: CreateBranchInputDto,
     authenticatedUsername?: string,
   ): Promise<CreateBranchOutputDto> {
     const [existBranch, permission] = await Promise.all([
@@ -64,6 +66,7 @@ export class CreateBranchUsecase
       name,
       branchOrder,
       companyForeignId,
+      document,
     );
 
     await this.branchGateway.save(newBranch);
@@ -78,6 +81,7 @@ export class CreateBranchUsecase
       id: branch.id,
       name: branch.name,
       branchOrder: branch.branchOrder,
+      document: branch.document,
       companyForeignId: branch.companyForeignId,
     };
 
