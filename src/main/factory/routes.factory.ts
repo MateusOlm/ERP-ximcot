@@ -1,3 +1,4 @@
+import { PromptRoute } from "@/infrastructure/api/fastify/routes/artificial-intelligence-module/prompt.route";
 import { DeletePaymentItemRoute } from "@/infrastructure/api/fastify/routes/cashier-module/payment-items/delete-payment-item.route";
 import { DeleteOrderItemRoute } from "@/infrastructure/api/fastify/routes/order-module/order-items/delete-order-item.route";
 import { DeleteInvoiceItemRoute } from "@/infrastructure/api/fastify/routes/invoice-module/invoice-items/delete-invoice-item.route";
@@ -169,6 +170,7 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
       UpdateEmploymentRoute.create(usecases.updateEmploymentUsecase),
     ],
     AUTHENTICATED: [
+      PromptRoute.create(usecases.promptUsecase),
       CreateCashierSessionRoute.create(usecases.createCashierSessionUsecase),
       GetCashierSessionByIdRoute.create(usecases.findCashierSessionByIdUsecase),
       GetCashierSessionsRoute.create(usecases.listCashierSessionUsecase),

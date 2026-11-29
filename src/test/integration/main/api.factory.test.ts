@@ -49,7 +49,8 @@ describe("API composition", () => {
     const operations = Object.values(response.json().paths).flatMap((path) =>
       Object.keys(path as object).filter((method) => ["get", "post", "put", "delete"].includes(method)),
     );
-    expect(operations).toHaveLength(125);
+    expect(operations).toHaveLength(126);
+    expect(response.json().paths["/prompt"].post).toBeDefined();
     expect(response.json().paths["/logout"].post).toBeDefined();
   });
 

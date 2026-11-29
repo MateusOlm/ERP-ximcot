@@ -63,7 +63,7 @@ ON CONFLICT (id) DO UPDATE SET
 INSERT INTO modules (id, "applicationModule")
 SELECT md5('erp-seed/module/' || module_name), module_name
 FROM unnest(ARRAY[
-  'ACCESS', 'CASHIER', 'COMPANY', 'INVOICE', 'ORDER', 'PARTNER', 'PRODUCT'
+  'ACCESS', 'CASHIER', 'COMPANY', 'INVOICE', 'ORDER', 'PARTNER', 'PRODUCT', 'IA'
 ]) AS module_name
 ON CONFLICT (id) DO UPDATE SET
   "applicationModule" = EXCLUDED."applicationModule";
@@ -85,13 +85,14 @@ CROSS JOIN permission_methods AS permission_method
 WHERE module.id IN (
   SELECT md5('erp-seed/module/' || module_name)
   FROM unnest(ARRAY[
-    'ACCESS', 'CASHIER', 'COMPANY', 'INVOICE', 'ORDER', 'PARTNER', 'PRODUCT'
+    'ACCESS', 'CASHIER', 'COMPANY', 'INVOICE', 'ORDER', 'PARTNER', 'PRODUCT', 'IA'
   ]) AS module_name
 )
 AND permission_method.id IN (
   SELECT md5('erp-seed/permission-method/' || method_name)
   FROM unnest(ARRAY['GET', 'POST', 'PUT', 'DELETE']) AS method_name
 )
+AND (module."applicationModule" <> 'IA' OR permission_method.method = 'GET')
 ON CONFLICT ("userForeignId", "moduleForeignId", "permissionMethodForeignId")
 DO UPDATE SET "isEnable" = true;
 

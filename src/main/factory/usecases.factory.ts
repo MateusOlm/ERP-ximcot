@@ -1,3 +1,6 @@
+import { Gemini } from "@/infrastructure/artificial-intelligence/gemini/gemini";
+import { PromptUsecase } from "@/usecases/artificial-intelligence-usecase/prompt.usecase";
+import { makeGeminiTools } from "./gemini-tools.factory";
 import { DeletePaymentItemUsecase } from "@/usecases/payment-item-usecases/delete-payment-item.usecase";
 import { DeleteOrderItemUsecase } from "@/usecases/order-item-usescases/delete-order-item.usecase";
 import { DeleteInvoiceItemUsecase } from "@/usecases/invoice-item-usecases/delete-invoice-item.usecase";
@@ -127,7 +130,7 @@ export function makeUsecases(
   gateways: Gateways,
   encryptPassword: EncryptPassword,
 ) {
-  return {
+  const usecases = {
     branchTokenUsecase: BranchTokenUsecase.create(
       gateways.branchGateway,
       gateways.userGateway,
@@ -685,6 +688,14 @@ export function makeUsecases(
       gateways.userGateway,
       encryptPassword,
       gateways.permissionGateway,
+    ),
+  };
+  return {
+    ...usecases,
+    promptUsecase: PromptUsecase.create(
+      Gemini.create(makeGeminiTools(usecases)),
+      gateways.permissionGateway,
+      usecases.branchTokenUsecase,
     ),
   };
 }
