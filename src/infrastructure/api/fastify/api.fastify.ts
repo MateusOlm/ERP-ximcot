@@ -18,8 +18,12 @@ export class ApiFastify implements Api {
     this.app = Fastify({
       logger: true,
     });
+    const corsOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:3000")
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean);
     this.app.register(fastifyCors, {
-      origin: "http://localhost:3000",
+      origin: corsOrigins,
       credentials: true,
       methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization", "Company"],
@@ -127,8 +131,8 @@ export class ApiFastify implements Api {
     });
   }
 
-  start(port: number): void {
-    this.app.listen({ port }, (err) => {
+  start(port: number, host: string): void {
+    this.app.listen({ port, host }, (err) => {
       if (err) {
         console.error(err);
         process.exitCode = 1;

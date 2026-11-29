@@ -1,0 +1,105 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "6bdfc2e9-3bf7-4c9c-92a8-1b345aa2ba1e",
+  "prevIds": [
+    "3038b309-8514-41da-8aeb-27f555c31003"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "employments"
+      ],
+      "writes": [
+        "s|fk|public.employments.employments_companyForeignId_companies_id_fkey",
+        "n|fk|public.employments.employments_companyForeignId_companies_id_fkey",
+        "e|fk|public.employments.employments_companyForeignId_companies_id_fkey",
+        "n|con|public.employments.employments_companyForeignId_companies_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.employments",
+        "n|sch|public",
+        "e|col|public.employments.branchForeignId"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "employments",
+        "companyForeignId"
+      ],
+      "writes": [
+        "s|col|public.employments.companyForeignId",
+        "n|col|public.employments.companyForeignId",
+        "s|col|public.employments.branchForeignId",
+        "n|col|public.employments.branchForeignId"
+      ],
+      "reads": [
+        "n|tbl|public.employments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "employments"
+      ],
+      "writes": [
+        "s|fk|public.employments.employments_branchForeignId_branches_id_fkey",
+        "n|fk|public.employments.employments_branchForeignId_branches_id_fkey",
+        "e|fk|public.employments.employments_branchForeignId_branches_id_fkey",
+        "n|con|public.employments.employments_branchForeignId_branches_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.employments",
+        "n|sch|public",
+        "n|tbl|public.branches",
+        "n|sch|public",
+        "n|col|public.employments.branchForeignId",
+        "n|col|public.branches.id",
+        "e|uniqueness|public.branches.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"employments\",\"companyForeignId\"]",
+      "set": {
+        "name": "branchForeignId"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "employments",
+        "name": "employments_branchForeignId_branches_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "branchForeignId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branches",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"employments\",\"employments_companyForeignId_companies_id_fkey\"]"
+    }
+  ]
+}

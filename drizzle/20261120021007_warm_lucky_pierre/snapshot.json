@@ -1,0 +1,215 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "3038b309-8514-41da-8aeb-27f555c31003",
+  "prevIds": [
+    "9701677f-6fa3-41e4-ba28-a4a3922cf450"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "products"
+      ],
+      "writes": [
+        "s|fk|public.products.products_taxForeignId_taxs_id_fkey",
+        "n|fk|public.products.products_taxForeignId_taxs_id_fkey",
+        "e|fk|public.products.products_taxForeignId_taxs_id_fkey",
+        "n|con|public.products.products_taxForeignId_taxs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "e|col|public.products.taxForeignId"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_partners"
+      ],
+      "writes": [
+        "s|tbl|public.invoice_partners",
+        "n|tbl|public.invoice_partners",
+        "e|tbl|public.invoice_partners",
+        "n|rel|public.invoice_partners",
+        "n|type|public.invoice_partners"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "taxs",
+        "productForeignId"
+      ],
+      "writes": [
+        "s|col|public.taxs.productForeignId",
+        "n|col|public.taxs.productForeignId",
+        "e|col|public.taxs.productForeignId"
+      ],
+      "reads": [
+        "n|tbl|public.taxs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "products",
+        "taxForeignId"
+      ],
+      "writes": [
+        "s|col|public.products.taxForeignId",
+        "n|col|public.products.taxForeignId",
+        "e|col|public.products.taxForeignId"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "taxs"
+      ],
+      "writes": [
+        "s|uq|public.taxs.taxs_productForeignId_key",
+        "n|uq|public.taxs.taxs_productForeignId_key",
+        "e|uq|public.taxs.taxs_productForeignId_key",
+        "n|con|public.taxs.taxs_productForeignId_key",
+        "n|rel|public.taxs_productForeignId_key"
+      ],
+      "reads": [
+        "n|tbl|public.taxs",
+        "n|sch|public",
+        "n|col|public.taxs.productForeignId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "taxs"
+      ],
+      "writes": [
+        "s|fk|public.taxs.taxs_productForeignId_products_id_fkey",
+        "n|fk|public.taxs.taxs_productForeignId_products_id_fkey",
+        "e|fk|public.taxs.taxs_productForeignId_products_id_fkey",
+        "n|con|public.taxs.taxs_productForeignId_products_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.taxs",
+        "n|sch|public",
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.taxs.productForeignId",
+        "n|col|public.products.id",
+        "e|uniqueness|public.products.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taxs",
+        "name": "productForeignId",
+        "type": "char(32)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taxs",
+        "name": "taxs_productForeignId_products_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "productForeignId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "products",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taxs",
+        "name": "taxs_productForeignId_key",
+        "nameExplicit": false,
+        "columns": [
+          "productForeignId"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"invoice_partners\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"invoice_partners\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"invoice_partners\",\"inoviceForeignId\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"invoice_partners\",\"partnerForeignId\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"products\",\"taxForeignId\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"invoice_partners\",\"invoice_partners_inoviceForeignId_invoices_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"invoice_partners\",\"invoice_partners_partnerForeignId_partners_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"products\",\"products_taxForeignId_taxs_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"invoice_partners\",\"invoice_partners_pkey\"]"
+    }
+  ]
+}

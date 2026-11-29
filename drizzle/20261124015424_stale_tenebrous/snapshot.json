@@ -1,0 +1,69 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "5905f65b-0793-4453-bba9-1481ddd90e85",
+  "prevIds": [
+    "98259010-b9ef-4f69-a9b6-92eb780494e2"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "partner_items",
+        "isEnable"
+      ],
+      "writes": [
+        "s|col|public.partner_items.isEnable",
+        "n|col|public.partner_items.isEnable",
+        "e|col|public.partner_items.isEnable"
+      ],
+      "reads": [
+        "n|tbl|public.partner_items",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payments",
+        "instant"
+      ],
+      "writes": [
+        "s|col|public.payments.instant",
+        "n|col|public.payments.instant",
+        "e|col|public.payments.instant"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "partner_items",
+        "name": "isEnable",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"payments\",\"instant\"]"
+    }
+  ]
+}

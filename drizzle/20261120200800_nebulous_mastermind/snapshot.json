@@ -1,0 +1,1651 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "98259010-b9ef-4f69-a9b6-92eb780494e2",
+  "prevIds": [
+    "6bdfc2e9-3bf7-4c9c-92a8-1b345aa2ba1e"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "bank_accounts",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.bank_accounts.id.type",
+        "s|colprop|public.bank_accounts.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.bank_accounts",
+        "n|sch|public",
+        "n|col|public.bank_accounts.id"
+      ],
+      "sqlHash": "256a2cbf08c0eb53"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "bank_accounts",
+        "branchForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.bank_accounts.branchForeignId.type",
+        "s|colprop|public.bank_accounts.branchForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.bank_accounts",
+        "n|sch|public",
+        "n|col|public.bank_accounts.branchForeignId"
+      ],
+      "sqlHash": "65179937e2761b7b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "branches",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.branches.id.type",
+        "s|colprop|public.branches.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.branches",
+        "n|sch|public",
+        "n|col|public.branches.id"
+      ],
+      "sqlHash": "0a7c42f8acabbd71"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "branches",
+        "companyForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.branches.companyForeignId.type",
+        "s|colprop|public.branches.companyForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.branches",
+        "n|sch|public",
+        "n|col|public.branches.companyForeignId"
+      ],
+      "sqlHash": "175346afa553c352"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cashier_sessions",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.cashier_sessions.id.type",
+        "s|colprop|public.cashier_sessions.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.cashier_sessions",
+        "n|sch|public",
+        "n|col|public.cashier_sessions.id"
+      ],
+      "sqlHash": "e4b18852286f945f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cashier_sessions",
+        "branchForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.cashier_sessions.branchForeignId.type",
+        "s|colprop|public.cashier_sessions.branchForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.cashier_sessions",
+        "n|sch|public",
+        "n|col|public.cashier_sessions.branchForeignId"
+      ],
+      "sqlHash": "2e0086cb82ef3db7"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cashier_sessions",
+        "userForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.cashier_sessions.userForeignId.type",
+        "s|colprop|public.cashier_sessions.userForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.cashier_sessions",
+        "n|sch|public",
+        "n|col|public.cashier_sessions.userForeignId"
+      ],
+      "sqlHash": "18a7e63c2720af16"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cashier_transactions",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.cashier_transactions.id.type",
+        "s|colprop|public.cashier_transactions.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.cashier_transactions",
+        "n|sch|public",
+        "n|col|public.cashier_transactions.id"
+      ],
+      "sqlHash": "29e63e4095bb23f8"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cashier_transactions",
+        "cashierSessionForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.cashier_transactions.cashierSessionForeignId.type",
+        "s|colprop|public.cashier_transactions.cashierSessionForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.cashier_transactions",
+        "n|sch|public",
+        "n|col|public.cashier_transactions.cashierSessionForeignId"
+      ],
+      "sqlHash": "a6f0c84eca371707"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cashier_transactions",
+        "transactionTypeForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.cashier_transactions.transactionTypeForeignId.type",
+        "s|colprop|public.cashier_transactions.transactionTypeForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.cashier_transactions",
+        "n|sch|public",
+        "n|col|public.cashier_transactions.transactionTypeForeignId"
+      ],
+      "sqlHash": "16686639a306f202"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "companies",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.companies.id.type",
+        "s|colprop|public.companies.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.companies",
+        "n|sch|public",
+        "n|col|public.companies.id"
+      ],
+      "sqlHash": "ad1c62866a591c1d"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "deposits",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.deposits.id.type",
+        "s|colprop|public.deposits.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.deposits",
+        "n|sch|public",
+        "n|col|public.deposits.id"
+      ],
+      "sqlHash": "66a7863c0e647bd6"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "deposits",
+        "branchForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.deposits.branchForeignId.type",
+        "s|colprop|public.deposits.branchForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.deposits",
+        "n|sch|public",
+        "n|col|public.deposits.branchForeignId"
+      ],
+      "sqlHash": "4ad31a640c8f062a"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "employments",
+        "userForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.employments.userForeignId.type",
+        "s|colprop|public.employments.userForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.employments",
+        "n|sch|public",
+        "n|col|public.employments.userForeignId"
+      ],
+      "sqlHash": "e4ca43b41da71bba"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "employments",
+        "branchForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.employments.branchForeignId.type",
+        "s|colprop|public.employments.branchForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.employments",
+        "n|sch|public",
+        "n|col|public.employments.branchForeignId"
+      ],
+      "sqlHash": "a216032fbd652908"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice_items",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.invoice_items.id.type",
+        "s|colprop|public.invoice_items.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_items",
+        "n|sch|public",
+        "n|col|public.invoice_items.id"
+      ],
+      "sqlHash": "e7b84bcd96a2b704"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice_items",
+        "invoiceForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.invoice_items.invoiceForeignId.type",
+        "s|colprop|public.invoice_items.invoiceForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_items",
+        "n|sch|public",
+        "n|col|public.invoice_items.invoiceForeignId"
+      ],
+      "sqlHash": "3f27c12474661da3"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice_items",
+        "depositForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.invoice_items.depositForeignId.type",
+        "s|colprop|public.invoice_items.depositForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_items",
+        "n|sch|public",
+        "n|col|public.invoice_items.depositForeignId"
+      ],
+      "sqlHash": "c85c4dd82fb51858"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice_items",
+        "productForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.invoice_items.productForeignId.type",
+        "s|colprop|public.invoice_items.productForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_items",
+        "n|sch|public",
+        "n|col|public.invoice_items.productForeignId"
+      ],
+      "sqlHash": "99c0a5fece62afd2"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoices",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.invoices.id.type",
+        "s|colprop|public.invoices.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.invoices",
+        "n|sch|public",
+        "n|col|public.invoices.id"
+      ],
+      "sqlHash": "20f35500d5f5d199"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoices",
+        "orderForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.invoices.orderForeignId.type",
+        "s|colprop|public.invoices.orderForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.invoices",
+        "n|sch|public",
+        "n|col|public.invoices.orderForeignId"
+      ],
+      "sqlHash": "ddc339700f35208d"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoices",
+        "operationForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.invoices.operationForeignId.type",
+        "s|colprop|public.invoices.operationForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.invoices",
+        "n|sch|public",
+        "n|col|public.invoices.operationForeignId"
+      ],
+      "sqlHash": "e77e70b5d9f9bc8e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoices",
+        "partnerForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.invoices.partnerForeignId.type",
+        "s|colprop|public.invoices.partnerForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.invoices",
+        "n|sch|public",
+        "n|col|public.invoices.partnerForeignId"
+      ],
+      "sqlHash": "f5ca9b49f0f61463"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoices",
+        "transporterForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.invoices.transporterForeignId.type",
+        "s|colprop|public.invoices.transporterForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.invoices",
+        "n|sch|public",
+        "n|col|public.invoices.transporterForeignId"
+      ],
+      "sqlHash": "87a232e9232261da"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoices",
+        "branchForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.invoices.branchForeignId.type",
+        "s|colprop|public.invoices.branchForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.invoices",
+        "n|sch|public",
+        "n|col|public.invoices.branchForeignId"
+      ],
+      "sqlHash": "2bf3be772792e35e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "modules",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.modules.id.type",
+        "s|colprop|public.modules.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.modules",
+        "n|sch|public",
+        "n|col|public.modules.id"
+      ],
+      "sqlHash": "f6cc374d63cd5501"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "operations",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.operations.id.type",
+        "s|colprop|public.operations.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.operations",
+        "n|sch|public",
+        "n|col|public.operations.id"
+      ],
+      "sqlHash": "5dfffdc2265fe6b4"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "order_items",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.order_items.id.type",
+        "s|colprop|public.order_items.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.order_items",
+        "n|sch|public",
+        "n|col|public.order_items.id"
+      ],
+      "sqlHash": "7b1e250050e8a3e0"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "order_items",
+        "orderForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.order_items.orderForeignId.type",
+        "s|colprop|public.order_items.orderForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.order_items",
+        "n|sch|public",
+        "n|col|public.order_items.orderForeignId"
+      ],
+      "sqlHash": "b8d8c6d9ebdd670b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "order_items",
+        "productForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.order_items.productForeignId.type",
+        "s|colprop|public.order_items.productForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.order_items",
+        "n|sch|public",
+        "n|col|public.order_items.productForeignId"
+      ],
+      "sqlHash": "9b711dbfc081c93b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "orders",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.orders.id.type",
+        "s|colprop|public.orders.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|col|public.orders.id"
+      ],
+      "sqlHash": "9871c942ce0e96e9"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "orders",
+        "sellerForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.orders.sellerForeignId.type",
+        "s|colprop|public.orders.sellerForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|col|public.orders.sellerForeignId"
+      ],
+      "sqlHash": "dc422dc0453d1219"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "orders",
+        "clientForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.orders.clientForeignId.type",
+        "s|colprop|public.orders.clientForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|col|public.orders.clientForeignId"
+      ],
+      "sqlHash": "c07edb095ddf1895"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "orders",
+        "operationForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.orders.operationForeignId.type",
+        "s|colprop|public.orders.operationForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|col|public.orders.operationForeignId"
+      ],
+      "sqlHash": "cada6d4797cc887e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "orders",
+        "branchForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.orders.branchForeignId.type",
+        "s|colprop|public.orders.branchForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|col|public.orders.branchForeignId"
+      ],
+      "sqlHash": "a5310f2bb2ed2b5d"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "partner_items",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.partner_items.id.type",
+        "s|colprop|public.partner_items.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.partner_items",
+        "n|sch|public",
+        "n|col|public.partner_items.id"
+      ],
+      "sqlHash": "60e388de7cbd68ff"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "partner_items",
+        "partnerForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.partner_items.partnerForeignId.type",
+        "s|colprop|public.partner_items.partnerForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.partner_items",
+        "n|sch|public",
+        "n|col|public.partner_items.partnerForeignId"
+      ],
+      "sqlHash": "2f5ea4e82ebd0d5c"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "partner_items",
+        "partnerTypeForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.partner_items.partnerTypeForeignId.type",
+        "s|colprop|public.partner_items.partnerTypeForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.partner_items",
+        "n|sch|public",
+        "n|col|public.partner_items.partnerTypeForeignId"
+      ],
+      "sqlHash": "40e270585baf1384"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "partner_types",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.partner_types.id.type",
+        "s|colprop|public.partner_types.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.partner_types",
+        "n|sch|public",
+        "n|col|public.partner_types.id"
+      ],
+      "sqlHash": "4e06e369c83f887b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "partners",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.partners.id.type",
+        "s|colprop|public.partners.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.partners",
+        "n|sch|public",
+        "n|col|public.partners.id"
+      ],
+      "sqlHash": "7d055ef3209c8e65"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payment_items",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.payment_items.id.type",
+        "s|colprop|public.payment_items.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.payment_items",
+        "n|sch|public",
+        "n|col|public.payment_items.id"
+      ],
+      "sqlHash": "062a4721fb24769a"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payment_items",
+        "paymentForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.payment_items.paymentForeignId.type",
+        "s|colprop|public.payment_items.paymentForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.payment_items",
+        "n|sch|public",
+        "n|col|public.payment_items.paymentForeignId"
+      ],
+      "sqlHash": "c2b1f35716cc8dcb"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payment_items",
+        "paymentMethodForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.payment_items.paymentMethodForeignId.type",
+        "s|colprop|public.payment_items.paymentMethodForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.payment_items",
+        "n|sch|public",
+        "n|col|public.payment_items.paymentMethodForeignId"
+      ],
+      "sqlHash": "2814020d16d4ff0d"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payment_methods",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.payment_methods.id.type",
+        "s|colprop|public.payment_methods.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.payment_methods",
+        "n|sch|public",
+        "n|col|public.payment_methods.id"
+      ],
+      "sqlHash": "3cdd466acbfb2dfa"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payments",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.payments.id.type",
+        "s|colprop|public.payments.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.id"
+      ],
+      "sqlHash": "670dbe551c9c4e38"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payments",
+        "cashierSessionForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.payments.cashierSessionForeignId.type",
+        "s|colprop|public.payments.cashierSessionForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.cashierSessionForeignId"
+      ],
+      "sqlHash": "f335aea73dff1eb0"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payments",
+        "invoiceForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.payments.invoiceForeignId.type",
+        "s|colprop|public.payments.invoiceForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.invoiceForeignId"
+      ],
+      "sqlHash": "36d3db33acd9a7e2"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payments",
+        "bankAccountForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.payments.bankAccountForeignId.type",
+        "s|colprop|public.payments.bankAccountForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.bankAccountForeignId"
+      ],
+      "sqlHash": "a838698a5a2ea967"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payments",
+        "branchForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.payments.branchForeignId.type",
+        "s|colprop|public.payments.branchForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.branchForeignId"
+      ],
+      "sqlHash": "a9f2f96798c68fb7"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "permission_methods",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.permission_methods.id.type",
+        "s|colprop|public.permission_methods.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.permission_methods",
+        "n|sch|public",
+        "n|col|public.permission_methods.id"
+      ],
+      "sqlHash": "315d0f45fafeadd0"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "permissions",
+        "userForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.permissions.userForeignId.type",
+        "s|colprop|public.permissions.userForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.permissions",
+        "n|sch|public",
+        "n|col|public.permissions.userForeignId"
+      ],
+      "sqlHash": "986eca9b590236cf"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "permissions",
+        "moduleForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.permissions.moduleForeignId.type",
+        "s|colprop|public.permissions.moduleForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.permissions",
+        "n|sch|public",
+        "n|col|public.permissions.moduleForeignId"
+      ],
+      "sqlHash": "fa26889f29c07e2b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "permissions",
+        "permissionMethodForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.permissions.permissionMethodForeignId.type",
+        "s|colprop|public.permissions.permissionMethodForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.permissions",
+        "n|sch|public",
+        "n|col|public.permissions.permissionMethodForeignId"
+      ],
+      "sqlHash": "fcd0e168200eaca8"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "product_types",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.product_types.id.type",
+        "s|colprop|public.product_types.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.product_types",
+        "n|sch|public",
+        "n|col|public.product_types.id"
+      ],
+      "sqlHash": "bc051229535e6aa4"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "products",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.products.id.type",
+        "s|colprop|public.products.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.id"
+      ],
+      "sqlHash": "7b8e7ddc22fd9d15"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "products",
+        "manufactorForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.products.manufactorForeignId.type",
+        "s|colprop|public.products.manufactorForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.manufactorForeignId"
+      ],
+      "sqlHash": "e1c422d70134163b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "products",
+        "productTypeForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.products.productTypeForeignId.type",
+        "s|colprop|public.products.productTypeForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.productTypeForeignId"
+      ],
+      "sqlHash": "265d9d65813a9469"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "products",
+        "companyForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.products.companyForeignId.type",
+        "s|colprop|public.products.companyForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.companyForeignId"
+      ],
+      "sqlHash": "3834de7f1d9767e0"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sellers",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.sellers.id.type",
+        "s|colprop|public.sellers.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.sellers",
+        "n|sch|public",
+        "n|col|public.sellers.id"
+      ],
+      "sqlHash": "42adf4a4eb301682"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "taxs",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.taxs.id.type",
+        "s|colprop|public.taxs.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.taxs",
+        "n|sch|public",
+        "n|col|public.taxs.id"
+      ],
+      "sqlHash": "f2201872c2e89b14"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "transaction_methods",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.transaction_methods.id.type",
+        "s|colprop|public.transaction_methods.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.transaction_methods",
+        "n|sch|public",
+        "n|col|public.transaction_methods.id"
+      ],
+      "sqlHash": "cd4ef2f30be5e07f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.users.id.type",
+        "s|colprop|public.users.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.id"
+      ],
+      "sqlHash": "f424744a2b8334ee"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "taxs",
+        "productForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.taxs.productForeignId.type",
+        "s|colprop|public.taxs.productForeignId.default"
+      ],
+      "reads": [
+        "n|tbl|public.taxs",
+        "n|sch|public",
+        "n|col|public.taxs.productForeignId"
+      ],
+      "sqlHash": "dd81840666585ed2"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"bank_accounts\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"bank_accounts\",\"branchForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"branches\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"branches\",\"companyForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"cashier_sessions\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"cashier_sessions\",\"branchForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"cashier_sessions\",\"userForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"cashier_transactions\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"cashier_transactions\",\"cashierSessionForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"cashier_transactions\",\"transactionTypeForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"companies\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"deposits\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"deposits\",\"branchForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"employments\",\"userForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"employments\",\"branchForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoice_items\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoice_items\",\"invoiceForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoice_items\",\"depositForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoice_items\",\"productForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoices\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoices\",\"orderForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoices\",\"operationForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoices\",\"partnerForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoices\",\"transporterForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoices\",\"branchForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"modules\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"operations\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"order_items\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"order_items\",\"orderForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"order_items\",\"productForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"orders\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"orders\",\"sellerForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"orders\",\"clientForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"orders\",\"operationForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"orders\",\"branchForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"partner_items\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"partner_items\",\"partnerForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"partner_items\",\"partnerTypeForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"partner_types\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"partners\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payment_items\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payment_items\",\"paymentForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payment_items\",\"paymentMethodForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payment_methods\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payments\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payments\",\"cashierSessionForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payments\",\"invoiceForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payments\",\"bankAccountForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"payments\",\"branchForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"permission_methods\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"permissions\",\"userForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"permissions\",\"moduleForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"permissions\",\"permissionMethodForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"product_types\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"products\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"products\",\"manufactorForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"products\",\"productTypeForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"products\",\"companyForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"sellers\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"taxs\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"transaction_methods\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"id\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"taxs\",\"productForeignId\"]",
+      "set": {
+        "type": "char(36)"
+      }
+    }
+  ]
+}
