@@ -49,9 +49,35 @@ describe("API composition", () => {
     const operations = Object.values(response.json().paths).flatMap((path) =>
       Object.keys(path as object).filter((method) => ["get", "post", "put", "delete"].includes(method)),
     );
-    expect(operations).toHaveLength(126);
+    expect(operations).toHaveLength(127);
     expect(response.json().paths["/prompt"].post).toBeDefined();
     expect(response.json().paths["/logout"].post).toBeDefined();
+  });
+
+  it("returns the last product code for the authenticated company", async () => {
+    const lookup = vi.spyOn(ProductRepositoryDrizzle.prototype, "findLastProductCode")
+      .mockResolvedValue("10");
+    const cookies = { token: app.jwt.sign({ username: "qa-user" }) };
+    const headers = { company: app.jwt.sign({ id: "branch-id", company: "company-id" }) };
+
+    expect((await app.inject({ method: "GET", url: "/products/last-code" })).statusCode).toBe(401);
+    expect((await app.inject({ method: "GET", url: "/products/last-code", cookies })).statusCode).toBe(401);
+    expect(lookup).not.toHaveBeenCalled();
+
+    const response = await app.inject({
+      method: "GET", url: "/products/last-code?companyForeignId=other-company", cookies, headers,
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ lastProductCode: "10" });
+    expect(lookup).toHaveBeenCalledExactlyOnceWith("company-id");
+    expect(PermissionRepositoryDrizzle.prototype.canAccessModule)
+      .toHaveBeenCalledWith("qa-user", "PRODUCT", "GET");
+
+    lookup.mockResolvedValue("");
+    expect((await app.inject({ method: "GET", url: "/products/last-code", cookies, headers })).statusCode).toBe(404);
+
+    vi.mocked(PermissionRepositoryDrizzle.prototype.canAccessModule).mockResolvedValue(false);
+    expect((await app.inject({ method: "GET", url: "/products/last-code", cookies, headers })).statusCode).toBe(403);
   });
 
   describe.each([

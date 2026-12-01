@@ -9,9 +9,8 @@ import { BranchGateway } from "@/domain/entities/company-module/branch/branch.ga
 
 export type UpdateCashierSessionInputDto = {
   id: string;
-  openInstant: string;
-  closeInstant: string | null;
   money: number;
+  addCloseInstat: boolean;
   username: string;
   branchForeignId: string;
 };
@@ -23,10 +22,10 @@ export type UpdateCashierSessionOutputDto = {
   money: number;
 };
 
-export class UpdateCashierSessionUsecase
-  implements
-    Usecase<UpdateCashierSessionInputDto, UpdateCashierSessionOutputDto>
-{
+export class UpdateCashierSessionUsecase implements Usecase<
+  UpdateCashierSessionInputDto,
+  UpdateCashierSessionOutputDto
+> {
   private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly cashierSessionGateway: CashierSessionGateway,
@@ -53,9 +52,8 @@ export class UpdateCashierSessionUsecase
   async execute(
     {
       id,
-      openInstant,
-      closeInstant,
       money,
+      addCloseInstat,
       username,
       branchForeignId,
     }: UpdateCashierSessionInputDto,
@@ -95,8 +93,8 @@ export class UpdateCashierSessionUsecase
 
     const newCashierSession = CashierSession.create(
       id,
-      openInstant,
-      closeInstant,
+      existSession.openInstant,
+      addCloseInstat ? new Date().toISOString() : existSession.closeInstant,
       money,
       [],
       existSession.cashierTransaction,

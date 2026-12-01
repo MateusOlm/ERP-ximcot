@@ -2,7 +2,7 @@ import { listPagination, searchPattern } from "../../list-pagination";
 import { Product } from "@/domain/entities/product-module/product/product";
 import { ProductGateway, ProductListFilters } from "@/domain/entities/product-module/product/product.gateway";
 import { productsTable } from "../../schema/product.schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { DrizzleDB } from "../../drizzle";
 import { mapProduct, ProductQueryProps } from "./product-mapper";
 
@@ -116,7 +116,19 @@ export class ProductRepositoryDrizzle implements ProductGateway {
     return this.presentOutput(query);
   }
 
-  
+  async findLastProductCode(companyForeignId: string): Promise<string> {
+    const [result] = await this.drizzle
+      .select({
+        lastProductCode: sql<string | null>`max(case
+          when ${productsTable.code} ~ '^[0-9]+$'
+          then ${productsTable.code}::numeric
+        end)::text`,
+      })
+      .from(productsTable)
+      .where(eq(productsTable.companyForeignId, companyForeignId));
+
+    return result?.lastProductCode ?? "";
+  }
 
   private presentOutput(query: QueryProps | undefined): Product {
     if (!query) return query as never;

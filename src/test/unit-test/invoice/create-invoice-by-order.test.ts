@@ -15,13 +15,14 @@ describe("create invoice by order", () => {
   beforeEach(() => {
     gateways = {
       invoice: { save: vi.fn(), findLastOrderNumberByBranch: vi.fn().mockResolvedValue(8) },
+      invoiceItem: { save: vi.fn() },
       partner: { findById: vi.fn().mockResolvedValue({ id: "carrier", partnerItems: [{ isEnable: true, partnerType: { name: "TRANSPORTER" } }] }) },
       branch: { findById: vi.fn().mockResolvedValue({ id: "branch", name: "Main" }) },
-      order: { findById: vi.fn().mockResolvedValue({ id: "order", orderNumber: 3, invoiceForeignId: null, operation: { id: "sale", isInput: false, name: "Sale" }, client: { id: "client", partnerItems: [{ isEnable: true, partnerType: { name: "CLIENT" } }] }, seller: { id: "seller" } }) },
+      order: { findById: vi.fn().mockResolvedValue({ id: "order", orderNumber: 3, invoiceForeignId: null, operation: { id: "sale", isInput: false, name: "Sale" }, client: { id: "client", partnerItems: [{ isEnable: true, partnerType: { name: "CLIENT" } }] }, seller: { id: "seller" }, deposit: { id: "deposit", name: "Main deposit" }, orderItems: [] }) },
       cashier: { findLastCashierByUsername: vi.fn().mockResolvedValue({ closeInstant: null }) },
       permission: { canAccessModule: vi.fn().mockResolvedValue(true) },
     };
-    usecase = CreateInvoiceByOrderUsecase.create(gateways.invoice, gateways.partner, gateways.branch, gateways.order, gateways.cashier, gateways.permission);
+    usecase = CreateInvoiceByOrderUsecase.create(gateways.invoice, gateways.invoiceItem, gateways.partner, gateways.branch, gateways.order, gateways.cashier, gateways.permission);
   });
   it("creates the next invoice for the branch and preserves the order", async () => {
     const output = await usecase.execute(input, "authenticated");

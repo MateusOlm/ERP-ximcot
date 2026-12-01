@@ -6,6 +6,7 @@ import { operationsTable } from "./operation.schema";
 import { partnersTable } from "./partner.schema";
 import { sellersTable } from "./seller.schema";
 import { orderItemsTable } from "./order-item.schema";
+import { depositsTable } from "./deposit.schema";
 
 export const ordersTable = pgTable("orders", {
   id: char({ length: 36 }).primaryKey(),
@@ -19,6 +20,9 @@ export const ordersTable = pgTable("orders", {
   operationForeignId: char({ length: 36 })
     .notNull()
     .references(() => operationsTable.id),
+  depositForeignId: char({ length: 36 })
+    .notNull()
+    .references(() => depositsTable.id),
   branchForeignId: char({ length: 36 })
     .notNull()
     .references(() => branchesTable.id),
@@ -31,6 +35,7 @@ export const ordersRelations = () => defineRelations(
     sellersTable,
     partnersTable,
     operationsTable,
+    depositsTable,
     branchesTable,
     orderItemsTable,
   },
@@ -47,6 +52,10 @@ export const ordersRelations = () => defineRelations(
       operation: relation.one.operationsTable({
         from: relation.ordersTable.operationForeignId,
         to: relation.operationsTable.id,
+      }),
+      deposit: relation.one.depositsTable({
+        from: relation.ordersTable.depositForeignId,
+        to: relation.depositsTable.id,
       }),
       branch: relation.one.branchesTable({
         from: relation.ordersTable.branchForeignId,

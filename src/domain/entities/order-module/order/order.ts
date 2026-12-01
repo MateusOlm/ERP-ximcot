@@ -4,6 +4,7 @@ import { Operation } from "@/domain/entities/invoice-module/operation/operation"
 import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
 import { Client } from "@/domain/entities/partner-module/partner/client/client";
 import { Seller } from "@/domain/entities/order-module/seller/seller";
+import { Deposit } from "../../invoice-module/deposit/deposit";
 
 export type OrderProps = {
   id: string;
@@ -14,6 +15,7 @@ export type OrderProps = {
   client: Client;
   operation: Operation;
   orderItems: OrderItem[];
+  deposit: Deposit;
   branch: Branch;
 };
 
@@ -29,6 +31,7 @@ export class Order {
     client: Client,
     operation: Operation,
     orderItems: OrderItem[] = [],
+    deposit: Deposit,
     branch: Branch,
   ) {
     return new Order({
@@ -39,6 +42,7 @@ export class Order {
       client,
       operation,
       orderItems,
+      deposit,
       branch,
     });
   }
@@ -73,6 +77,10 @@ export class Order {
 
   public get branch(): Branch {
     return this.props.branch;
+  }
+
+  public get deposit(): Deposit {
+    return this.props.deposit;
   }
 
   public static get moduleName(): string {

@@ -34,3 +34,26 @@ describe("list filters SQL", () => {
     }
   });
 });
+
+describe("last product code SQL", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("aggregates codes numerically, guards nonnumeric codes and scopes by company", async () => {
+    const query = vi.spyOn(drizzleDB.$client, "query")
+      .mockResolvedValue({ rows: [["10"]] } as never);
+    const repository = ProductRepositoryDrizzle.create(drizzleDB);
+
+    expect(await repository.findLastProductCode("company-id")).toBe("10");
+    const [config, params] = query.mock.calls[0] as unknown as [{ text: string }, unknown[]];
+    expect(config.text).toContain("max(case");
+    expect(config.text).toContain("~ '^[0-9]+$'");
+    expect(config.text).toContain('"code"::numeric');
+    expect(config.text).toContain('where "products"."companyForeignId" = $1');
+    expect(params).toEqual(["company-id"]);
+  });
+
+  it("returns an empty string when there are no numeric product codes", async () => {
+    vi.spyOn(drizzleDB.$client, "query").mockResolvedValue({ rows: [[null]] } as never);
+    expect(await ProductRepositoryDrizzle.create(drizzleDB).findLastProductCode("company-id")).toBe("");
+  });
+});

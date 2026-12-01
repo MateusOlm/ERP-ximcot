@@ -11,6 +11,8 @@ import { IllegalOperationError } from "@/domain/errors/global-errors/illegal-ope
 import { OrderGateway } from "@/domain/entities/order-module/order/order.gateway";
 import { CashierSessionGateway } from "@/domain/entities/cashier-module/cashier-session/cashier-session.gateway";
 import { CloseCashierSessionError } from "@/domain/errors/global-errors/close-cashier-session-error";
+import { InvoiceItemGateway } from "@/domain/entities/invoice-module/invoice-item/invoice-item.gateway";
+import { InvoiceItem } from "@/domain/entities/invoice-module/invoice-item/invoice-item";
 
 export type CreateInvoiceByOrderInputDto = {
   freight_type?: string | null;
@@ -147,6 +149,7 @@ export class CreateInvoiceByOrderUsecase implements Usecase<
   private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly invoiceGateway: InvoiceGateway,
+    private readonly invoiceItemGateway: InvoiceItemGateway,
     private readonly partnerGateway: PartnerGateway,
     private readonly branchGateway: BranchGateway,
     private readonly orderGateway: OrderGateway,
@@ -155,6 +158,7 @@ export class CreateInvoiceByOrderUsecase implements Usecase<
 
   public static create(
     invoiceGateway: InvoiceGateway,
+    invoiceItemGateway: InvoiceItemGateway,
     partnerGateway: PartnerGateway,
     branchGateway: BranchGateway,
     orderGateway: OrderGateway,
@@ -163,6 +167,7 @@ export class CreateInvoiceByOrderUsecase implements Usecase<
   ) {
     const usecase = new CreateInvoiceByOrderUsecase(
       invoiceGateway,
+      invoiceItemGateway,
       partnerGateway,
       branchGateway,
       orderGateway,
@@ -182,28 +187,39 @@ export class CreateInvoiceByOrderUsecase implements Usecase<
     }: CreateInvoiceByOrderInputDto,
     authenticatedUsername?: string,
   ): Promise<CreateInvoiceByOrderOutputDto> {
-    const [order, transporter, branch, cashierSession, permission] = await Promise.all([
-      this.orderGateway.findById(orderForeignId, branchForeignId),
-      transporterForeignId ? this.partnerGateway.findById(transporterForeignId) : null,
-      this.branchGateway.findById(branchForeignId),
-      this.cashierSessionGateway.findLastCashierByUsername(username, branchForeignId),
-      this.authorizationGateway.canAccessModule(
-        authenticatedUsername ?? "",
-        Invoice.moduleName,
-        "POST",
-      ),
-    ]);
+    const [order, transporter, branch, cashierSession, permission] =
+      await Promise.all([
+        this.orderGateway.findById(orderForeignId, branchForeignId),
+        transporterForeignId
+          ? this.partnerGateway.findById(transporterForeignId)
+          : null,
+        this.branchGateway.findById(branchForeignId),
+        this.cashierSessionGateway.findLastCashierByUsername(
+          username,
+          branchForeignId,
+        ),
+        this.authorizationGateway.canAccessModule(
+          authenticatedUsername ?? "",
+          Invoice.moduleName,
+          "POST",
+        ),
+      ]);
 
     if (!permission) {
       throw new PermissionDenied("The user can not access this module");
     }
 
-    if ((transporterForeignId && !transporter) || !branch || !order || !cashierSession) {
+    if (
+      (transporterForeignId && !transporter) ||
+      !branch ||
+      !order ||
+      !cashierSession
+    ) {
       throw new ResourceNotFoundError(
         "Not found a transporte or a branch or order or a cashier session with submitted id",
       );
     }
-    
+
     if (cashierSession.closeInstant) {
       console.log("teste: ", cashierSession.closeInstant);
       throw new CloseCashierSessionError("The cashier session is close");
@@ -227,7 +243,12 @@ export class CreateInvoiceByOrderUsecase implements Usecase<
       );
     }
 
-    if (!order.operation.isInput && !order.client.partnerItems.some((item) => item.isEnable && item.partnerType.name === "CLIENT")) {
+    if (
+      !order.operation.isInput &&
+      !order.client.partnerItems.some(
+        (item) => item.isEnable && item.partnerType.name === "CLIENT",
+      )
+    ) {
       throw new IllegalOperationError(
         "Invalid operation. The submitted partner is not a client",
       );
@@ -254,6 +275,20 @@ export class CreateInvoiceByOrderUsecase implements Usecase<
 
     await this.invoiceGateway.save(newInvoice);
 
+    for (const orderItem of order.orderItems) {
+      const invoiceItem = InvoiceItem.create(
+        undefined,
+        newInvoice.id,
+        orderItem.quantity,
+        orderItem.sellingPrice,
+        orderItem.product.tax.aliquotaIcms,
+        orderItem.product.tax.aliquotaIpi,
+        order.deposit,
+        orderItem.product,
+      );
+      await this.invoiceItemGateway.save(invoiceItem);
+    }
+
     const output = this.presentOutput(newInvoice);
 
     return output;
@@ -278,22 +313,24 @@ export class CreateInvoiceByOrderUsecase implements Usecase<
         email: invoice.externalParty.email,
         telephone: invoice.externalParty.telephone,
       },
-      transporter: invoice.transporter ? {
-        id: invoice.transporter.id,
-        name: invoice.transporter.name,
-        companyName: invoice.transporter.companyName,
-        document: invoice.transporter.document,
-        email: invoice.transporter.email,
-        telephone: invoice.transporter.telephone,
-        cepCode: invoice.transporter.cepCode,
-        street: invoice.transporter.street,
-        homeNumber: invoice.transporter.homeNumber,
-        state: invoice.transporter.state,
-        city: invoice.transporter.city,
-        neighborhood: invoice.transporter.neighborhood,
-        addressComplementInfo: invoice.transporter.addressComplementInfo,
-        additionalAddressInfo: invoice.transporter.additionalAddressInfo,
-      } : null,
+      transporter: invoice.transporter
+        ? {
+            id: invoice.transporter.id,
+            name: invoice.transporter.name,
+            companyName: invoice.transporter.companyName,
+            document: invoice.transporter.document,
+            email: invoice.transporter.email,
+            telephone: invoice.transporter.telephone,
+            cepCode: invoice.transporter.cepCode,
+            street: invoice.transporter.street,
+            homeNumber: invoice.transporter.homeNumber,
+            state: invoice.transporter.state,
+            city: invoice.transporter.city,
+            neighborhood: invoice.transporter.neighborhood,
+            addressComplementInfo: invoice.transporter.addressComplementInfo,
+            additionalAddressInfo: invoice.transporter.additionalAddressInfo,
+          }
+        : null,
       invoiceItems: invoice.invoiceItems.map((invoiceItem) => {
         return {
           id: invoiceItem.id,
@@ -315,13 +352,15 @@ export class CreateInvoiceByOrderUsecase implements Usecase<
             observation: invoiceItem.product.observation,
             ncm: invoiceItem.product.ncm,
             isEnable: invoiceItem.product.isEnable,
-            manufactor: invoiceItem.product.manufactor ? {
-              id: invoiceItem.product.manufactor.id,
-              name: invoiceItem.product.manufactor.name,
-              document: invoiceItem.product.manufactor.document,
-              email: invoiceItem.product.manufactor.email,
-              telephone: invoiceItem.product.manufactor.telephone,
-            } : null,
+            manufactor: invoiceItem.product.manufactor
+              ? {
+                  id: invoiceItem.product.manufactor.id,
+                  name: invoiceItem.product.manufactor.name,
+                  document: invoiceItem.product.manufactor.document,
+                  email: invoiceItem.product.manufactor.email,
+                  telephone: invoiceItem.product.manufactor.telephone,
+                }
+              : null,
             tax: {
               id: invoiceItem.product.tax.id,
               aliquotaIcms: invoiceItem.product.tax.aliquotaIcms,

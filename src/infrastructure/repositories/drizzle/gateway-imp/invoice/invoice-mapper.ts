@@ -70,7 +70,7 @@ export function mapInvoiceItem(query: InvoiceItemQueryProps): InvoiceItem {
 }
 
 export function mapInvoice(query: InvoiceQueryProps): Invoice {
-  if (!query.operation || !query.partner || !query.transporter || !query.branch) {
+  if (!query.operation || !query.partner || !query.branch) {
     return undefined as never;
   }
   const operation = Operation.create(

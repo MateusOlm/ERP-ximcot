@@ -117,6 +117,7 @@ import { GetProductTypeByIdRoute } from "@/infrastructure/api/fastify/routes/pro
 import { GetProductTypesRoute } from "@/infrastructure/api/fastify/routes/product-module/product-types/get-product-types.route";
 import { UpdateProductTypeRoute } from "@/infrastructure/api/fastify/routes/product-module/product-types/update-product-type.route";
 import { CreateProductRoute } from "@/infrastructure/api/fastify/routes/product-module/products/create-product.route";
+import { GetLastProductCodeRoute } from "@/infrastructure/api/fastify/routes/product-module/products/get-last-product-code.route";
 import { GetProductByCodeRoute } from "@/infrastructure/api/fastify/routes/product-module/products/get-product-by-code.route";
 import { GetProductsRoute } from "@/infrastructure/api/fastify/routes/product-module/products/get-products.route";
 import { UpdateProductRoute } from "@/infrastructure/api/fastify/routes/product-module/products/update-product.route";
@@ -254,6 +255,7 @@ export function makeRoutes(usecases: Usecases): Record<Policy, Route[]> {
       UpdateProductTypeRoute.create(usecases.updateProductTypeUsecase),
       CreateProductRoute.create(usecases.createProductUsecase),
       GetProductByIdRoute.create(usecases.findProductByCodeUsecase),
+      GetLastProductCodeRoute.create(usecases.findLastProductCodeUsecase),
       GetProductByCodeRoute.create(usecases.findProductByCodeUsecase),
       GetProductsRoute.create(usecases.listProductUsecase),
       UpdateProductRoute.create(usecases.updateProductUsecase),

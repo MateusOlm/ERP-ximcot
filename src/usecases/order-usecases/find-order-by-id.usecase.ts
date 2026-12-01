@@ -40,6 +40,12 @@ export type FindOrderByIdOutputDTO = {
     addressComplementInfo: string | null;
     additionalAddressInfo: string | null;
   };
+
+  deposit: {
+    id: string;
+    name: string;
+  };
+
   orderItems: {
     id: string;
     orderForeignId: string;
@@ -80,9 +86,10 @@ export type FindOrderByIdOutputDTO = {
   }[];
 };
 
-export class FindOrderByIdUsecase
-  implements Usecase<FindOderByIdInputDTO, FindOrderByIdOutputDTO>
-{
+export class FindOrderByIdUsecase implements Usecase<
+  FindOderByIdInputDTO,
+  FindOrderByIdOutputDTO
+> {
   private authorizationGateway!: PermissionGateway;
   private constructor(private readonly orderGateway: OrderGateway) {}
 
@@ -155,6 +162,10 @@ export class FindOrderByIdUsecase
         addressComplementInfo: order.client.addressComplementInfo,
         additionalAddressInfo: order.client.additionalAddressInfo,
       },
+      deposit: {
+        id: order.deposit.id,
+        name: order.deposit.name,
+      },
       orderItems: order.orderItems.map((orderItem) => {
         return {
           id: orderItem.id,
@@ -171,13 +182,15 @@ export class FindOrderByIdUsecase
             observation: orderItem.product.observation,
             ncm: orderItem.product.ncm,
             isEnable: orderItem.product.isEnable,
-            manufactor: orderItem.product.manufactor ? {
-              id: orderItem.product.manufactor.id,
-              name: orderItem.product.manufactor.name,
-              document: orderItem.product.manufactor.document,
-              email: orderItem.product.manufactor.email,
-              telephone: orderItem.product.manufactor.telephone,
-            } : null,
+            manufactor: orderItem.product.manufactor
+              ? {
+                  id: orderItem.product.manufactor.id,
+                  name: orderItem.product.manufactor.name,
+                  document: orderItem.product.manufactor.document,
+                  email: orderItem.product.manufactor.email,
+                  telephone: orderItem.product.manufactor.telephone,
+                }
+              : null,
             tax: {
               id: orderItem.product.tax.id,
               aliquotaIcms: orderItem.product.tax.aliquotaIcms,

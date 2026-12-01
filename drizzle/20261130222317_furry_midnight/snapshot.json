@@ -1,0 +1,375 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "718b27bb-b5d0-4498-90d2-4718413368cd",
+  "prevIds": [
+    "5905f65b-0793-4453-bba9-1481ddd90e85"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "branches",
+        "document"
+      ],
+      "writes": [
+        "s|col|public.branches.document",
+        "n|col|public.branches.document",
+        "e|col|public.branches.document"
+      ],
+      "reads": [
+        "n|tbl|public.branches",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "orders",
+        "depositForeignId"
+      ],
+      "writes": [
+        "s|col|public.orders.depositForeignId",
+        "n|col|public.orders.depositForeignId",
+        "e|col|public.orders.depositForeignId"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "companies",
+        "root"
+      ],
+      "writes": [
+        "s|colprop|public.companies.root.type",
+        "s|colprop|public.companies.root.default"
+      ],
+      "reads": [
+        "n|tbl|public.companies",
+        "n|sch|public",
+        "n|col|public.companies.root"
+      ],
+      "sqlHash": "72d6322f339e5551"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoices",
+        "freight_type"
+      ],
+      "writes": [
+        "s|colprop|public.invoices.freight_type.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.invoices",
+        "n|sch|public",
+        "n|col|public.invoices.freight_type"
+      ],
+      "sqlHash": "0da3b21afc24cc27"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoices",
+        "transporterForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.invoices.transporterForeignId.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.invoices",
+        "n|sch|public",
+        "n|col|public.invoices.transporterForeignId"
+      ],
+      "sqlHash": "9f16dedbba3547f3"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "products",
+        "manufactorCode"
+      ],
+      "writes": [
+        "s|colprop|public.products.manufactorCode.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.manufactorCode"
+      ],
+      "sqlHash": "aaecfced85b59688"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "products",
+        "ncm"
+      ],
+      "writes": [
+        "s|colprop|public.products.ncm.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.ncm"
+      ],
+      "sqlHash": "0d3dac7bfe38586d"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "products",
+        "manufactorForeignId"
+      ],
+      "writes": [
+        "s|colprop|public.products.manufactorForeignId.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.manufactorForeignId"
+      ],
+      "sqlHash": "7ad63edff00cacde"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sellers",
+        "document"
+      ],
+      "writes": [
+        "s|colprop|public.sellers.document.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.sellers",
+        "n|sch|public",
+        "n|col|public.sellers.document"
+      ],
+      "sqlHash": "9d39b984e2d504b5"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "document"
+      ],
+      "writes": [
+        "s|colprop|public.users.document.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.document"
+      ],
+      "sqlHash": "b5e200fbfa65bd18"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "email"
+      ],
+      "writes": [
+        "s|colprop|public.users.email.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.email"
+      ],
+      "sqlHash": "fb7521ebb57d0a4e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "telephone"
+      ],
+      "writes": [
+        "s|colprop|public.users.telephone.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.telephone"
+      ],
+      "sqlHash": "42ae64a60bcf156d"
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "orders"
+      ],
+      "writes": [
+        "s|fk|public.orders.orders_depositForeignId_deposits_id_fkey",
+        "n|fk|public.orders.orders_depositForeignId_deposits_id_fkey",
+        "e|fk|public.orders.orders_depositForeignId_deposits_id_fkey",
+        "n|con|public.orders.orders_depositForeignId_deposits_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.orders",
+        "n|sch|public",
+        "n|tbl|public.deposits",
+        "n|sch|public",
+        "n|col|public.orders.depositForeignId",
+        "n|col|public.deposits.id",
+        "e|uniqueness|public.deposits.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branches",
+        "name": "document",
+        "type": "varchar(14)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "depositForeignId",
+        "type": "char(36)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "orders_depositForeignId_deposits_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "depositForeignId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "deposits",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"companies\",\"root\"]",
+      "set": {
+        "type": "varchar(8)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoices\",\"freight_type\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invoices\",\"transporterForeignId\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"products\",\"manufactorCode\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"products\",\"ncm\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"products\",\"manufactorForeignId\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"sellers\",\"document\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"document\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"email\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"telephone\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

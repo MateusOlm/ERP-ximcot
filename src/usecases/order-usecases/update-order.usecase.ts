@@ -9,6 +9,7 @@ import { ClientGateway } from "@/domain/entities/partner-module/partner/client/c
 import { SellerGateway } from "@/domain/entities/order-module/seller/seller.gateway";
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
+import { DepositGateway } from "@/domain/entities/invoice-module/deposit/deposit.gateway";
 
 export type UpdateOrderInputDTO = {
   id: string;
@@ -16,6 +17,7 @@ export type UpdateOrderInputDTO = {
   sellerForeignId: string;
   clientForeignId: string;
   operationForeignId: string;
+  depositForeignId: string;
   branchForeignId: string;
 };
 
@@ -48,6 +50,12 @@ export type UpdateOrderOutputDTO = {
     addressComplementInfo: string | null;
     additionalAddressInfo: string | null;
   };
+
+  deposit: {
+    id: string;
+    name: string;
+  },
+
   orderItems: {
     id: string;
     orderForeignId: string;
@@ -99,6 +107,7 @@ export class UpdateOrderUsecase
     private readonly clientGateway: ClientGateway,
     private readonly operationGateway: OperationGateway,
     private readonly orderItemsGateway: OrderItemsGateway,
+    private readonly depositGateway: DepositGateway,
   ) {}
 
   public static create(
@@ -108,6 +117,7 @@ export class UpdateOrderUsecase
     clientGateway: ClientGateway,
     operationGateway: OperationGateway,
     orderItemsGateway: OrderItemsGateway,
+    depositGateway: DepositGateway,
 
     authorizationGateway: PermissionGateway,
   ) {
@@ -118,6 +128,7 @@ export class UpdateOrderUsecase
       clientGateway,
       operationGateway,
       orderItemsGateway,
+      depositGateway,
     );
     usecase.authorizationGateway = authorizationGateway;
     return usecase;
@@ -131,16 +142,18 @@ export class UpdateOrderUsecase
       clientForeignId,
       operationForeignId,
       branchForeignId,
+      depositForeignId,
     }: UpdateOrderInputDTO,
     authenticatedUsername?: string,
   ): Promise<UpdateOrderOutputDTO> {
-    const [existOrder, seller, client, operation, orderItems, permission] =
+    const [existOrder, seller, client, operation, orderItems, deposit, permission] =
       await Promise.all([
         this.orderGateway.findById(id, branchForeignId),
         this.sellerGateway.findById(sellerForeignId),
         this.clientGateway.findById(clientForeignId),
         this.operationGateway.findById(operationForeignId),
         this.orderItemsGateway.listByOrderFk(id),
+        this.depositGateway.findById(depositForeignId),
         this.authorizationGateway.canAccessModule(
           authenticatedUsername ?? "",
           Order.moduleName,
@@ -152,9 +165,9 @@ export class UpdateOrderUsecase
       throw new PermissionDenied("The user can not access this module");
     }
 
-    if (!existOrder || !seller || !client || !operation) {
+    if (!existOrder || !seller || !client || !operation || !deposit) {
       throw new ResourceNotFoundError(
-        "Not found a order or a seller or a client or a operation with respective submitted id",
+        "Not found a order or a seller or a client or a operation or a deposit with respective submitted id",
       );
     }
 
@@ -166,6 +179,7 @@ export class UpdateOrderUsecase
       client,
       operation,
       orderItems,
+      deposit,
       existOrder.branch,
     );
 
@@ -205,6 +219,10 @@ export class UpdateOrderUsecase
         neighborhood: order.client.neighborhood,
         addressComplementInfo: order.client.addressComplementInfo,
         additionalAddressInfo: order.client.additionalAddressInfo,
+      },
+      deposit: {
+        id: order.deposit.id,
+        name: order.deposit.name,
       },
       orderItems: order.orderItems.map((orderItem) => {
         return {

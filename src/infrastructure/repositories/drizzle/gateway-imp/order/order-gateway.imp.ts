@@ -11,6 +11,7 @@ const orderWith = {
   seller: true,
   client: { with: { partnerItems: { with: { partnerType: true } } } },
   operation: true,
+  deposit: { with: { branch: { with: { company: true } } } },
   branch: { with: { company: true } },
   invoice: true,
   orderItems: {
@@ -30,6 +31,7 @@ export class OrderRepositoryDrizzle implements OrderGateway {
       sellerForeignId: entity.seller.id,
       clientForeignId: entity.client.id,
       operationForeignId: entity.operation.id,
+      depositForeignId: entity.deposit.id,
       branchForeignId: entity.branch.id,
     });
     return entity;
@@ -40,6 +42,7 @@ export class OrderRepositoryDrizzle implements OrderGateway {
       sellerForeignId: entity.seller.id,
       clientForeignId: entity.client.id,
       operationForeignId: entity.operation.id,
+      depositForeignId: entity.deposit.id,
       branchForeignId: entity.branch.id,
     }).where(eq(ordersTable.id, entity.id));
     return entity;

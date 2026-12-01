@@ -103,6 +103,7 @@ import { FindProductTypeByIdUsecase } from "@/usecases/product-type-usecases/fin
 import { ListProductTypeUsecase } from "@/usecases/product-type-usecases/list-product-type.usecase";
 import { UpdateProductTypeUsecase } from "@/usecases/product-type-usecases/update-product-type.usecase";
 import { CreateProductUsecase } from "@/usecases/product-usecases/create-product.usecase";
+import { FindLastProductCodeUsecase } from "@/usecases/product-usecases/find-last-product-code";
 import { FindProductByCodeUsecase } from "@/usecases/product-usecases/find-product-by-code.usecase";
 import { ListProductUsecase } from "@/usecases/product-usecases/list-product.usecase";
 import { UpdateProductUsecase } from "@/usecases/product-usecases/update-product.usecase";
@@ -308,6 +309,7 @@ export function makeUsecases(
     ),
     createInvoiceByOrderUsecase: CreateInvoiceByOrderUsecase.create(
       gateways.invoiceGateway,
+      gateways.invoiceItemGateway,
       gateways.partnerGateway,
       gateways.branchGateway,
       gateways.orderGateway,
@@ -403,6 +405,7 @@ export function makeUsecases(
       gateways.sellerGateway,
       gateways.clientGateway,
       gateways.operationGateway,
+      gateways.depositGateway,
       gateways.branchGateway,
       gateways.permissionGateway,
     ),
@@ -422,6 +425,7 @@ export function makeUsecases(
       gateways.clientGateway,
       gateways.operationGateway,
       gateways.orderItemsGateway,
+      gateways.depositGateway,
       gateways.permissionGateway,
     ),
     createPartnerItemUsecase: CreatePartnerItemUsecase.create(
@@ -602,6 +606,10 @@ export function makeUsecases(
       gateways.manufactorGateway,
       gateways.productTypeGateway,
       gateways.companyGateway,
+      gateways.permissionGateway,
+    ),
+    findLastProductCodeUsecase: FindLastProductCodeUsecase.create(
+      gateways.productGateway,
       gateways.permissionGateway,
     ),
     findProductByCodeUsecase: FindProductByCodeUsecase.create(

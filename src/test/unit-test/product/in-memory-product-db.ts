@@ -36,6 +36,13 @@ export class InMemoryProductDb implements ProductGateway {
     )!;
   }
 
+  async findLastProductCode(companyForeignId: string): Promise<string> {
+    const codes = this.items
+      .filter((product) => product.company.id === companyForeignId && /^[0-9]+$/.test(product.code))
+      .map((product) => BigInt(product.code));
+    return codes.length ? codes.reduce((max, code) => code > max ? code : max).toString() : "";
+  }
+
   async findByCode(code: string, companyForeignId?: string): Promise<Product> {
     return this.items.find(
       (product) =>

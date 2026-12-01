@@ -100,18 +100,14 @@ export class UpdateCashierSessionRoute
         type: "object",
         additionalProperties: false,
         properties: {
-          openInstant: {
-            type: "string",
-          },
-          closeInstant: {
-            type: "string",
-            nullable: true,
+          addCloseInstat: {
+            type: "boolean",
           },
           money: {
             type: "number",
           },
         },
-        required: ["openInstant", "closeInstant", "money"],
+        required: ["addCloseInstat", "money"],
       },
       response: {
         403: {

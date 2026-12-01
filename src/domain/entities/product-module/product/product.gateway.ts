@@ -15,4 +15,5 @@ export interface ProductGateway {
   list(companyForeignId: string, filters?: ProductListFilters): Promise<Product[]>;
   findById(id: string, companyForeignId: string): Promise<Product>;
   findByCode(code: string, companyForeignId: string): Promise<Product>;
+  findLastProductCode(companyForeignId: string): Promise<string>;
 }

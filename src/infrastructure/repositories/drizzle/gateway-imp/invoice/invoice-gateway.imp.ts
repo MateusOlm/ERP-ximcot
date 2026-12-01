@@ -31,6 +31,7 @@ const invoiceWith = {
       seller: true,
       client: { with: { partnerItems: { with: { partnerType: true } } } },
       operation: true,
+      deposit: { with: { branch: { with: { company: true } } } },
       branch: { with: { company: true } },
       orderItems: { with: { product: { with: productWith } } },
     },

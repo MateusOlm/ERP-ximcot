@@ -8,11 +8,13 @@ import { SellerGateway } from "@/domain/entities/order-module/seller/seller.gate
 import { ResourceNotFoundError } from "@/domain/errors/global-errors/resource-not-found-error";
 import { Usecase } from "@/usecases/usecases";
 import { ClientGateway } from "@/domain/entities/partner-module/partner/client/client.gateway";
+import { DepositGateway } from "@/domain/entities/invoice-module/deposit/deposit.gateway";
 
 export type CreateOrderInputDTO = {
   sellerForeignId: string;
   clientForeignId: string;
   operationForeignId: string;
+  depositForeignId: string;
   branchForeignId: string;
 };
 
@@ -45,6 +47,12 @@ export type CreateOrderOutputDTO = {
     addressComplementInfo: string | null;
     additionalAddressInfo: string | null;
   };
+
+  deposit: {
+    id: string;
+    name: string;
+  };
+
   orderItems: {
     id: string;
     orderForeignId: string;
@@ -85,15 +93,17 @@ export type CreateOrderOutputDTO = {
   }[];
 };
 
-export class CreateOrderUsecase
-  implements Usecase<CreateOrderInputDTO, CreateOrderOutputDTO>
-{
+export class CreateOrderUsecase implements Usecase<
+  CreateOrderInputDTO,
+  CreateOrderOutputDTO
+> {
   private authorizationGateway!: PermissionGateway;
   private constructor(
     private readonly orderGateway: OrderGateway,
     private readonly sellerGateway: SellerGateway,
     private readonly operationGateway: OperationGateway,
     private readonly clientGateway: ClientGateway,
+    private readonly depositGateway: DepositGateway,
     private readonly branchGateway: BranchGateway,
   ) {}
 
@@ -102,6 +112,7 @@ export class CreateOrderUsecase
     sellerGateway: SellerGateway,
     clientGateway: ClientGateway,
     operationGateway: OperationGateway,
+    depositGateway: DepositGateway,
     branchGateway: BranchGateway,
 
     authorizationGateway: PermissionGateway,
@@ -111,6 +122,7 @@ export class CreateOrderUsecase
       sellerGateway,
       operationGateway,
       clientGateway,
+      depositGateway,
       branchGateway,
     );
     usecase.authorizationGateway = authorizationGateway;
@@ -122,31 +134,40 @@ export class CreateOrderUsecase
       sellerForeignId,
       clientForeignId,
       operationForeignId,
+      depositForeignId,
       branchForeignId,
     }: CreateOrderInputDTO,
     authenticatedUsername?: string,
   ): Promise<CreateOrderOutputDTO> {
-    const [seller, client, operation, lastOrderNumber, branch, permission] =
-      await Promise.all([
-        this.sellerGateway.findById(sellerForeignId),
-        this.clientGateway.findById(clientForeignId),
-        this.operationGateway.findById(operationForeignId),
-        this.orderGateway.findLastOrderNumberByBranch(branchForeignId),
-        this.branchGateway.findById(branchForeignId),
-        this.authorizationGateway.canAccessModule(
-          authenticatedUsername ?? "",
-          Order.moduleName,
-          "POST",
-        ),
-      ]);
+    const [
+      seller,
+      client,
+      operation,
+      lastOrderNumber,
+      deposit,
+      branch,
+      permission,
+    ] = await Promise.all([
+      this.sellerGateway.findById(sellerForeignId),
+      this.clientGateway.findById(clientForeignId),
+      this.operationGateway.findById(operationForeignId),
+      this.orderGateway.findLastOrderNumberByBranch(branchForeignId),
+      this.depositGateway.findById(depositForeignId),
+      this.branchGateway.findById(branchForeignId),
+      this.authorizationGateway.canAccessModule(
+        authenticatedUsername ?? "",
+        Order.moduleName,
+        "POST",
+      ),
+    ]);
 
     if (!permission) {
       throw new PermissionDenied("The user can not access this module");
     }
 
-    if (!seller || !client) {
+    if (!seller || !client || !deposit) {
       throw new ResourceNotFoundError(
-        "Not found a seller or a client with submitted id",
+        "Not found a seller or a client or deposit with submitted id",
       );
     }
 
@@ -158,6 +179,7 @@ export class CreateOrderUsecase
       client,
       operation,
       [],
+      deposit,
       branch,
     );
 
@@ -198,6 +220,10 @@ export class CreateOrderUsecase
         addressComplementInfo: order.client.addressComplementInfo,
         additionalAddressInfo: order.client.additionalAddressInfo,
       },
+      deposit: {
+        id: order.deposit.id,
+        name: order.deposit.name,
+      },
       orderItems: order.orderItems.map((orderItem) => {
         return {
           id: orderItem.id,
@@ -214,13 +240,15 @@ export class CreateOrderUsecase
             observation: orderItem.product.observation,
             ncm: orderItem.product.ncm,
             isEnable: orderItem.product.isEnable,
-            manufactor: orderItem.product.manufactor ? {
-              id: orderItem.product.manufactor.id,
-              name: orderItem.product.manufactor.name,
-              document: orderItem.product.manufactor.document,
-              email: orderItem.product.manufactor.email,
-              telephone: orderItem.product.manufactor.telephone,
-            } : null,
+            manufactor: orderItem.product.manufactor
+              ? {
+                  id: orderItem.product.manufactor.id,
+                  name: orderItem.product.manufactor.name,
+                  document: orderItem.product.manufactor.document,
+                  email: orderItem.product.manufactor.email,
+                  telephone: orderItem.product.manufactor.telephone,
+                }
+              : null,
             tax: {
               id: orderItem.product.tax.id,
               aliquotaIcms: orderItem.product.tax.aliquotaIcms,

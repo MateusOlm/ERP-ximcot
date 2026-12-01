@@ -15,7 +15,7 @@ const product = object({
   id: string,
   code: string,
   description: string,
-  manufactor: idName,
+  manufactor: nullable(idName),
 });
 const orderItem = object({
   id: string,
@@ -55,8 +55,8 @@ export const listInvoiceResponseSchema = object({
   invoices: array(
     object({
       ...invoiceProperties,
-      freight_type: string,
-      transporter: idName,
+      freight_type: nullable(string),
+      transporter: nullable(idName),
       invoiceItems: array(invoiceItem),
       order: nullable(
         object({

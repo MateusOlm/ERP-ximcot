@@ -1,11 +1,13 @@
 import { Branch } from "@/domain/entities/company-module/branch/branch";
 import { Company } from "@/domain/entities/company-module/company/company";
 import { Operation } from "@/domain/entities/invoice-module/operation/operation";
+import { Deposit } from "@/domain/entities/invoice-module/deposit/deposit";
 import { OrderItem } from "@/domain/entities/order-module/order-item/order-item";
 import { Order } from "@/domain/entities/order-module/order/order";
 import { Seller } from "@/domain/entities/order-module/seller/seller";
 import { branchesTable } from "../../schema/branch.schema";
 import { companiesTable } from "../../schema/company.schema";
+import { depositsTable } from "../../schema/deposit.schema";
 import { invoicesTable } from "../../schema/invoice.schema";
 import { operationsTable } from "../../schema/operation.schema";
 import { orderItemsTable } from "../../schema/order-item.schema";
@@ -18,6 +20,10 @@ type BranchQueryProps = typeof branchesTable.$inferSelect & {
   company: typeof companiesTable.$inferSelect | null;
 };
 
+type DepositQueryProps = typeof depositsTable.$inferSelect & {
+  branch: BranchQueryProps | null;
+};
+
 export type OrderItemQueryProps = typeof orderItemsTable.$inferSelect & {
   product: ProductQueryProps | null;
 };
@@ -26,6 +32,7 @@ export type OrderQueryProps = typeof ordersTable.$inferSelect & {
   seller: typeof sellersTable.$inferSelect | null;
   client: PartnerQueryProps | null;
   operation: typeof operationsTable.$inferSelect | null;
+  deposit: DepositQueryProps | null;
   branch: BranchQueryProps | null;
   invoice?: typeof invoicesTable.$inferSelect | null;
   orderItems: OrderItemQueryProps[];
@@ -50,7 +57,14 @@ export function mapOrderItem(query: OrderItemQueryProps): OrderItem {
 }
 
 export function mapOrder(query: OrderQueryProps, invoiceForeignId?: string | null): Order {
-  if (!query.seller || !query.client || !query.operation || !query.branch) {
+  if (
+    !query.seller ||
+    !query.client ||
+    !query.operation ||
+    !query.deposit ||
+    !query.deposit.branch ||
+    !query.branch
+  ) {
     return undefined as never;
   }
   const seller = Seller.create(
@@ -74,6 +88,11 @@ export function mapOrder(query: OrderQueryProps, invoiceForeignId?: string | nul
     mapClient(query.client),
     operation,
     query.orderItems.map(mapOrderItem),
+    Deposit.create(
+      query.deposit.id,
+      query.deposit.name,
+      mapBranch(query.deposit.branch),
+    ),
     mapBranch(query.branch),
   );
 }

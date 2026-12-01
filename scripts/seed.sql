@@ -3,6 +3,22 @@
 BEGIN;
 
 -- IDs determinísticos tornam este seed seguro para reexecução.
+CREATE TEMP TABLE _seed_companies (
+  company_no integer PRIMARY KEY,
+  company_name varchar(150) NOT NULL,
+  root varchar(8) NOT NULL,
+  manufacturer_no integer NOT NULL,
+  supplier_no integer NOT NULL,
+  client_numbers integer[] NOT NULL
+) ON COMMIT DROP;
+
+INSERT INTO _seed_companies
+  (company_no, company_name, root, manufacturer_no, supplier_no, client_numbers)
+VALUES
+  (1, 'Ximcot Tecnologia', '11000000', 9, 13, ARRAY[1, 2, 3]),
+  (2, 'Nordeste Materiais de Construção', '22000000', 10, 14, ARRAY[4, 5, 6]),
+  (3, 'Potiguar Alimentos', '33000000', 15, 16, ARRAY[7, 8]);
+
 CREATE TEMP TABLE _seed_branches (
   branch_no integer PRIMARY KEY,
   company_no integer NOT NULL,
@@ -24,10 +40,8 @@ VALUES
   (7, 3, 2, md5('erp-seed/branch/3/2'), md5('erp-seed/company/3'), 'Mossoró');
 
 INSERT INTO companies (id, name, root)
-VALUES
-  (md5('erp-seed/company/1'), 'Ximcot Comércio e Distribuição', '11000000'),
-  (md5('erp-seed/company/2'), 'Nordeste Atacado', '22000000'),
-  (md5('erp-seed/company/3'), 'Potiguar Utilidades', '33000000')
+SELECT md5('erp-seed/company/' || company_no), company_name, root
+FROM _seed_companies
 ON CONFLICT (id) DO UPDATE SET
   name = EXCLUDED.name,
   root = EXCLUDED.root;
@@ -82,17 +96,6 @@ SELECT
   true
 FROM modules AS module
 CROSS JOIN permission_methods AS permission_method
-WHERE module.id IN (
-  SELECT md5('erp-seed/module/' || module_name)
-  FROM unnest(ARRAY[
-    'ACCESS', 'CASHIER', 'COMPANY', 'INVOICE', 'ORDER', 'PARTNER', 'PRODUCT', 'IA'
-  ]) AS module_name
-)
-AND permission_method.id IN (
-  SELECT md5('erp-seed/permission-method/' || method_name)
-  FROM unnest(ARRAY['GET', 'POST', 'PUT', 'DELETE']) AS method_name
-)
-AND (module."applicationModule" <> 'IA' OR permission_method.method = 'GET')
 ON CONFLICT ("userForeignId", "moduleForeignId", "permissionMethodForeignId")
 DO UPDATE SET "isEnable" = true;
 
@@ -137,6 +140,34 @@ VALUES
   (md5('erp-seed/partner-type/supplier'), 'SUPPLIER')
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
 
+CREATE TEMP TABLE _seed_partners (
+  partner_no integer PRIMARY KEY,
+  partner_name varchar(150) NOT NULL,
+  company_name varchar(150) NOT NULL,
+  partner_type varchar(30) NOT NULL,
+  email varchar(255) NOT NULL
+) ON COMMIT DROP;
+
+INSERT INTO _seed_partners
+  (partner_no, partner_name, company_name, partner_type, email)
+VALUES
+  (1, 'Clínica Boa Vista', 'Clínica Médica Boa Vista Ltda', 'client', 'contato@clinicaboavista.example'),
+  (2, 'Colégio Horizonte', 'Instituto de Ensino Horizonte Ltda', 'client', 'secretaria@colegiohorizonte.example'),
+  (3, 'Escritório Costa e Lima', 'Costa e Lima Serviços Contábeis Ltda', 'client', 'contato@costaelima.example'),
+  (4, 'Construtora Boa Morada', 'Boa Morada Engenharia e Construções Ltda', 'client', 'compras@boamorada.example'),
+  (5, 'Reformas Ponto Certo', 'Ponto Certo Reformas e Acabamentos Ltda', 'client', 'contato@pontocerto.example'),
+  (6, 'Armazém São José', 'São José Comércio de Materiais Ltda', 'client', 'compras@armazemsaojose.example'),
+  (7, 'Mercadinho Bom Preço', 'Bom Preço Comércio de Alimentos Ltda', 'client', 'compras@mercadinhobompreco.example'),
+  (8, 'Restaurante Sabor da Terra', 'Sabor da Terra Restaurante Ltda', 'client', 'contato@sabordaterra.example'),
+  (9, 'Aurora Tecnologia', 'Aurora Indústria de Equipamentos Eletrônicos S.A.', 'manufacturer', 'comercial@auroratecnologia.example'),
+  (10, 'Fortelar', 'Fortelar Indústria de Materiais de Construção S.A.', 'manufacturer', 'comercial@fortelar.example'),
+  (11, 'Rota Nordeste Transportes', 'Rota Nordeste Transportes e Logística Ltda', 'transporter', 'operacoes@rotanordeste.example'),
+  (12, 'Expresso Litoral', 'Expresso Litoral Logística Ltda', 'transporter', 'coletas@expressolitoral.example'),
+  (13, 'Conecta Distribuidora', 'Conecta Distribuidora de Tecnologia Ltda', 'supplier', 'vendas@conectadistribuidora.example'),
+  (14, 'Base Forte Distribuidora', 'Base Forte Distribuidora de Materiais Ltda', 'supplier', 'vendas@baseforte.example'),
+  (15, 'Serra Verde Alimentos', 'Serra Verde Indústria de Alimentos S.A.', 'manufacturer', 'comercial@serraverde.example'),
+  (16, 'Celeiro do Nordeste', 'Celeiro do Nordeste Distribuidora de Alimentos Ltda', 'supplier', 'vendas@celeirodonordeste.example');
+
 INSERT INTO partners (
   id, name, "companyName", document, email, telephone, "cepCode", street,
   "homeNumber", state, city, neighborhood, "addressComplementInfo",
@@ -144,31 +175,21 @@ INSERT INTO partners (
 )
 SELECT
   md5('erp-seed/partner/' || partner_no),
-  CASE
-    WHEN partner_no <= 8 THEN 'Cliente Teste ' || partner_no
-    WHEN partner_no <= 10 THEN 'Fabricante Teste ' || (partner_no - 8)
-    WHEN partner_no <= 12 THEN 'Transportadora Teste ' || (partner_no - 10)
-    ELSE 'Fornecedor Teste ' || (partner_no - 12)
-  END,
-  CASE
-    WHEN partner_no <= 8 THEN 'Cliente Teste ' || partner_no || ' Ltda'
-    WHEN partner_no <= 10 THEN 'Indústria Teste ' || (partner_no - 8) || ' S.A.'
-    WHEN partner_no <= 12 THEN 'Logística Teste ' || (partner_no - 10) || ' Ltda'
-    ELSE 'Fornecedor Teste ' || (partner_no - 12) || ' Ltda'
-  END,
+  partner_name,
+  company_name,
   lpad((10000000000000::bigint + partner_no)::text, 14, '0'),
-  'parceiro' || partner_no || '@example.com',
+  email,
   '8198' || lpad(partner_no::text, 7, '0'),
   '50000000',
-  'Avenida de Testes',
+  'Avenida Conde da Boa Vista',
   (100 + partner_no)::text,
   'PE',
   'Recife',
   'Centro',
   CASE WHEN partner_no % 2 = 0 THEN 'Sala ' || partner_no ELSE NULL END,
-  'Registro criado pelo seed de desenvolvimento',
+  'Recebimento de mercadorias em horário comercial',
   true
-FROM generate_series(1, 14) AS partner_no
+FROM _seed_partners
 ON CONFLICT (id) DO UPDATE SET
   name = EXCLUDED.name,
   "companyName" = EXCLUDED."companyName",
@@ -189,13 +210,8 @@ INSERT INTO partner_items (id, "partnerForeignId", "partnerTypeForeignId")
 SELECT
   md5('erp-seed/partner-item/' || partner_no),
   md5('erp-seed/partner/' || partner_no),
-  CASE
-    WHEN partner_no <= 8 THEN md5('erp-seed/partner-type/client')
-    WHEN partner_no <= 10 THEN md5('erp-seed/partner-type/manufacturer')
-    WHEN partner_no <= 12 THEN md5('erp-seed/partner-type/transporter')
-    ELSE md5('erp-seed/partner-type/supplier')
-  END
-FROM generate_series(1, 14) AS partner_no
+  md5('erp-seed/partner-type/' || partner_type)
+FROM _seed_partners
 ON CONFLICT (id) DO UPDATE SET
   "partnerForeignId" = EXCLUDED."partnerForeignId",
   "partnerTypeForeignId" = EXCLUDED."partnerTypeForeignId";
@@ -209,30 +225,54 @@ ON CONFLICT (id) DO UPDATE SET
   type = EXCLUDED.type,
   "isSalable" = EXCLUDED."isSalable";
 
+CREATE TEMP TABLE _seed_products (
+  company_no integer NOT NULL,
+  product_no integer NOT NULL,
+  description varchar(150) NOT NULL,
+  brand varchar(80) NOT NULL,
+  ncm char(8) NOT NULL,
+  cost_price numeric(10, 2) NOT NULL,
+  selling_price numeric(10, 2) NOT NULL,
+  PRIMARY KEY (company_no, product_no)
+) ON COMMIT DROP;
+
+INSERT INTO _seed_products
+  (company_no, product_no, description, brand, ncm, cost_price, selling_price)
+VALUES
+  (1, 1, 'Notebook Aurora Pro 15,6 polegadas', 'Aurora', '84713012', 2500.00, 3299.90),
+  (1, 2, 'Monitor Aurora Full HD 24 polegadas', 'Aurora', '85285220', 620.00, 899.90),
+  (1, 3, 'Kit teclado e mouse sem fio Aurora', 'Aurora', '84716053', 160.00, 249.90),
+  (1, 4, 'Roteador Aurora Wi-Fi de banda dupla', 'Aurora', '85176241', 260.00, 399.90),
+  (1, 5, 'Impressora multifuncional Aurora Eco', 'Aurora', '84433111', 1350.00, 1899.90),
+  (2, 1, 'Cimento Fortelar CP II 50 kg', 'Fortelar', '25232910', 29.90, 39.90),
+  (2, 2, 'Argamassa Fortelar AC II 20 kg', 'Fortelar', '38245000', 16.90, 24.90),
+  (2, 3, 'Tinta acrílica Fortelar branco fosco 18 L', 'Fortelar', '32091010', 199.90, 289.90),
+  (2, 4, 'Piso cerâmico Fortelar bege 60 x 60 cm', 'Fortelar', '69072200', 32.90, 49.90),
+  (2, 5, 'Tijolo cerâmico Fortelar de oito furos', 'Fortelar', '69041000', 1.50, 2.40),
+  (3, 1, 'Arroz branco Serra Verde tipo 1 5 kg', 'Serra Verde', '10063021', 20.90, 27.90),
+  (3, 2, 'Feijão carioca Serra Verde 1 kg', 'Serra Verde', '07133399', 6.20, 8.90),
+  (3, 3, 'Açúcar cristal Serra Verde 1 kg', 'Serra Verde', '17019900', 3.10, 4.50),
+  (3, 4, 'Café torrado e moído Serra Verde 500 g', 'Serra Verde', '09012100', 17.50, 24.90),
+  (3, 5, 'Óleo de soja Serra Verde 900 ml', 'Serra Verde', '15079011', 6.50, 8.90);
+
 INSERT INTO products (
   id, code, description, "manufactorCode", brand, observation, ncm,
   "isEnable", "manufactorForeignId", "productTypeForeignId", "companyForeignId"
 )
 SELECT
-  md5('erp-seed/product/' || company_no || '/' || product_no),
-  'C' || company_no || '-P' || lpad(product_no::text, 3, '0'),
-  (ARRAY[
-    'Notebook corporativo 15 polegadas',
-    'Monitor LED 24 polegadas',
-    'Teclado e mouse sem fio',
-    'Cadeira ergonômica',
-    'Impressora multifuncional'
-  ])[product_no],
-  'FAB-' || company_no || '-' || lpad(product_no::text, 3, '0'),
-  CASE WHEN product_no <= 3 THEN 'TechPro' ELSE 'OfficeMais' END,
-  'Produto para testes integrados de venda e faturamento',
-  (ARRAY['84713012', '85285220', '84716053', '94013900', '84433111'])[product_no],
+  md5('erp-seed/product/' || product.company_no || '/' || product_no),
+  (product.company_no * 1000 + product_no)::text,
+  description,
+  (product.company_no * 100000 + product_no)::text,
+  brand,
+  'Armazenar em local seco, protegido de umidade e luz solar direta',
+  ncm,
   true,
-  md5('erp-seed/partner/' || (9 + ((product_no - 1) % 2))),
+  md5('erp-seed/partner/' || company.manufacturer_no),
   md5('erp-seed/product-type/goods'),
-  md5('erp-seed/company/' || company_no)
-FROM generate_series(1, 3) AS company_no
-CROSS JOIN generate_series(1, 5) AS product_no
+  md5('erp-seed/company/' || product.company_no)
+FROM _seed_products AS product
+JOIN _seed_companies AS company ON company.company_no = product.company_no
 ON CONFLICT (id) DO UPDATE SET
   code = EXCLUDED.code,
   description = EXCLUDED.description,
@@ -252,12 +292,11 @@ INSERT INTO taxs (
 SELECT
   md5('erp-seed/tax/' || company_no || '/' || product_no),
   CASE WHEN product_no % 2 = 0 THEN 18.0 ELSE 12.0 END,
-  CASE WHEN product_no IN (1, 2, 5) THEN 5.0 ELSE 0.0 END,
+  CASE WHEN company_no = 1 AND product_no IN (1, 2, 5) THEN 5.0 ELSE 0.0 END,
   '0',
   '00',
   md5('erp-seed/product/' || company_no || '/' || product_no)
-FROM generate_series(1, 3) AS company_no
-CROSS JOIN generate_series(1, 5) AS product_no
+FROM _seed_products
 ON CONFLICT (id) DO UPDATE SET
   "aliquotaIcms" = EXCLUDED."aliquotaIcms",
   "aliquotaIpi" = EXCLUDED."aliquotaIpi",
@@ -268,12 +307,18 @@ ON CONFLICT (id) DO UPDATE SET
 INSERT INTO sellers (id, name, document, email, telephone, "isEnable")
 SELECT
   md5('erp-seed/seller/' || seller_no),
-  'Vendedor ' || seller_no,
+  seller_name,
   lpad((20000000000::bigint + seller_no)::text, 11, '0'),
-  'vendedor' || seller_no || '@ximcot.local',
+  email,
   '8197' || lpad(seller_no::text, 7, '0'),
   true
-FROM generate_series(1, 5) AS seller_no
+FROM (VALUES
+  (1, 'Ana Beatriz Costa', 'ana.costa@ximcot.local'),
+  (2, 'Carlos Eduardo Lima', 'carlos.lima@ximcot.local'),
+  (3, 'Mariana Alves Ferreira', 'mariana.ferreira@ximcot.local'),
+  (4, 'Rafael Henrique Souza', 'rafael.souza@ximcot.local'),
+  (5, 'Juliana Martins Oliveira', 'juliana.oliveira@ximcot.local')
+) AS seller(seller_no, seller_name, email)
 ON CONFLICT (id) DO UPDATE SET
   name = EXCLUDED.name,
   document = EXCLUDED.document,
@@ -281,29 +326,32 @@ ON CONFLICT (id) DO UPDATE SET
   telephone = EXCLUDED.telephone,
   "isEnable" = EXCLUDED."isEnable";
 
-CREATE TEMP TABLE _seed_orders AS
+CREATE TEMP TABLE _seed_orders ON COMMIT DROP AS
 SELECT
   branch.branch_no,
   branch.company_no,
   branch.branch_id,
   branch.branch_order,
   sale_no,
+  (company.client_numbers)[1 + ((sale_no - 1) % cardinality(company.client_numbers))] AS client_no,
   ((branch.branch_no - 1) * 4 + sale_no) AS sale_index,
   md5('erp-seed/order/' || branch.branch_no || '/' || sale_no) AS order_id,
-  (company_no * 10000 + branch.branch_order * 100 + sale_no) AS order_number
+  (branch.company_no * 10000 + branch.branch_order * 100 + sale_no) AS order_number
 FROM _seed_branches AS branch
+JOIN _seed_companies AS company ON company.company_no = branch.company_no
 CROSS JOIN generate_series(1, 4) AS sale_no;
 
 INSERT INTO orders (
   id, "orderNumber", "sellerForeignId", "clientForeignId",
-  "operationForeignId", "branchForeignId"
+  "operationForeignId", "depositForeignId", "branchForeignId"
 )
 SELECT
   order_id,
   order_number,
   md5('erp-seed/seller/' || (1 + ((sale_index - 1) % 5))),
-  md5('erp-seed/partner/' || (1 + ((sale_index - 1) % 8))),
+  md5('erp-seed/partner/' || client_no),
   md5('erp-seed/operation/sale'),
+  md5('erp-seed/deposit/' || branch_no),
   branch_id
 FROM _seed_orders
 ON CONFLICT (id) DO UPDATE SET
@@ -311,21 +359,24 @@ ON CONFLICT (id) DO UPDATE SET
   "sellerForeignId" = EXCLUDED."sellerForeignId",
   "clientForeignId" = EXCLUDED."clientForeignId",
   "operationForeignId" = EXCLUDED."operationForeignId",
+  "depositForeignId" = EXCLUDED."depositForeignId",
   "branchForeignId" = EXCLUDED."branchForeignId";
 
-CREATE TEMP TABLE _seed_order_items AS
+CREATE TEMP TABLE _seed_order_items ON COMMIT DROP AS
 SELECT
   seed_order.*,
   item_no,
-  (1 + ((sale_no + item_no - 2) % 5)) AS product_no,
+  product.product_no,
   (1 + ((sale_index + item_no) % 3)) AS quantity,
-  (ARRAY[3299.90, 899.90, 249.90, 1299.90, 1899.90])[
-    1 + ((sale_no + item_no - 2) % 5)
-  ]::real AS selling_price,
-  CASE WHEN (sale_index + item_no) % 4 = 0 THEN 50.0 ELSE 0.0 END::real AS discount,
+  product.selling_price::real AS selling_price,
+  CASE WHEN (sale_index + item_no) % 4 = 0
+       THEN round(product.selling_price * 0.05, 2) ELSE 0.0 END::real AS discount,
   md5('erp-seed/order-item/' || branch_no || '/' || sale_no || '/' || item_no) AS item_id
 FROM _seed_orders AS seed_order
-CROSS JOIN generate_series(1, 3) AS item_no;
+CROSS JOIN generate_series(1, 3) AS item_no
+JOIN _seed_products AS product
+  ON product.company_no = seed_order.company_no
+  AND product.product_no = 1 + ((sale_no + item_no - 2) % 5);
 
 INSERT INTO order_items (
   id, "orderForeignId", "sellingPrice", discount, quantity, "productForeignId"
@@ -355,7 +406,7 @@ SELECT
   CASE WHEN sale_index % 2 = 0 THEN 'CIF' ELSE 'FOB' END,
   order_id,
   md5('erp-seed/operation/sale'),
-  md5('erp-seed/partner/' || (1 + ((sale_index - 1) % 8))),
+  md5('erp-seed/partner/' || client_no),
   md5('erp-seed/partner/' || (11 + ((sale_index - 1) % 2))),
   branch_id
 FROM _seed_orders
@@ -380,10 +431,74 @@ SELECT
   round(((selling_price - discount) * quantity *
     CASE WHEN product_no % 2 = 0 THEN 0.18 ELSE 0.12 END)::numeric, 2)::real,
   round(((selling_price - discount) * quantity *
-    CASE WHEN product_no IN (1, 2, 5) THEN 0.05 ELSE 0 END)::numeric, 2)::real,
+    CASE WHEN company_no = 1 AND product_no IN (1, 2, 5) THEN 0.05 ELSE 0 END)::numeric, 2)::real,
   md5('erp-seed/deposit/' || branch_no),
   md5('erp-seed/product/' || company_no || '/' || product_no)
 FROM _seed_order_items
+ON CONFLICT (id) DO UPDATE SET
+  "invoiceForeignId" = EXCLUDED."invoiceForeignId",
+  quantity = EXCLUDED.quantity,
+  "unitPrice" = EXCLUDED."unitPrice",
+  icms = EXCLUDED.icms,
+  ipi = EXCLUDED.ipi,
+  "depositForeignId" = EXCLUDED."depositForeignId",
+  "productForeignId" = EXCLUDED."productForeignId";
+
+-- Seis compras e quatro vendas por filial: 42 entradas e 28 saídas no total.
+-- Cada compra abastece o catálogo da empresa no depósito da própria filial.
+CREATE TEMP TABLE _seed_purchases ON COMMIT DROP AS
+SELECT
+  branch.branch_no,
+  branch.branch_id,
+  branch.company_no,
+  company.supplier_no,
+  purchase_no,
+  ((branch.branch_no - 1) * 6 + purchase_no) AS purchase_index,
+  md5('erp-seed/purchase-invoice/' || branch.branch_no || '/' || purchase_no) AS invoice_id
+FROM _seed_branches AS branch
+JOIN _seed_companies AS company ON company.company_no = branch.company_no
+CROSS JOIN generate_series(1, 6) AS purchase_no;
+
+INSERT INTO invoices (
+  id, "invoiceNumber", freight_type, "orderForeignId", "operationForeignId",
+  "partnerForeignId", "transporterForeignId", "branchForeignId"
+)
+SELECT
+  invoice_id,
+  60000 + purchase_index,
+  'CIF',
+  NULL,
+  md5('erp-seed/operation/purchase'),
+  md5('erp-seed/partner/' || supplier_no),
+  md5('erp-seed/partner/' || (11 + ((purchase_index - 1) % 2))),
+  branch_id
+FROM _seed_purchases
+ON CONFLICT (id) DO UPDATE SET
+  "invoiceNumber" = EXCLUDED."invoiceNumber",
+  freight_type = EXCLUDED.freight_type,
+  "orderForeignId" = EXCLUDED."orderForeignId",
+  "operationForeignId" = EXCLUDED."operationForeignId",
+  "partnerForeignId" = EXCLUDED."partnerForeignId",
+  "transporterForeignId" = EXCLUDED."transporterForeignId",
+  "branchForeignId" = EXCLUDED."branchForeignId";
+
+INSERT INTO invoice_items (
+  id, "invoiceForeignId", quantity, "unitPrice", icms, ipi,
+  "depositForeignId", "productForeignId"
+)
+SELECT
+  md5('erp-seed/purchase-invoice-item/' || purchase.branch_no || '/' || purchase_no || '/' || product.product_no),
+  purchase.invoice_id,
+  10 + purchase_no * 2,
+  product.cost_price,
+  round((product.cost_price * (10 + purchase_no * 2) * tax."aliquotaIcms" / 100)::numeric, 2)::real,
+  round((product.cost_price * (10 + purchase_no * 2) * tax."aliquotaIpi" / 100)::numeric, 2)::real,
+  md5('erp-seed/deposit/' || purchase.branch_no),
+  md5('erp-seed/product/' || purchase.company_no || '/' || product.product_no)
+FROM _seed_purchases AS purchase
+JOIN _seed_products AS product ON product.company_no = purchase.company_no
+JOIN taxs AS tax
+  ON tax.id = md5('erp-seed/tax/' || product.company_no || '/' || product.product_no)
 ON CONFLICT (id) DO UPDATE SET
   "invoiceForeignId" = EXCLUDED."invoiceForeignId",
   quantity = EXCLUDED.quantity,
@@ -485,7 +600,10 @@ SELECT
   md5('erp-seed/payment-item/' || seed_order.branch_no || '/' || seed_order.sale_no || '/' || installment_no),
   md5('erp-seed/payment/' || seed_order.branch_no || '/' || seed_order.sale_no),
   ('2026-11-20'::date + ((installment_no - 1) * interval '30 days'))::date::text,
-  round((payment."totalValue" / 2.0)::numeric, 2)::real,
+  CASE WHEN installment_no = 1
+       THEN round(payment."totalValue"::numeric / 2, 2)
+       ELSE round(payment."totalValue"::numeric, 2) - round(payment."totalValue"::numeric / 2, 2)
+  END::real,
   CASE WHEN installment_no = 1 OR seed_order.sale_index % 3 <> 0 THEN 'true' ELSE 'false' END,
   CASE
     WHEN seed_order.sale_index % 4 = 0 THEN md5('erp-seed/payment-method/boleto')

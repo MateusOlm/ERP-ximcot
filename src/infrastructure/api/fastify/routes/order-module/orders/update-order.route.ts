@@ -95,6 +95,7 @@ export class UpdateOrderRoute implements Route<UpdateOrderRouteProps> {
         properties: {
           invoiceForeignId: {
             type: "string",
+            nullable: true,
           },
           sellerForeignId: {
             type: "string",
@@ -105,12 +106,16 @@ export class UpdateOrderRoute implements Route<UpdateOrderRouteProps> {
           operationForeignId: {
             type: "string",
           },
+          depositForeignId: {
+            type: "string",
+          },
         },
         required: [
           "invoiceForeignId",
           "sellerForeignId",
           "clientForeignId",
           "operationForeignId",
+          "depositForeignId",
         ],
       },
       response: {

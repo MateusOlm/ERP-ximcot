@@ -34,10 +34,12 @@ describe("order use cases", () => {
     additionalAddressInfo: null,
   } as any;
   const operation = { id: "operation-1", name: "Sale" } as any;
+  const deposit = { id: "deposit-1", name: "Main deposit", branch } as any;
   const gateways = {
     seller: { findById: async () => seller },
     client: { findById: async () => client },
     operation: { findById: async () => operation },
+    deposit: { findById: async () => deposit },
     branch: { findById: async () => branch },
   } as any;
   let database: InMemoryOrderDb;
@@ -48,7 +50,17 @@ describe("order use cases", () => {
 
   it("lists only uninvoiced orders in the authenticated branch", async () => {
     database = InMemoryOrderDb.create([
-      Order.create("pending", 1, null, seller, client, operation, [], branch),
+      Order.create(
+        "pending",
+        1,
+        null,
+        seller,
+        client,
+        operation,
+        [],
+        deposit,
+        branch,
+      ),
       Order.create(
         "billed",
         2,
@@ -57,6 +69,7 @@ describe("order use cases", () => {
         client,
         operation,
         [],
+        deposit,
         branch,
       ),
       Order.create(
@@ -67,6 +80,7 @@ describe("order use cases", () => {
         client,
         operation,
         [],
+        deposit,
         otherBranch,
       ),
     ]);
@@ -95,7 +109,17 @@ describe("order use cases", () => {
 
   it("creates an order with the next branch sequence number", async () => {
     database = InMemoryOrderDb.create([
-      Order.create("old", 7, null, seller, client, operation, [], branch),
+      Order.create(
+        "old",
+        7,
+        null,
+        seller,
+        client,
+        operation,
+        [],
+        deposit,
+        branch,
+      ),
     ]);
 
     const output = await CreateOrderUsecase.create(
@@ -103,12 +127,14 @@ describe("order use cases", () => {
       gateways.seller,
       gateways.client,
       gateways.operation,
+      gateways.deposit,
       gateways.branch,
       allowAllPermissionGateway,
     ).execute({
       sellerForeignId: seller.id,
       clientForeignId: client.id,
       operationForeignId: operation.id,
+      depositForeignId: deposit.id,
       branchForeignId: branch.id,
     });
 
@@ -127,12 +153,14 @@ describe("order use cases", () => {
         { findById: async () => undefined } as any,
         gateways.client,
         gateways.operation,
+        gateways.deposit,
         gateways.branch,
         allowAllPermissionGateway,
       ).execute({
         sellerForeignId: "missing",
         clientForeignId: client.id,
         operationForeignId: operation.id,
+        depositForeignId: deposit.id,
         branchForeignId: branch.id,
       }),
     ).rejects.toBeInstanceOf(ResourceNotFoundError);
@@ -145,6 +173,7 @@ describe("order use cases", () => {
         gateways.seller,
         gateways.client,
         gateways.operation,
+        gateways.deposit,
         gateways.branch,
         { canAccessModule: async () => false } as any,
       ).execute(
@@ -152,6 +181,7 @@ describe("order use cases", () => {
           sellerForeignId: seller.id,
           clientForeignId: client.id,
           operationForeignId: operation.id,
+          depositForeignId: deposit.id,
           branchForeignId: branch.id,
         },
         "blocked-user",
@@ -170,6 +200,7 @@ describe("order use cases", () => {
       client,
       operation,
       [],
+      deposit,
       branch,
     );
     const ignored = Order.create(
@@ -180,6 +211,7 @@ describe("order use cases", () => {
       client,
       operation,
       [],
+      deposit,
       otherBranch,
     );
     database = InMemoryOrderDb.create([order, ignored]);
@@ -210,6 +242,7 @@ describe("order use cases", () => {
       client,
       operation,
       [],
+      deposit,
       branch,
     );
     database = InMemoryOrderDb.create([order]);
@@ -221,6 +254,7 @@ describe("order use cases", () => {
       gateways.client,
       gateways.operation,
       { listByOrderFk: async () => [] } as any,
+      gateways.deposit,
       allowAllPermissionGateway,
     ).execute({
       id: order.id,
@@ -228,6 +262,7 @@ describe("order use cases", () => {
       sellerForeignId: seller.id,
       clientForeignId: client.id,
       operationForeignId: operation.id,
+      depositForeignId: deposit.id,
       branchForeignId: branch.id,
     });
 

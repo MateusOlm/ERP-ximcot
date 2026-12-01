@@ -84,8 +84,16 @@ export class CreateOrderRoute implements Route<CreateOrderRouteProps> {
           operationForeignId: {
             type: "string",
           },
+          depositForeignId: {
+            type: "string",
+          },
         },
-        required: ["sellerForeignId", "clientForeignId", "operationForeignId"],
+        required: [
+          "sellerForeignId",
+          "clientForeignId",
+          "operationForeignId",
+          "depositForeignId",
+        ],
       },
       response: {
         403: {
